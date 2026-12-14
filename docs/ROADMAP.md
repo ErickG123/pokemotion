@@ -26,3 +26,4 @@
 | AUX-06 | Auditoria global, arquitetura orientada a conteúdo, sistemas pendentes e limpeza | PARTIAL (Hardware webcam / GUI WebView2 pendentes) | [AUX-06-final-report.md](reports/AUX-06-final-report.md) |
 | AUX-07 | Environment & World Visual Overhaul (Atlas PMD, Autotiling, Floresta Verdejante) | PARTIAL (Webcam física pendente) | [AUX-07-final-report.md](reports/AUX-07-final-report.md) |
 | AUX-08 | Pokémon Battle VFX Overhaul (Atlas 24×6, MOVE_VFX_REGISTRY, Bulbasaur slice) | PARTIAL (Webcam física pendente) | [AUX-08-final-report.md](reports/AUX-08-final-report.md) |
+| AUX-09 | Auditoria de Assets, PixelHole Overworld, Inspector F8 e Consolidação Visual | PARTIAL (Webcam física pendente) | [AUX-09-final-report.md](reports/AUX-09-final-report.md) |

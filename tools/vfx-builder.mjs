@@ -97,9 +97,10 @@ function renderVfxAtlas() {
 
   for (let row = 0; row < EFFECTS.length; row++) {
     const eff = EFFECTS[row];
-    const c1 = hex(eff.primary, 240);
+    const c1 = hex(eff.primary, 245);
     const c2 = hex(eff.secondary, 255);
-    const cSoft = hex(eff.primary, 130);
+    const cSoft = hex(eff.primary, 150);
+    const cOut = [16, 22, 34, 220];
 
     for (let f = 0; f < FRAMES_PER_ROW; f++) {
       const ox = f * FRAME;
@@ -120,16 +121,24 @@ function renderVfxAtlas() {
           } else if (eff.mode === 'slash') {
             const reach = 6 + t * 18;
             for (const offset of [-5, 0, 5]) {
-              if (Math.abs(dx - dy - offset) <= 1.2 && Math.abs(dx) <= reach * 0.5) {
-                color = Math.abs(dx - dy - offset) < 0.6 ? c2 : c1;
+              const distLine = Math.abs(dx - dy - offset);
+              if (Math.abs(dx) <= reach * 0.55) {
+                if (distLine <= 0.7) color = c2;
+                else if (distLine <= 1.5) color = c1;
+                else if (distLine <= 2.2) color = cOut;
               }
             }
           } else if (eff.mode === 'vine') {
             const ext = 4 + t * 24;
             const wave1 = 12 + Math.sin((x + f * 3) * 0.35) * 3;
             const wave2 = 20 + Math.cos((x + f * 3) * 0.35) * 3;
-            if (x <= ext && (Math.abs(y - wave1) <= 1.5 || Math.abs(y - wave2) <= 1.5)) {
-              color = y % 2 === 0 ? c2 : c1;
+            if (x <= ext) {
+              const d1 = Math.abs(y - wave1);
+              const d2 = Math.abs(y - wave2);
+              const minD = Math.min(d1, d2);
+              if (minD <= 0.8) color = c2;
+              else if (minD <= 1.8) color = c1;
+              else if (minD <= 2.5) color = cOut;
             }
           } else if (eff.mode === 'leaf' || eff.mode === 'star') {
             const rot = f * 0.9;

@@ -35,6 +35,7 @@ export class GameShellComponent {
   readonly visionState = this.vision.overlay;
   readonly paused = signal(false);
   readonly previewCollapsed = signal(false);
+  readonly inspectorOpen = signal(false);
   readonly hud = signal<ExplorationHudState>({
     x: 272,
     y: 336,
@@ -54,7 +55,14 @@ export class GameShellComponent {
   });
 
   constructor() {
+    const onF8 = (event: KeyboardEvent) => {
+      if (event.code === 'F8' && !event.repeat) {
+        this.inspectorOpen.update((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onF8);
     this.destroyRef.onDestroy(() => {
+      window.removeEventListener('keydown', onF8);
       this.vision.stop();
     });
   }

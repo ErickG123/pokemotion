@@ -20,6 +20,7 @@ saves/
 *.sqlite
 *.sqlite3
 *.log
+*.zip
 .DS_Store
 Thumbs.db
 assets/generated/

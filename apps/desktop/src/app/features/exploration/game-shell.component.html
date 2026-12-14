@@ -130,6 +130,16 @@
       }
     </aside>
 
+    @if (inspectorOpen() && hud().assetInspector; as insp) {
+      <aside class="asset-inspector-panel" data-testid="runtime-asset-inspector">
+        <strong>Runtime Asset Inspector (F8)</strong>
+        <div>Tileset: {{ insp.worldTextureKey }} ({{ insp.worldLoadState }})</div>
+        <div>VFX Atlas: {{ insp.vfxTextureKey }} ({{ insp.vfxLoadState }})</div>
+        <div>Tiles: {{ insp.renderedTiles }} · Fallbacks: {{ insp.fallbackCount }}</div>
+        <div>Last Move: {{ insp.lastMoveId }} → VFX: {{ insp.lastVfxId }}</div>
+      </aside>
+    }
+
     @if (paused()) {
       <div
         class="pause-modal"

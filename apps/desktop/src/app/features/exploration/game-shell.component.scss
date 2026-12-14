@@ -232,6 +232,22 @@
   font-size: 0.74rem;
 }
 
+.asset-inspector-panel {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 25;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--pm-radius-sm);
+  background-color: rgba(11, 18, 28, 0.92);
+  border: 1px solid var(--pm-game-border-gold);
+  color: var(--pm-game-parchment);
+  font-family: var(--pm-font-mono);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
 .pause-modal {
   position: absolute;
   inset: 0;

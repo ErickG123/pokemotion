@@ -30,3 +30,4 @@
 - `docs/reports/AUX-06-baseline-report.md`, `AUX-06-empty-directories-report.md`, `AUX-06-repository-inventory.md`, `AUX-06-unused-resources-report.md`, `AUX-06-requirements-coverage-matrix.md`, `AUX-06-feature-gap-analysis.md`, `AUX-06-implementation-plan.md`, `AUX-06-content-architecture-report.md`, `AUX-06-cleanup-report.md`, `AUX-06-final-report.md`
 - `docs/reports/AUX-07-asset-source-license-inventory.md`, `AUX-07-final-report.md`, `AUX-07-handoff-AUX-08.md`
 - `docs/reports/AUX-08-baseline-and-audit.md`, `AUX-08-source-license-inventory.md`, `AUX-08-move-vfx-coverage-matrix.md`, `AUX-08-final-report.md`
+- `docs/reports/AUX-09-baseline-report.md`, `AUX-09-aux07-aux08-audit.md`, `AUX-09-asset-provenance-report.md`, `AUX-09-final-report.md`

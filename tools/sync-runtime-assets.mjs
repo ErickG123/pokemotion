@@ -33,13 +33,6 @@ if (existsSync(modelSrc)) {
   cpSync(modelSrc, modelDst, { recursive: true, force: true });
 }
 
-const worldSrc = resolve(repoRoot, 'assets/generated/world');
-const worldDst = resolve(repoRoot, 'apps/desktop/src/assets/world');
-if (existsSync(worldSrc)) {
-  mkdirSync(worldDst, { recursive: true });
-  cpSync(worldSrc, worldDst, { recursive: true, force: true });
-}
-
 const contentSrc = resolve(repoRoot, 'content');
 const contentDst = resolve(repoRoot, 'apps/desktop/src/assets/content');
 if (existsSync(contentSrc)) {

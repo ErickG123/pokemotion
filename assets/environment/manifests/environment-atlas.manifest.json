@@ -1,7 +1,8 @@
 {
   "schemaVersion": 2,
-  "activeSourceId": "pokemotion-original-env-v2",
-  "pixelHoleLocalDetected": false,
+  "activeSourceId": "pixelhole-overworld-tileset",
+  "pixelHoleLocalDetected": true,
+  "sourceFileSha256": "aa04528b36f621609dcf4cc5f5d8c79f0bd4b73cda2d672dbd3bbd73ec6cacd6",
   "logicalTilePx": 32,
   "overworldNativeTilePx": 16,
   "dungeonNativeTilePx": 24,
@@ -13,7 +14,7 @@
     "tileHeight": 16,
     "columns": 16,
     "rows": 8,
-    "sha256": "300a1d30fe2f18aeb7c3242dccf1bf321a0f3ffd326f3e24b9fb34752b293ad3"
+    "sha256": "5088ac0bab1fb70df02e2866e775f411ace858b4b6f73db2ff894e11c359674a"
   },
   "semantics": {
     "grass": {
@@ -133,6 +134,15 @@
       ],
       "walkable": true,
       "occlusion": true,
+      "material": "foliage"
+    },
+    "pixelHoleTrees": {
+      "frames": [
+        61,
+        62,
+        63
+      ],
+      "walkable": false,
       "material": "foliage"
     },
     "dungeonFloor": {

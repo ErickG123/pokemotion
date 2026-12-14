@@ -68,3 +68,11 @@ Este arquivo incorpora as instruções permanentes de implementação, arquitetu
 - `GameEvent`: tipo, tick, entityId, payload validado; RNG com seed e estado serializável.
 - `AssetManifest`: versão, espécie/forma/shiny, origem/hash, frames/direção/duração/anchor/shadow, fallback explícito, créditos e licença.
 - `SaveSnapshot`: schemaVersion, seed/RNG, mapa, jogador, time, inventário, quests, configurações, versão de conteúdo.
+
+## 9. Definition of Done para Assets
+Um asset não é considerado integrado somente por existir no repositório, possuir manifest, importador ou preview em ferramenta de diagnóstico. Um asset somente é considerado integrado quando:
+1. Sua origem e autorização/licença estiverem identificadas.
+2. O arquivo estiver disponível, com formato e dimensões validados.
+3. Estiver incluído no build e carregado em runtime pelo Phaser (`TextureManager`) com chave de proveniência explícita.
+4. Possuir consumidor real e evidência visual renderizada no gameplay normal.
+5. Possuir validação automatizada ou manual registrada (distinguindo explicitamente `ExternalAssetLoaded`, `OriginalAssetLoaded` e `ProceduralFallback`).
