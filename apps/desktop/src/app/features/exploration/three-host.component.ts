@@ -22,7 +22,6 @@ import {
   stepProjectile,
 } from '@pokemotion/battle-engine';
 import {
-  type ObstacleBox,
   type ProgressionState,
   type WildPokemonInstance,
   createAttackDirectionSnapshot,
@@ -80,8 +79,7 @@ import { GameSessionService } from '../../core/session/game-session.service';
 import { SettingsService } from '../../core/settings/settings.service';
 import { VisionRuntimeService } from '../../core/vision/vision-runtime.service';
 import { type ExplorationHudState } from './phaser-host.model';
-
-const SAVE_3D_KEY = 'pokemotion_save_3d_exp_v1';
+import { SAVE_3D_STORAGE_KEY, buildObstaclesFromMap } from './three-host.utils';
 
 @Component({
   selector: 'pm-three-host',
@@ -139,19 +137,7 @@ export class ThreeHostComponent {
     const map = createRegionMap(regionId, this.session.state().seed);
     const regionMeta = REGION_CATALOG.find((r) => r.id === regionId) ?? REGION_CATALOG[1]!;
 
-    const obstacles: ObstacleBox[] = [];
-    for (let gy = 0; gy < map.heightTiles; gy++) {
-      for (let gx = 0; gx < map.widthTiles; gx++) {
-        if (map.solidGrid[gy]?.[gx]) {
-          obstacles.push({
-            x: gx * map.tileSize,
-            y: gy * map.tileSize,
-            width: map.tileSize,
-            height: map.tileSize,
-          });
-        }
-      }
-    }
+    const obstacles = buildObstaclesFromMap(map);
 
     const startX = map.spawn.x * map.tileSize + 16;
     const startY = map.spawn.y * map.tileSize + 16;
@@ -862,7 +848,7 @@ export class ThreeHostComponent {
         lastSaveMs = nowMs;
         try {
           localStorage.setItem(
-            SAVE_3D_KEY,
+            SAVE_3D_STORAGE_KEY,
             JSON.stringify({
               regionId,
               species: starter.pmdId,

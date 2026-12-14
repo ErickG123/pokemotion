@@ -64,3 +64,4 @@
 | AUX-28 | Auditoria Global RC Experimental 3D (`40` suítes Vitest, `9` testes Rust, E2E Web, Matriz 2D vs 3D) | PASS (Web/Vitest/Rust PASS; Webcam física & Tauri bundle NOT RUN) | [AUX-28-final-report.md](reports/AUX-28-final-report.md) |
 
 | AUX-29 | Menu Principal Imersivo, HUD Modular (4 Perfis) e Menu de Pausa Fiel aos Mockups | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-29-final-report.md](reports/AUX-29-final-report.md) |
+| AUX-30 | Auditoria Estrutural, Separação de Modelos/Utilitários e Consolidação da Arquitetura | PASS | [AUX-30-final-report.md](reports/AUX-30-final-report.md) |

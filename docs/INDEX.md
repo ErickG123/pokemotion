@@ -72,3 +72,4 @@
 - `docs/reports/AUX-28-final-report.md`, `AUX-28-release-readiness.md`, `AUX-28-2d-vs-3d-decision.md`, `AUX-28-handoff.md`
 
 - `docs/reports/AUX-29-final-report.md`, `AUX-29-handoff.md`, `SPEC-AUX-29-ui-ux-and-hud-overhaul.md`
+- `docs/reports/AUX-30-final-report.md`, `AUX-30-handoff.md`
