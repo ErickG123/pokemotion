@@ -1,16 +1,25 @@
 <main class="home-stage">
-  <!-- Full-screen scenic forest backdrop inspired by main-menu mockup -->
-  <div class="scenic-backdrop" aria-hidden="true">
-    <div class="hill hill-back"></div>
-    <div class="hill hill-mid"></div>
-    <div class="forest-path"></div>
-    <div class="tree-cluster tree-a"></div>
-    <div class="tree-cluster tree-b"></div>
-    <div class="tree-cluster tree-c"></div>
-    <div class="hero-pokemon">
-      <pm-sprite-preview pmdId="0001" animation="Walk" direction="sw" [sizePx]="96" [scale]="3" />
+  @if (webglAvailable()) {
+    @defer (on idle) {
+      <pm-main-menu-scene
+        [leaderPmdId]="save3d()?.leaderPmdId ?? null"
+        [reducedMotion]="settings().reducedMotion"
+        [lowQuality]="settings().reducedMotion"
+        (webglFailed)="onWebglFailed()"
+      />
+    } @placeholder {
+      <div class="scenic-backdrop" aria-hidden="true"></div>
+    }
+  } @else {
+    <div class="scenic-backdrop fallback-active" aria-hidden="true">
+      <div class="hill hill-back"></div>
+      <div class="hill hill-mid"></div>
+      <div class="forest-path"></div>
+      <div class="hero-pokemon">
+        <pm-sprite-preview pmdId="0001" animation="Walk" direction="sw" [sizePx]="96" [scale]="3" />
+      </div>
     </div>
-  </div>
+  }
 
   <div class="left-scrim">
     <header class="brand-header">
@@ -19,28 +28,26 @@
     </header>
 
     <nav class="menu-nav" aria-label="Main Menu">
-      <button
-        type="button"
-        class="menu-btn primary"
-        data-testid="menu-new-game"
-        (click)="navigateTo('/starter-select')"
-      >
-        <span class="caret" aria-hidden="true">&gt;</span>
-        {{ 'menu.newGame' | transloco }}
-      </button>
-
       <div class="continue-group">
         <button
           type="button"
           class="menu-btn"
+          [class.primary]="hasSave()"
           data-testid="menu-continue"
           [disabled]="!hasSave()"
           [attr.aria-describedby]="!hasSave() ? 'continue-reason' : null"
-          (click)="navigateTo('/play')"
+          (click)="continueAdventure()"
         >
+          @if (hasSave()) {
+            <span class="caret" aria-hidden="true">&gt;</span>
+          }
           {{ 'menu.continue' | transloco }}
         </button>
-        @if (!hasSave()) {
+        @if (save3d(); as s3d) {
+          <p class="save-summary" data-testid="save-summary">
+            Nv. {{ s3d.level }} · {{ s3d.regionId }}
+          </p>
+        } @else if (!hasSave()) {
           <p id="continue-reason" class="disabled-reason" data-testid="continue-reason">
             {{ 'menu.continueDisabledReason' | transloco }}
           </p>
@@ -50,19 +57,23 @@
       <button
         type="button"
         class="menu-btn"
-        data-testid="menu-guide"
-        (click)="navigateTo('/guide')"
+        [class.primary]="!hasSave()"
+        data-testid="menu-new-game"
+        (click)="navigateTo('/starter-select')"
       >
-        {{ 'menu.guide' | transloco }}
+        @if (!hasSave()) {
+          <span class="caret" aria-hidden="true">&gt;</span>
+        }
+        {{ 'menu.newGame' | transloco }}
       </button>
 
       <button
         type="button"
         class="menu-btn"
-        data-testid="menu-settings"
-        (click)="navigateTo('/settings')"
+        data-testid="menu-guide"
+        (click)="navigateTo('/guide')"
       >
-        {{ 'menu.settings' | transloco }}
+        {{ 'menu.guide' | transloco }}
       </button>
 
       <button
@@ -77,29 +88,22 @@
       <button
         type="button"
         class="menu-btn"
+        data-testid="menu-settings"
+        (click)="navigateTo('/settings')"
+      >
+        {{ 'menu.settings' | transloco }}
+      </button>
+
+      <button
+        type="button"
+        class="menu-btn"
         data-testid="menu-credits"
         (click)="navigateTo('/credits')"
       >
         {{ 'menu.credits' | transloco }}
       </button>
 
-      <div class="utility-row">
-        <button
-          type="button"
-          class="menu-btn subtle"
-          data-testid="menu-assets"
-          (click)="navigateTo('/assets-viewer')"
-        >
-          {{ 'menu.assets' | transloco }}
-        </button>
-        <button
-          type="button"
-          class="menu-btn subtle"
-          data-testid="menu-diagnostics"
-          (click)="navigateTo('/diagnostics')"
-        >
-          {{ 'menu.diagnostics' | transloco }}
-        </button>
+      @if (isDesktop()) {
         <button
           type="button"
           class="menu-btn subtle danger"
@@ -108,18 +112,52 @@
         >
           {{ 'menu.exit' | transloco }}
         </button>
-      </div>
+      }
     </nav>
 
     <footer class="stage-footer">
-      <span class="exp-label">Versão experimental 3D</span>
+      <div class="footer-top">
+        <span class="exp-label">Versão experimental 3D</span>
+        <button
+          type="button"
+          class="dev-toggle-btn"
+          data-testid="menu-dev-toggle"
+          (click)="devToolsOpen.set(!devToolsOpen())"
+        >
+          Modo Dev
+        </button>
+      </div>
       <div class="meta-badges">
-        <pm-status-badge
-          [label]="(env().runtime === 'tauri' ? 'env.runtimeTauri' : 'env.runtimeWeb') | transloco"
-          [tone]="env().runtime === 'tauri' ? 'ok' : 'neutral'"
-        />
         <pm-status-badge [label]="'env.keyboardReady' | transloco" tone="ok" />
       </div>
+      @if (devToolsOpen()) {
+        <div class="utility-row" data-testid="menu-dev-drawer">
+          <button
+            type="button"
+            class="menu-btn subtle"
+            data-testid="menu-assets"
+            (click)="navigateTo('/assets-viewer')"
+          >
+            {{ 'menu.assets' | transloco }}
+          </button>
+          <button
+            type="button"
+            class="menu-btn subtle"
+            data-testid="menu-diagnostics"
+            (click)="navigateTo('/diagnostics')"
+          >
+            {{ 'menu.diagnostics' | transloco }}
+          </button>
+          <button
+            type="button"
+            class="menu-btn subtle"
+            data-testid="menu-observatory"
+            (click)="navigateTo('/observatory')"
+          >
+            Observatory
+          </button>
+        </div>
+      }
       @if (exitNotice()) {
         <p class="exit-notice" data-testid="exit-notice">
           {{ 'menu.webExitNotice' | transloco }}

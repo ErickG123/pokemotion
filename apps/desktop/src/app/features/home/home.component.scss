@@ -207,6 +207,29 @@
   letter-spacing: 0.04em;
 }
 
+.footer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.dev-toggle-btn {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 179, 126, 0.28);
+  background: rgba(12, 26, 20, 0.52);
+  color: #b8cdb9;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.save-summary {
+  margin: 0.18rem 0 0.2rem 1rem;
+  font-size: 0.76rem;
+  color: #d5ba81;
+}
+
 .meta-badges {
   display: flex;
   flex-wrap: wrap;
