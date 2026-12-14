@@ -13,8 +13,11 @@ import {
 import * as THREE from 'three';
 import {
   type ActiveProjectile,
+  CombatCommandDeduplicator,
+  CombatEventLog,
   applyMoveHit,
   createProjectile,
+  isSegmentBlockedByWall,
   selectNearestValidTarget,
   stepProjectile,
 } from '@pokemotion/battle-engine';
@@ -324,6 +327,8 @@ export class ThreeHostComponent {
     const playerAnimCtrl = new LocomotionAnimationController3D(
       starter.balancedStats.speedPxPerSec / map.tileSize,
     );
+    const combatDeduper = new CombatCommandDeduplicator();
+    const combatLog = new CombatEventLog();
     let prevPx = startX;
     let prevPy = startY;
     let lastRequestedSpeed = 0;
@@ -489,6 +494,8 @@ export class ThreeHostComponent {
       }
 
       const fireMove = (move: typeof basicMove) => {
+        const cmdId = `${move.id}-${Math.floor(nowMs / 80)}`;
+        if (!combatDeduper.tryAccept(cmdId)) return;
         const snap = createAttackDirectionSnapshot(`atk3d-${++attackSeq}`, move.id, {
           attackerX: px,
           attackerY: py,
@@ -503,6 +510,12 @@ export class ThreeHostComponent {
         playerAnimCtrl.triggerAttack(nowMs, 340);
         playerRig.playState('attack');
         vfx3d.spawnBurst(p3.x + snap.dirX * 0.6, 0.5, p3.z + snap.dirY * 0.6, move.type, 16);
+        combatLog.push({
+          timestampMs: nowMs,
+          kind: 'attack_started',
+          actorId: 'player',
+          moveId: move.id,
+        });
         this.audio.playSfxTone(move.id === basicMove.id ? 420 : 560, 80);
         projectiles.push(
           createProjectile(
@@ -543,7 +556,8 @@ export class ThreeHostComponent {
         const pp3 = world2dTo3d(next.x, next.y, map.tileSize);
         mesh.position.set(pp3.x, 0.45, pp3.z);
 
-        let hitEnemy = next.remainingRangePx <= 0;
+        let hitEnemy =
+          next.remainingRangePx <= 0 || isSegmentBlockedByWall(map, p.x, p.y, next.x, next.y);
         if (!hitEnemy) {
           for (let i = 0; i < wilds.length; i++) {
             const w = wilds[i]!;
@@ -583,6 +597,14 @@ export class ThreeHostComponent {
               );
               if (hit.hit) {
                 const fainted = hit.defenderHpAfter <= 0;
+                combatLog.push({
+                  timestampMs: nowMs,
+                  kind: fainted ? 'fainted' : 'hit',
+                  actorId: 'player',
+                  targetId: w.instanceId,
+                  moveId: p.move.id,
+                  damage: hit.damage,
+                });
                 wilds[i] = {
                   ...w,
                   hp: hit.defenderHpAfter,

@@ -332,3 +332,5 @@ export function stepProjectile(proj: ActiveProjectile, dtSeconds: number): Activ
 }
 
 export * from './vfx-registry';
+
+export * from './combat-execution';
