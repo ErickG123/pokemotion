@@ -9,7 +9,7 @@ const repoRoot = resolve(currentDir, '..');
 
 const TILE = 16;
 const COLS = 16;
-const ROWS = 8; // 128 tiles total (256x128 px)
+const ROWS = 16; // 256 tiles total (256x256 px)
 const WIDTH = COLS * TILE;
 const HEIGHT = ROWS * TILE;
 
@@ -204,7 +204,7 @@ function hash2d(x, y, seed) {
   return ((h ^ (h >> 16)) >>> 0) / 4294967296;
 }
 
-function buildAtlas(pixelHoleSrc) {
+function buildAtlas(pixelHoleSrc, punyWorldSrc) {
   const { rgba, drawTile, blitSrcTile } = makeCanvas();
 
   // Base fallback tiles first (ensures 100% of 128 slots are valid)
@@ -340,25 +340,56 @@ function buildAtlas(pixelHoleSrc) {
     // Sand / Dirt ground (1, 8)
     blitSrcTile(pixelHoleSrc, 1, 8, 8);
     blitSrcTile(pixelHoleSrc, 1, 8, 9);
-    // Wooden crate/log (7, 6) & Boulders (9, 3), (6, 3) over PixelHole grass
-    blitSrcTile(pixelHoleSrc, 1, 1, 12);
-    blitSrcTile(pixelHoleSrc, 7, 6, 12, true);
-    blitSrcTile(pixelHoleSrc, 1, 1, 14);
-    blitSrcTile(pixelHoleSrc, 9, 3, 14, true);
-    blitSrcTile(pixelHoleSrc, 1, 1, 15);
-    blitSrcTile(pixelHoleSrc, 6, 3, 15, true);
+    // Wooden crate/log (7, 6) & Boulders (9, 3), (6, 3) with transparent background
+    blitSrcTile(pixelHoleSrc, 7, 6, 12, false);
+    blitSrcTile(pixelHoleSrc, 9, 3, 14, false);
+    blitSrcTile(pixelHoleSrc, 6, 3, 15, false);
     // PixelHole Water tiles (row 5..6, col 1..2) for 4-frame animation
     blitSrcTile(pixelHoleSrc, 1, 5, 48);
     blitSrcTile(pixelHoleSrc, 2, 5, 49);
     blitSrcTile(pixelHoleSrc, 1, 6, 50);
     blitSrcTile(pixelHoleSrc, 2, 6, 51);
-    // PixelHole Shoreline north bank (1, 4) for top shore transitions
-    blitSrcTile(pixelHoleSrc, 1, 4, 32 + 14);
-    blitSrcTile(pixelHoleSrc, 1, 4, 32 + 6);
-    blitSrcTile(pixelHoleSrc, 1, 4, 32 + 12);
-    // PixelHole Wooden Bridges H (11, 5) & V (12, 4)
-    blitSrcTile(pixelHoleSrc, 11, 5, 52);
-    blitSrcTile(pixelHoleSrc, 12, 4, 53);
+    // Clean PixelHole shore transitions (32..47) without yellow grid lines
+    const waterPx = [
+      pixelHoleSrc.rgba[(5 * 16 * pixelHoleSrc.width + 1 * 16 + 4) * 4],
+      pixelHoleSrc.rgba[(5 * 16 * pixelHoleSrc.width + 1 * 16 + 4) * 4 + 1],
+      pixelHoleSrc.rgba[(5 * 16 * pixelHoleSrc.width + 1 * 16 + 4) * 4 + 2],
+      255,
+    ];
+    for (let mask = 0; mask < 16; mask++) {
+      const n = (mask & 1) !== 0;
+      const e = (mask & 2) !== 0;
+      const s = (mask & 4) !== 0;
+      const w = (mask & 8) !== 0;
+      blitSrcTile(pixelHoleSrc, 1, 5, 32 + mask);
+      const ox = ((32 + mask) % COLS) * TILE;
+      const oy = Math.floor((32 + mask) / COLS) * TILE;
+      for (let y = 0; y < TILE; y++) {
+        for (let x = 0; x < TILE; x++) {
+          const bank = (!n && y < 3) || (!s && y > 12) || (!w && x < 3) || (!e && x > 12);
+          const foam = (!n && y === 3) || (!s && y === 12 && false) || (!w && x === 3);
+          const di = ((oy + y) * WIDTH + (ox + x)) * 4;
+          if (bank) {
+            const rim = (!n && y === 2) || (!s && y === 13) || (!w && x === 2) || (!e && x === 13);
+            const c = rim ? PAL.shore : PAL.grass2;
+            rgba[di] = c[0];
+            rgba[di + 1] = c[1];
+            rgba[di + 2] = c[2];
+            rgba[di + 3] = 255;
+          } else if (foam && waterPx[0] >= 0) {
+            rgba[di] = PAL.waterFoam[0];
+            rgba[di + 1] = PAL.waterFoam[1];
+            rgba[di + 2] = PAL.waterFoam[2];
+            rgba[di + 3] = 255;
+          }
+        }
+      }
+    }
+    // PixelHole Wooden Bridges H (11, 5) & V (12, 4) composited cleanly over PixelHole water
+    blitSrcTile(pixelHoleSrc, 1, 5, 52);
+    blitSrcTile(pixelHoleSrc, 11, 5, 52, true);
+    blitSrcTile(pixelHoleSrc, 1, 5, 53);
+    blitSrcTile(pixelHoleSrc, 12, 4, 53, true);
     // PixelHole Oak & Pine Trees stored cleanly in 61 (Oak) and 62 (Pine) + shadow base in 56
     blitSrcTile(pixelHoleSrc, 7, 1, 61);
     blitSrcTile(pixelHoleSrc, 6, 1, 62);
@@ -401,6 +432,106 @@ function buildAtlas(pixelHoleSrc) {
     }
   }
 
+  // Row 6 (96..111) & Row 7 (112..127): Multi-biome, Village, Interiors & Props (Puny World CC0 + Original)
+  if (punyWorldSrc) {
+    // 96..99: Puny World wooden interior floors
+    blitSrcTile(punyWorldSrc, 22, 26, 96);
+    blitSrcTile(punyWorldSrc, 23, 26, 97);
+    blitSrcTile(punyWorldSrc, 24, 26, 98);
+    blitSrcTile(punyWorldSrc, 22, 27, 99);
+    // 100..103: Puny World village cottage roof & wall
+    blitSrcTile(punyWorldSrc, 4, 25, 100);
+    blitSrcTile(punyWorldSrc, 5, 25, 101);
+    blitSrcTile(punyWorldSrc, 4, 26, 102);
+    blitSrcTile(punyWorldSrc, 5, 26, 103);
+    // 112..117: Desert sand, cliff, palm & fruit tree
+    blitSrcTile(punyWorldSrc, 19, 1, 112);
+    blitSrcTile(punyWorldSrc, 19, 1, 113);
+    blitSrcTile(punyWorldSrc, 4, 4, 114);
+    blitSrcTile(punyWorldSrc, 5, 4, 115);
+    blitSrcTile(punyWorldSrc, 0, 28, 116, true);
+    blitSrcTile(punyWorldSrc, 2, 25, 117, true);
+  }
+  // 104: Closed treasure chest (transparent bg)
+  drawTile(104, (x, y) => {
+    if (x < 2 || x > 13 || y < 4 || y > 13) return null;
+    if (x === 2 || x === 13 || y === 4 || y === 13) return hex('#3b2313');
+    if (y === 8) return x === 7 || x === 8 ? hex('#fde047') : hex('#1c1917');
+    if (y === 9 && (x === 7 || x === 8)) return hex('#eab308');
+    if (x === 4 || x === 11) return hex('#eab308');
+    return y < 8 ? hex('#b45309') : hex('#92400e');
+  });
+  // 105: Open treasure chest (transparent bg)
+  drawTile(105, (x, y) => {
+    if (x < 2 || x > 13 || y < 2 || y > 13) return null;
+    if (y <= 5 && (x === 2 || x === 13 || y === 2)) return hex('#3b2313');
+    if (y >= 3 && y <= 5 && x > 2 && x < 13) return hex('#b45309');
+    if (y === 6 || y === 7) return x > 2 && x < 13 ? hex('#1c1917') : hex('#3b2313');
+    if (y >= 8 && y <= 13) {
+      if (x === 2 || x === 13 || y === 13) return hex('#3b2313');
+      if (x === 4 || x === 11) return hex('#eab308');
+      return hex('#92400e');
+    }
+    return null;
+  });
+  // 106: Wooden signpost (transparent bg)
+  drawTile(106, (x, y) => {
+    if (y >= 2 && y <= 8 && x >= 2 && x <= 13) {
+      if (x === 2 || x === 13 || y === 2 || y === 8) return hex('#451a03');
+      if (y === 4 || y === 6) return hex('#92400e');
+      return hex('#b45309');
+    }
+    if (y >= 9 && y <= 14 && (x === 7 || x === 8)) return hex('#78350f');
+    return null;
+  });
+  // 107: Guild stone & timber wall
+  drawTile(107, (x, y) => {
+    if (y === 0 || y === 15 || y === 7) return hex('#451a03');
+    if (y < 7) return x % 5 === 0 ? hex('#d6d3d1') : hex('#e7e5e4');
+    return (x + (y > 11 ? 3 : 0)) % 6 === 0 || y === 11 ? hex('#475569') : hex('#64748b');
+  });
+  // 108: Cave / Guild arched door
+  drawTile(108, (x, y) => {
+    const inArch = x >= 3 && x <= 12 && y >= 2 && (y >= 6 || Math.hypot(x - 7.5, y - 6) <= 4.8);
+    if (!inArch) return hex('#57534e');
+    if (x === 3 || x === 12 || Math.hypot(x - 7.5, y - 6) > 3.9 && y < 6) return hex('#292524');
+    return hex('#0c0a09');
+  });
+  // 109: Interior Guild carpet
+  drawTile(109, (x, y) => {
+    if (x <= 1 || x >= 14 || y <= 1 || y >= 14) return hex('#f59e0b');
+    return (x + y) % 4 === 0 ? hex('#991b1b') : hex('#b91c1c');
+  });
+  // 110: Wooden table (transparent bg)
+  drawTile(110, (x, y) => {
+    if (y >= 3 && y <= 9 && x >= 1 && x <= 14) {
+      if (x === 1 || x === 14 || y === 3 || y === 9) return hex('#451a03');
+      return y < 7 ? hex('#b45309') : hex('#92400e');
+    }
+    if (y >= 10 && y <= 14 && (x === 3 || x === 4 || x === 11 || x === 12)) return hex('#451a03');
+    return null;
+  });
+  // 111: Desert cactus (transparent bg)
+  drawTile(111, (x, y) => {
+    const trunk = x >= 6 && x <= 9 && y >= 2 && y <= 14;
+    const leftArm = (x >= 2 && x <= 3 && y >= 5 && y <= 9) || (x >= 3 && x <= 6 && y >= 8 && y <= 9);
+    const rightArm = (x >= 12 && x <= 13 && y >= 4 && y <= 8) || (x >= 9 && x <= 12 && y >= 7 && y <= 8);
+    if (!trunk && !leftArm && !rightArm) return null;
+    if (x === 6 || x === 9 || y === 2) return hex('#14532d');
+    return (x + y) % 3 === 0 ? hex('#22c55e') : hex('#16a34a');
+  });
+  // 118..127: Snow, Ice, Snow Pine, Ice Crystal, Volcano Ash, Lava, Swamp, Ruins Pillar, Ruins Floor
+  drawTile(118, (x, y) => (hash2d(x, y, 501) < 0.14 ? hex('#cbd5e1') : hex('#f1f5f9')));
+  drawTile(119, (x, y) => ((x + y) % 6 === 0 ? hex('#bae6fd') : hex('#7dd3fc')));
+  drawTile(120, (x, y) => (Math.abs(x - 7.5) <= y * 0.5 && y >= 2 && y <= 13 ? (y < 6 ? hex('#f8fafc') : hex('#1e3a5f')) : null));
+  drawTile(121, (x, y) => (Math.abs(x - 7.5) + Math.abs(y - 7.5) <= 5 ? hex('#67e8f9') : null));
+  drawTile(122, (x, y) => (hash2d(x, y, 520) < 0.18 ? hex('#44403c') : hex('#292524')));
+  drawTile(123, (x, y) => ((x + y) % 5 === 0 ? hex('#facc15') : hex('#ef4444')));
+  drawTile(124, (x, y) => (hash2d(x, y, 530) < 0.2 ? hex('#4d5e37') : hex('#3b4a2b')));
+  drawTile(125, (x, y) => ((x * 3 + y) % 7 === 0 ? hex('#4d6b43') : hex('#2b3b24')));
+  drawTile(126, (x, y) => (x >= 3 && x <= 12 && y >= 2 && y <= 14 ? (y % 4 === 0 ? hex('#64748b') : hex('#94a3b8')) : null));
+  drawTile(127, (x, y) => (x === 0 || y === 0 ? hex('#334155') : hex('#475569')));
+
   return rgba;
 }
 
@@ -410,13 +541,16 @@ mkdirSync(outAtlasDir, { recursive: true });
 mkdirSync(outManifestDir, { recursive: true });
 
 const localMasterPath = resolve(repoRoot, 'assets/environment/sources/pixelhole/MasterSimple.png');
+const punyWorldPath = resolve(repoRoot, 'assets/environment/sources/puny-world/punyworld-overworld-tileset.png');
 const hasLocalPixelHole = existsSync(localMasterPath);
+const hasPunyWorld = existsSync(punyWorldPath);
 const pixelHoleSrc = hasLocalPixelHole ? decodePngRgba(localMasterPath) : null;
+const punyWorldSrc = hasPunyWorld ? decodePngRgba(punyWorldPath) : null;
 const sourceSha256 = hasLocalPixelHole
   ? createHash('sha256').update(readFileSync(localMasterPath)).digest('hex')
   : null;
 
-const rgba = buildAtlas(pixelHoleSrc);
+const rgba = buildAtlas(pixelHoleSrc, punyWorldSrc);
 const pngBuf = encodePngRgba(WIDTH, HEIGHT, rgba);
 const atlasPath = resolve(outAtlasDir, 'overworld-pmd-v2.png');
 writeFileSync(atlasPath, pngBuf);

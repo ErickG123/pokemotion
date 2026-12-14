@@ -2,21 +2,23 @@
   <div class="stage-area">
     <pm-phaser-host
       [paused]="paused()"
+      [regionId]="currentRegionId()"
       (hudChanged)="onHudChanged($event)"
       (pauseRequested)="togglePause()"
+      (regionChange)="onRegionChanged($event)"
     />
 
     <!-- Top-Left: Game Party Card -->
     <aside class="hud-top-left" aria-label="Party Status">
       <img
-        [src]="'/assets/sprites/spritecollab/' + starter().pmdId + '/Portrait-Normal.png'"
-        [alt]="starter().displayName"
+        [src]="'/assets/sprites/spritecollab/' + playerPokemon().pmdId + '/Portrait-Normal.png'"
+        [alt]="playerPokemon().displayName"
         class="hud-portrait pm-pixel-canvas"
       />
       <div class="party-meta">
         <div class="party-title">
-          <strong>{{ starter().displayName }}</strong>
-          <span>Nv. {{ hud().playerLevel }}</span>
+          <strong data-testid="hud-pokemon-name">{{ playerPokemon().displayName }}</strong>
+          <span data-testid="hud-pokemon-level">Nv. {{ playerPokemon().level }}</span>
         </div>
         <div class="bar-track">
           <div class="bar-fill hp" [style.width.%]="pct(hud().playerHp, hud().playerMaxHp)"></div>
@@ -39,7 +41,20 @@
     <!-- Top-Right: Region, Input Switcher & Pause -->
     <aside class="hud-top-right" aria-label="Region and Controls">
       <div class="region-box">
-        <strong>{{ 'exploration.regionFloresta' | transloco }}</strong>
+        <strong data-testid="hud-region-name">{{ currentRegionName() }}</strong>
+        <select
+          class="region-select"
+          data-testid="region-selector"
+          [value]="currentRegionId()"
+          (change)="onRegionSelectEvent($event)"
+          aria-label="Region Selector"
+        >
+          @for (region of regions; track region.id) {
+            <option [value]="region.id">
+              {{ settings().language === 'pt-BR' ? region.namePt : region.nameEn }}
+            </option>
+          }
+        </select>
         <span>{{ 'exploration.objectiveExplore' | transloco }}</span>
       </div>
 
@@ -54,6 +69,18 @@
           </button>
         }
       </div>
+
+      <button
+        type="button"
+        class="hud-btn"
+        data-testid="open-profile-btn"
+        (click)="toggleProfile()"
+      >
+        Perfil (P)
+        @if (hasReadyEvolution()) {
+          ★
+        }
+      </button>
 
       <button
         type="button"
@@ -80,10 +107,16 @@
     <!-- Bottom-Center: Action Bar -->
     <nav class="hud-action-bar" aria-label="Moves">
       <div class="action-slot">
-        <strong>Space / Fist</strong><span>{{ starter().moves[0] }}</span>
+        <strong>Space / Fist</strong>
+        <span>{{
+          moveDisplayName(playerPokemon().equippedMoveIds[0] ?? starter().moves[0] ?? 'tackle')
+        }}</span>
       </div>
       <div class="action-slot">
-        <strong>Q / Palm</strong><span>{{ starter().moves[1] }}</span>
+        <strong>Q / Palm</strong>
+        <span>{{
+          moveDisplayName(playerPokemon().equippedMoveIds[1] ?? starter().moves[1] ?? 'tackle')
+        }}</span>
       </div>
       <div class="action-slot"><strong>Shift / Peace</strong><span>Dash</span></div>
       <div class="action-slot"><strong>Tab / Point</strong><span>Target</span></div>
@@ -138,6 +171,75 @@
         <div>Tiles: {{ insp.renderedTiles }} · Fallbacks: {{ insp.fallbackCount }}</div>
         <div>Last Move: {{ insp.lastMoveId }} → VFX: {{ insp.lastVfxId }}</div>
       </aside>
+    }
+
+    @if (profileOpen()) {
+      <div class="pause-modal" role="dialog" aria-modal="true" data-testid="pokemon-profile-modal">
+        <div class="profile-card">
+          <header class="profile-head">
+            <pm-sprite-preview
+              [pmdId]="playerPokemon().pmdId"
+              animation="Idle"
+              direction="s"
+              [sizePx]="72"
+              [scale]="2"
+            />
+            <div>
+              <h2>{{ playerPokemon().displayName }} (Nv. {{ playerPokemon().level }})</h2>
+              <p>
+                Tipos: {{ playerPokemon().types.join(' / ') }} · EXP: {{ playerPokemon().xp }}/{{
+                  playerPokemon().nextLevelXp
+                }}
+                · Amizade: {{ playerPokemon().friendship }}
+              </p>
+            </div>
+            <button type="button" class="btn-wood" (click)="toggleProfile()">Fechar</button>
+          </header>
+
+          <div class="profile-sections">
+            <section>
+              <h3>Golpes Aprendidos &amp; Maestria</h3>
+              <ul class="move-list">
+                @for (mId of playerPokemon().learnedMoveIds; track mId) {
+                  <li>
+                    <span>
+                      {{ moveDisplayName(mId) }} (Maestria Lv
+                      {{ playerPokemon().masteryByMove[mId]?.level ?? 1 }})
+                    </span>
+                    <button type="button" class="btn-mini" (click)="equipMove(1, mId)">
+                      Equipar Slot 2
+                    </button>
+                  </li>
+                }
+              </ul>
+            </section>
+
+            <section>
+              <h3>Cadeia Evolutiva</h3>
+              @for (cand of evolutionCandidates(); track cand.req.targetNationalId) {
+                <div class="evo-row">
+                  <span>
+                    {{ cand.req.targetName }} ({{ cand.req.targetTypes.join('/') }}) —
+                    {{ cand.reason }}
+                  </span>
+                  <button
+                    type="button"
+                    class="btn-gold"
+                    [disabled]="!cand.eligible"
+                    [attr.data-testid]="'evolve-btn-' + cand.req.targetNationalId"
+                    (click)="triggerEvolution(cand.req.targetNationalId)"
+                  >
+                    Evoluir
+                  </button>
+                </div>
+              }
+              @if (evolutionStatus()) {
+                <p class="evo-status" data-testid="evolution-status">{{ evolutionStatus() }}</p>
+              }
+            </section>
+          </div>
+        </div>
+      </div>
     }
 
     @if (paused()) {

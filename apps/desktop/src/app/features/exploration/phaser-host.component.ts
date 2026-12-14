@@ -4,6 +4,7 @@ import {
   DestroyRef,
   type ElementRef,
   afterNextRender,
+  effect,
   inject,
   input,
   output,
@@ -16,16 +17,18 @@ import {
   type ActiveProjectile,
   applyMoveHit,
   createProjectile,
-  direction8ToVector,
   resolveMoveVfx,
   selectNearestValidTarget,
   stepProjectile,
 } from '@pokemotion/battle-engine';
 import {
+  type AimMode,
   type ObstacleBox,
   type ProgressionState,
   type WildPokemonInstance,
+  createAttackDirectionSnapshot,
   grantExperience,
+  resolveGroundAnchor,
   spawnWildEcosystem,
   stepWildPokemonAi,
 } from '@pokemotion/game-domain';
@@ -36,9 +39,16 @@ import {
 } from '@pokemotion/game-engine';
 import { InputRouter, KeyboardInputAdapter } from '@pokemotion/input-engine';
 import { computeLevelStats, findMoveById } from '@pokemotion/pokemon-domain';
-import { computeCardinalMask4, createFlorestaVerdejanteMap } from '@pokemotion/world-engine';
+import {
+  REGION_CATALOG,
+  type RegionMapId,
+  computeCardinalMask4,
+  createRegionMap,
+  getSemanticTerrainForTile,
+} from '@pokemotion/world-engine';
 import { AudioMixerService } from '../../core/audio/audio-mixer.service';
 import { CalibrationService } from '../../core/calibration/calibration.service';
+import { AdventureStateService } from '../../core/progression/adventure-state.service';
 import { GameSessionService } from '../../core/session/game-session.service';
 import { SettingsService } from '../../core/settings/settings.service';
 import { VisionRuntimeService } from '../../core/vision/vision-runtime.service';
@@ -62,22 +72,45 @@ export class PhaserHostComponent {
   private readonly calibrationService = inject(CalibrationService);
   private readonly visionRuntime = inject(VisionRuntimeService);
   private readonly audio = inject(AudioMixerService);
+  private readonly adventure = inject(AdventureStateService);
   private readonly hostRef = viewChild.required<ElementRef<HTMLDivElement>>('phaserContainer');
 
   readonly paused = input<boolean>(false);
+  readonly regionId = input<RegionMapId>('floresta-verdejante');
   readonly hudChanged = output<ExplorationHudState>();
   readonly pauseRequested = output<void>();
+  readonly regionChange = output<RegionMapId>();
+
+  private activeCleanup: (() => void) | null = null;
+  private bootSeq = 0;
 
   constructor() {
+    let viewReady = false;
     afterNextRender(() => {
-      void this.bootPhaserOnce();
+      viewReady = true;
+      void this.bootPhaserRegion(this.regionId());
+    });
+    effect(() => {
+      const nextRegion = this.regionId();
+      if (viewReady) {
+        void this.bootPhaserRegion(nextRegion);
+      }
+    });
+    this.destroyRef.onDestroy(() => {
+      this.activeCleanup?.();
+      this.activeCleanup = null;
     });
   }
 
-  private async bootPhaserOnce(): Promise<void> {
+  private async bootPhaserRegion(regionId: RegionMapId): Promise<void> {
+    const seq = ++this.bootSeq;
+    this.activeCleanup?.();
+    this.activeCleanup = null;
+
     const container = this.hostRef().nativeElement;
     const starter = this.session.state().selectedStarter;
-    const map = createFlorestaVerdejanteMap();
+    const map = createRegionMap(regionId, this.session.state().seed);
+    const regionMeta = REGION_CATALOG.find((r) => r.id === regionId) ?? REGION_CATALOG[1]!;
     const worldWidth = map.widthTiles * map.tileSize;
     const worldHeight = map.heightTiles * map.tileSize;
 
@@ -113,15 +146,16 @@ export class PhaserHostComponent {
       obstacles,
     );
 
-    let wilds: WildPokemonInstance[] = spawnWildEcosystem(
-      this.session.state().seed,
-      map,
-      ['forest', 'clearing', 'riverbank'],
-      8,
-      startX,
-      startY,
-      128,
-    );
+    const isSafeZone = regionId === 'vila-inicial' || regionMeta.category === 'interior';
+    const spawnBiomes: ('forest' | 'clearing' | 'riverbank' | 'cave' | 'night')[] =
+      regionId === 'deserto-dourado' || regionId === 'vale-nevado'
+        ? ['clearing', 'cave']
+        : regionId === 'cratera-vulcanica' || regionMeta.category === 'dungeon'
+          ? ['cave', 'night']
+          : ['forest', 'clearing', 'riverbank'];
+    let wilds: WildPokemonInstance[] = isSafeZone
+      ? []
+      : spawnWildEcosystem(this.session.state().seed, map, spawnBiomes, 8, startX, startY, 128);
 
     let playerProgression: ProgressionState = { level: 1, xp: 0, nextLevelXp: 80 };
     let playerHp = starter.balancedStats.hp;
@@ -158,9 +192,14 @@ export class PhaserHostComponent {
         }
       }),
     );
+    if (seq !== this.bootSeq) return;
 
     let debugEnabled = false;
     let debugGraphics: Phaser.GameObjects.Graphics | null = null;
+    const chestSprites = new Map<string, Phaser.GameObjects.Image>();
+    const openedChests = new Set<string>();
+    const onRegionPortal = (targetId: RegionMapId) => this.regionChange.emit(targetId);
+    const onChestReward = (xp: number) => this.adventure.grantPokemonXp(xp);
 
     const isPaused = () => this.paused();
     const getSettings = () => this.settingsService.settings();
@@ -169,6 +208,10 @@ export class PhaserHostComponent {
     const emitHud = (state: ExplorationHudState) => this.hudChanged.emit(state);
     const emitPause = () => this.pauseRequested.emit();
     const playSfx = (freq: number, ms: number) => this.audio.playSfxTone(freq, ms);
+    const recordCombatImpact = (moveId: string, xp: number) => {
+      this.adventure.recordValidMoveHit(moveId);
+      if (xp > 0) this.adventure.grantPokemonXp(xp);
+    };
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.code === 'Escape' && !event.repeat) {
@@ -218,6 +261,11 @@ export class PhaserHostComponent {
     let fallbackCount = 0;
     let activeVfxCount = 0;
     let pixelHoleActive = false;
+    let mouseWorldX: number | undefined;
+    let mouseWorldY: number | undefined;
+    let activeAimMode: AimMode = 'facing';
+    let aimReticle: Phaser.GameObjects.Arc | null = null;
+    const playerAnchor = resolveGroundAnchor(startX, startY, 'terrestrial');
 
     class FlorestaEcosystemScene extends Phaser.Scene {
       constructor() {
@@ -266,6 +314,15 @@ export class PhaserHostComponent {
         this.cameras.main.setBounds(0, 0, worldWidth, worldHeight);
         this.cameras.main.setZoom(getSettings().cameraZoom);
 
+        const baseGroundSemantic = getSemanticTerrainForTile(regionMeta.baseGround);
+        const drawBaseGround = (gx: number, gy: number, wx: number, wy: number) => {
+          const frame =
+            regionMeta.baseGround === 'grass'
+              ? (gx * 7 + gy * 13) % 4
+              : baseGroundSemantic.frameIndex;
+          this.add.image(wx, wy, WORLD_TEXTURE_KEY, frame).setScale(2).setDepth(0);
+        };
+
         for (let gy = 0; gy < map.heightTiles; gy++) {
           for (let gx = 0; gx < map.widthTiles; gx++) {
             const kind = map.tiles[gy]?.[gx] ?? 'grass';
@@ -307,28 +364,19 @@ export class PhaserHostComponent {
                 .setScale(2)
                 .setDepth(2);
             } else if (kind === 'rock') {
-              this.add
-                .image(wx, wy, WORLD_TEXTURE_KEY, (gx + gy) % 4)
-                .setScale(2)
-                .setDepth(0);
+              drawBaseGround(gx, gy, wx, wy);
               this.add
                 .image(wx, wy, WORLD_TEXTURE_KEY, 14 + ((gx + gy) % 2))
                 .setScale(2)
                 .setDepth(wy + 12);
             } else if (kind === 'log') {
-              this.add
-                .image(wx, wy, WORLD_TEXTURE_KEY, (gx + gy) % 4)
-                .setScale(2)
-                .setDepth(0);
+              drawBaseGround(gx, gy, wx, wy);
               this.add
                 .image(wx, wy, WORLD_TEXTURE_KEY, 12)
                 .setScale(2)
                 .setDepth(wy + 8);
             } else if (kind === 'tree') {
-              this.add
-                .image(wx, wy, WORLD_TEXTURE_KEY, (gx + gy) % 4)
-                .setScale(2)
-                .setDepth(0);
+              drawBaseGround(gx, gy, wx, wy);
               if (pixelHoleActive) {
                 const treeFrame = 61 + ((gx + gy) % 3);
                 this.add.ellipse(wx, wy + 8, 24, 10, 0x05090e, 0.35).setDepth(wy - 1);
@@ -365,9 +413,21 @@ export class PhaserHostComponent {
                 .image(wx, wy, WORLD_TEXTURE_KEY, 4 + ((gx + gy) % 2))
                 .setScale(2)
                 .setDepth(0.5);
-            } else {
+            } else if (kind === 'grass') {
               const grassFrame = (gx * 7 + gy * 13) % 4;
               this.add.image(wx, wy, WORLD_TEXTURE_KEY, grassFrame).setScale(2).setDepth(0);
+            } else {
+              const semantic = getSemanticTerrainForTile(kind);
+              if (semantic.overlayOnGround) {
+                drawBaseGround(gx, gy, wx, wy);
+              }
+              const obj = this.add
+                .image(wx, wy, WORLD_TEXTURE_KEY, semantic.frameIndex)
+                .setScale(2)
+                .setDepth(semantic.overlayOnGround ? wy + 12 : 0.5);
+              if (kind === 'chest') {
+                chestSprites.set(`${gx},${gy}`, obj);
+              }
             }
           }
         }
@@ -405,19 +465,47 @@ export class PhaserHostComponent {
         targetRing.setFillStyle(0xd4a84f, 0.12);
         targetRing.setVisible(false);
 
-        playerShadow = this.add.ellipse(startX, startY - 2, 20, 9, 0x05090e, 0.45);
+        aimReticle = this.add.circle(startX, startY, 6);
+        aimReticle.setStrokeStyle(1.5, 0x38bdf8, 0.9);
+        aimReticle.setVisible(false);
+        aimReticle.setDepth(9998);
+
+        this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
+          const wp = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+          mouseWorldX = wp.x;
+          mouseWorldY = wp.y;
+          activeAimMode = 'mouse';
+          aimReticle?.setPosition(wp.x, wp.y).setVisible(true);
+        });
+
+        playerShadow = this.add.ellipse(
+          startX,
+          startY + 1,
+          playerAnchor.shadowWidth,
+          playerAnchor.shadowHeight,
+          0x05090e,
+          0.45,
+        );
         playerSprite = this.add.sprite(startX, startY, `sp-${starter.pmdId}-idle`, 0);
-        playerSprite.setOrigin(0.5, 0.8);
+        playerSprite.setOrigin(playerAnchor.originX, playerAnchor.originY);
         playerSprite.play(`${starter.pmdId}-idle-s`);
         currentAnimKey = `${starter.pmdId}-idle-s`;
 
         for (const w of wilds) {
-          const shadow = this.add.ellipse(w.x, w.y - 2, 18, 8, 0x05090e, 0.4);
+          const wAnchor = resolveGroundAnchor(w.x, w.y, 'terrestrial');
+          const shadow = this.add.ellipse(
+            w.x,
+            w.y + 1,
+            wAnchor.shadowWidth,
+            wAnchor.shadowHeight,
+            0x05090e,
+            0.4,
+          );
           const sprite = this.add.sprite(w.x, w.y, `sp-${w.pmdId}-idle`, 0);
-          sprite.setOrigin(0.5, 0.8);
+          sprite.setOrigin(wAnchor.originX, wAnchor.originY);
           sprite.play(`${w.pmdId}-idle-s`);
-          const hpBg = this.add.rectangle(w.x, w.y - 28, 28, 4, 0x0f1722, 0.9);
-          const hpFill = this.add.rectangle(w.x, w.y - 28, 28, 4, 0x22c55e, 1);
+          const hpBg = this.add.rectangle(w.x, w.y - 26, 28, 4, 0x0f1722, 0.9);
+          const hpFill = this.add.rectangle(w.x, w.y - 26, 28, 4, 0x22c55e, 1);
           const prepRing = this.add.circle(w.x, w.y, 22);
           prepRing.setStrokeStyle(2, 0xef4444, 0.9);
           prepRing.setVisible(false);
@@ -447,6 +535,7 @@ export class PhaserHostComponent {
           special: false,
           dash: false,
           targetNext: false,
+          interact: false,
         };
 
         const result = simulation.advance(delta, (tick) => {
@@ -466,12 +555,63 @@ export class PhaserHostComponent {
           if (intent.actions.special) capturedActions.special = true;
           if (intent.actions.dash) capturedActions.dash = true;
           if (intent.actions.targetNext) capturedActions.targetNext = true;
+          if (intent.actions.interact) capturedActions.interact = true;
           return intent;
         });
 
         const px = result.current.x;
         const py = result.current.y;
         const nowMs = time;
+
+        if (capturedActions.interact) {
+          const playerGx = Math.floor(px / map.tileSize);
+          const playerGy = Math.floor(py / map.tileSize);
+          let interacted = false;
+          for (const portal of map.portals) {
+            if (
+              Math.abs(portal.tile.x - playerGx) <= 1 &&
+              Math.abs(portal.tile.y - playerGy) <= 1
+            ) {
+              interacted = true;
+              onRegionPortal(portal.targetMapId as RegionMapId);
+              break;
+            }
+          }
+          if (!interacted) {
+            for (let dy = -1; dy <= 1 && !interacted; dy++) {
+              for (let dx = -1; dx <= 1 && !interacted; dx++) {
+                const tx = playerGx + dx;
+                const ty = playerGy + dy;
+                const tKind = map.tiles[ty]?.[tx];
+                const tKey = `${tx},${ty}`;
+                if (tKind === 'chest' && !openedChests.has(tKey)) {
+                  openedChests.add(tKey);
+                  chestSprites.get(tKey)?.setFrame(105);
+                  playerHp = Math.min(playerMaxHp, playerHp + 20);
+                  playerProgression = grantExperience(playerProgression, 25);
+                  onChestReward(25);
+                  this.spawnFloatingText(
+                    tx * map.tileSize + 16,
+                    ty * map.tileSize,
+                    '+25 XP',
+                    '#facc15',
+                  );
+                  playSfx(740, 110);
+                  interacted = true;
+                } else if (tKind === 'sign') {
+                  this.spawnFloatingText(
+                    tx * map.tileSize + 16,
+                    ty * map.tileSize,
+                    regionMeta.namePt,
+                    '#38bdf8',
+                  );
+                  playSfx(520, 60);
+                  interacted = true;
+                }
+              }
+            }
+          }
+        }
 
         if (capturedActions.targetNext) {
           const alive = wilds.filter((w) => w.hp > 0);
@@ -624,9 +764,9 @@ export class PhaserHostComponent {
         );
 
         if (playerSprite && playerShadow) {
-          playerSprite.setPosition(interpX, interpY);
+          playerSprite.setPosition(interpX, interpY - playerAnchor.elevationPx);
           playerSprite.setDepth(interpY);
-          playerShadow.setPosition(interpX, interpY - 1);
+          playerShadow.setPosition(interpX, interpY + 1);
           playerShadow.setDepth(interpY - 1);
           playerSprite.setAlpha(nowMs < playerInvulnUntilMs ? 0.65 : 1);
 
@@ -717,16 +857,31 @@ export class PhaserHostComponent {
         target: WildPokemonInstance | null,
         nowMs: number,
       ): void {
-        const dirVec = target
-          ? { vx: target.x - px, vy: target.y - py }
-          : direction8ToVector(facing);
         attackSeq += 1;
         const attackId = `atk-${attackSeq}`;
+        const preferredMode: AimMode =
+          activeAimMode === 'mouse' && mouseWorldX !== undefined
+            ? 'mouse'
+            : target
+              ? 'target'
+              : 'facing';
+        const snap = createAttackDirectionSnapshot(attackId, move.id, {
+          attackerX: px,
+          attackerY: py,
+          facing,
+          preferredMode,
+          mouseWorldX,
+          mouseWorldY,
+          targetId: target?.instanceId,
+          targetX: target?.x,
+          targetY: target?.y,
+        });
+        activeAimMode = snap.aimMode;
 
         const vfxMeta = resolveMoveVfx(move.id, move.type);
         lastMoveId = move.id;
         lastVfxId = vfxMeta.effectId;
-        const angle = Math.atan2(dirVec.vy, dirVec.vx);
+        const angle = snap.angleRad;
 
         if (move.isProjectile) {
           const proj = createProjectile(
@@ -734,13 +889,18 @@ export class PhaserHostComponent {
             'player',
             true,
             move,
-            px,
-            py,
-            dirVec.vx,
-            dirVec.vy,
+            snap.emissionX,
+            snap.emissionY,
+            snap.dirX,
+            snap.dirY,
           );
           projectiles.push(proj);
-          const vfx = this.add.sprite(px, py, VFX_TEXTURE_KEY, vfxMeta.row * 6);
+          const vfx = this.add.sprite(
+            snap.emissionX,
+            snap.emissionY,
+            VFX_TEXTURE_KEY,
+            vfxMeta.row * 6,
+          );
           if (vfxMeta.directional) {
             vfx.setRotation(angle);
           }
@@ -754,10 +914,10 @@ export class PhaserHostComponent {
           return;
         }
 
-        this.spawnVfx(px, py, vfxMeta.castEffectRow, angle, 0.7);
+        this.spawnVfx(snap.emissionX, snap.emissionY, vfxMeta.castEffectRow, angle, 0.7);
         this.spawnVfx(
-          px + (dirVec.vx === 0 ? 0 : Math.sign(dirVec.vx) * 26),
-          py + (dirVec.vy === 0 ? 0 : Math.sign(dirVec.vy) * 26),
+          snap.attackerX + snap.dirX * 26,
+          snap.attackerY + snap.dirY * 26,
           vfxMeta.row,
           vfxMeta.directional ? angle : 0,
           1,
@@ -910,6 +1070,7 @@ export class PhaserHostComponent {
           this.time.delayedCall(120, () => vis.sprite.clearTint());
         }
         playSfx(320, 65);
+        recordCombatImpact(lastMoveId, fainted ? xpAwarded : 0);
         if (fainted) {
           defeatedCount += 1;
           const prevLevel = playerProgression.level;
@@ -1021,12 +1182,12 @@ export class PhaserHostComponent {
         : null;
     resizeObserver?.observe(container);
 
-    this.destroyRef.onDestroy(() => {
+    this.activeCleanup = () => {
       resizeObserver?.disconnect();
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
       game.destroy(true);
-    });
+    };
   }
 }

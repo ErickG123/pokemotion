@@ -27,3 +27,5 @@
 | AUX-07 | Environment & World Visual Overhaul (Atlas PMD, Autotiling, Floresta Verdejante) | PARTIAL (Webcam física pendente) | [AUX-07-final-report.md](reports/AUX-07-final-report.md) |
 | AUX-08 | Pokémon Battle VFX Overhaul (Atlas 24×6, MOVE_VFX_REGISTRY, Bulbasaur slice) | PARTIAL (Webcam física pendente) | [AUX-08-final-report.md](reports/AUX-08-final-report.md) |
 | AUX-09 | Auditoria de Assets, PixelHole Overworld, Inspector F8 e Consolidação Visual | PARTIAL (Webcam física pendente) | [AUX-09-final-report.md](reports/AUX-09-final-report.md) |
+| AUX-10 | Correção de Ancoragem, Mira, Ponte/Água, Evolução, Learnsets e Maestria | PARTIAL (Webcam física pendente) | [AUX-10-final-report.md](reports/AUX-10-final-report.md) |
+| AUX-11 | Expansão da Biblioteca de Assets, DTEF Clean-Room e Reconstrução Multi-Bioma | PASS (Web/Build/E2E PASS; Itch.io manual / Webcam física fora de escopo) | [AUX-11-final-report.md](reports/AUX-11-final-report.md) |

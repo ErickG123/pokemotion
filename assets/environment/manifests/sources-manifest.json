@@ -1,40 +1,74 @@
 {
-  "schemaVersion": 1,
-  "generatedAt": "2026-12-14T14:45:00Z",
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T16:05:00Z",
   "sources": [
+    {
+      "id": "puny-world-cc0",
+      "name": "16x16 Puny World Overworld Tileset",
+      "author": "Merchant Shade (Kurt Gabriel Sotelo)",
+      "url": "https://opengameart.org/content/16x16-puny-world-tileset",
+      "version": "1.0",
+      "license": "CC0 1.0 Universal (Public Domain)",
+      "redistributionStatus": "redistributable",
+      "authorizationStatus": "LicenseVerified",
+      "localFile": "assets/environment/sources/puny-world/punyworld-overworld-tileset.png",
+      "notes": "Downloaded automatically from OpenGameArt CC0 attachment (432x1040 px). Provides village houses, roofs, wooden interiors, chests, signs, cave entrances, waterfalls, cactuses, and sandy shores."
+    },
     {
       "id": "pixelhole-overworld-tileset",
       "name": "PixelHole's Overworld Tileset",
       "author": "PixelHole",
       "url": "https://pixelhole.itch.io/pixelholes-overworld-tileset",
-      "version": "free-pack-reference",
+      "version": "1.0-free",
       "license": "Proprietary / Personal & Commercial use permitted; reupload/rebranding prohibited",
       "redistributionStatus": "restricted-local-import-only",
-      "authorizationStatus": "local-private-provision-if-supplied",
-      "localImportDir": "assets/environment/sources/pixelhole",
-      "notes": "Raw pack is gitignored and never republished. When absent locally, PokéMotion builds with its original PMD-inspired 16x16 pixel-art fallback atlas."
+      "authorizationStatus": "Imported",
+      "localImportDir": "assets/environment/sources/pixelhole/MasterSimple.png",
+      "notes": "Raw pack is gitignored and never republished."
     },
     {
-      "id": "pmdm-reference",
-      "name": "PMDM (Pokémon Mystery Dungeon Maker)",
-      "author": "Otaku17",
-      "url": "https://github.com/Otaku17/pmdm",
-      "version": "reference-docs",
-      "license": "Technical reference only (47-mask blob, 24px dungeon cells, 16px town tiles)",
-      "redistributionStatus": "architecture-reference-only",
-      "authorizationStatus": "reference-studied",
-      "notes": "No third-party extracted sprites/tiles imported from PMDM."
+      "id": "pmdcollab-rawasset",
+      "name": "PMDCollab RawAsset",
+      "author": "PMDCollab / Chunsoft (commercial rip entries)",
+      "url": "https://github.com/PMDCollab/RawAsset",
+      "version": "master-audit",
+      "license": "Mixed: community additions + commercial PMD Explorers of Sky rips",
+      "redistributionStatus": "restricted-excluded-from-dist",
+      "authorizationStatus": "Restricted",
+      "notes": "Audited TileDtef (185), Object (89), Item (287), Particle (667). Excluded from distributable Web/Desktop build due to commercial game asset provenance."
     },
     {
-      "id": "pokemotion-original-env-v2",
-      "name": "PokéMotion Original Overworld & Dungeon Pixel Atlas v2",
+      "id": "the-pixel-nook",
+      "name": "Retro RPG Overworld and Indoors",
+      "author": "The Pixel Nook",
+      "url": "https://the-pixel-nook.itch.io/retro-rpg-overworld-and-indoors",
+      "version": "free-edition",
+      "license": "Itch.io pack license (manual download required)",
+      "redistributionStatus": "pending-local-import",
+      "authorizationStatus": "PendingDownload",
+      "localImportDir": "assets/environment/sources/pixel-nook"
+    },
+    {
+      "id": "anokolisa-pixel-crawler",
+      "name": "Free Pixel Art Asset Pack Topdown Tileset",
+      "author": "Anokolisa",
+      "url": "https://anokolisa.itch.io/free-pixel-art-asset-pack-topdown-tileset-rpg-16x16-sprites",
+      "version": "free-edition",
+      "license": "Itch.io pack license (manual download required)",
+      "redistributionStatus": "pending-local-import",
+      "authorizationStatus": "PendingDownload",
+      "localImportDir": "assets/environment/sources/anokolisa"
+    },
+    {
+      "id": "pokemotion-original-env-v3",
+      "name": "PokéMotion Multi-Biome & Dungeon Pixel Atlas v3",
       "author": "PokéMotion Tools (environment-importer.mjs)",
       "url": "local://tools/environment-importer.mjs",
-      "version": "2.0.0",
+      "version": "3.0.0",
       "license": "MIT / Project Original",
       "redistributionStatus": "redistributable",
-      "authorizationStatus": "authorized-original",
-      "notes": "Deterministic procedural 16x16 pixel-art tileset (grass variants, 16-state autotiled paths/shores, 4-frame animated water, bridges, multi-tile trees, rocks, logs, flowers, dungeon walls/floors)."
+      "authorizationStatus": "LicenseVerified",
+      "notes": "Composes PixelHole + Puny World CC0 + original snow, volcano/lava, swamp, ruins, and 3 dungeon profiles."
     }
   ]
 }

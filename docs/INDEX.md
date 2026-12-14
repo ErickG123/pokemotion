@@ -31,3 +31,6 @@
 - `docs/reports/AUX-07-asset-source-license-inventory.md`, `AUX-07-final-report.md`, `AUX-07-handoff-AUX-08.md`
 - `docs/reports/AUX-08-baseline-and-audit.md`, `AUX-08-source-license-inventory.md`, `AUX-08-move-vfx-coverage-matrix.md`, `AUX-08-final-report.md`
 - `docs/reports/AUX-09-baseline-report.md`, `AUX-09-aux07-aux08-audit.md`, `AUX-09-asset-provenance-report.md`, `AUX-09-final-report.md`
+- `docs/reports/AUX-10-baseline-report.md`, `AUX-10-bug-reproduction-report.md`, `AUX-10-root-cause-analysis.md`, `AUX-10-final-report.md`
+- `docs/reports/AUX-11-asset-source-research.md`, `AUX-11-pmdcollab-rawasset-report.md`, `AUX-11-asset-licenses-report.md`, `AUX-11-biome-dungeon-coverage-report.md`, `AUX-11-final-report.md`
+- `docs/specifications/SPEC-AUX-11-assets-biomes-expansion.md`

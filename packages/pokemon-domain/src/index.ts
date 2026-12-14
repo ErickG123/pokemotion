@@ -1195,3 +1195,5 @@ export function computeLevelStats(base: BalancedStats, level: number): BalancedS
     speedPxPerSec: base.speedPxPerSec,
   };
 }
+
+export * from './progression';

@@ -73,5 +73,41 @@
     "category": "material",
     "maxStack": 50,
     "healHp": 0
+  },
+  {
+    "schemaVersion": 1,
+    "id": "fire-stone",
+    "name": { "ptBr": "Pedra do Fogo", "en": "Fire Stone" },
+    "description": { "ptBr": "Pedra evolutiva radiante para tipos Fogo.", "en": "Radiant evolution stone for Fire types." },
+    "category": "evolution",
+    "maxStack": 5,
+    "healHp": 0
+  },
+  {
+    "schemaVersion": 1,
+    "id": "water-stone",
+    "name": { "ptBr": "Pedra da Água", "en": "Water Stone" },
+    "description": { "ptBr": "Pedra evolutiva cristalina para tipos Água.", "en": "Crystalline evolution stone for Water types." },
+    "category": "evolution",
+    "maxStack": 5,
+    "healHp": 0
+  },
+  {
+    "schemaVersion": 1,
+    "id": "thunder-stone",
+    "name": { "ptBr": "Pedra do Trovão", "en": "Thunder Stone" },
+    "description": { "ptBr": "Pedra evolutiva energizada para tipos Elétrico.", "en": "Charged evolution stone for Electric types." },
+    "category": "evolution",
+    "maxStack": 5,
+    "healHp": 0
+  },
+  {
+    "schemaVersion": 1,
+    "id": "leaf-stone",
+    "name": { "ptBr": "Pedra da Folha", "en": "Leaf Stone" },
+    "description": { "ptBr": "Pedra evolutiva natural para tipos Planta.", "en": "Natural evolution stone for Grass types." },
+    "category": "evolution",
+    "maxStack": 5,
+    "healHp": 0
   }
 ]

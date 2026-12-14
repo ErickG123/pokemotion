@@ -16,10 +16,22 @@ import {
 import { AudioEngineService } from '../audio/audio-engine.service';
 import { ContentCatalogService } from '../content/content-catalog.service';
 import { PlatformService } from '../platform/platform.service';
+import {
+  type PokemonCatalogEntry,
+  type PokemonInstanceProgress,
+  equipMoveInSlot,
+  executeTransactionalEvolution,
+  getEvolutionCandidates,
+  grantMoveMasteryExp,
+  grantPokemonExperience,
+  learnEligibleMoves,
+  xpNeededForNextLevel,
+} from '@pokemotion/pokemon-domain';
 
 const ADVENTURE_PREF_KEY = 'adventure-state.v1';
 
 export interface AdventureSnapshot {
+  readonly schemaVersion?: number;
   readonly activeRegionId: string;
   readonly visitedRegionIds: readonly string[];
   readonly discoveredSpeciesIds: readonly number[];
@@ -29,9 +41,28 @@ export interface AdventureSnapshot {
   readonly progression: ProgressionState;
   readonly inventory: InventoryState;
   readonly quests: readonly QuestRecord[];
+  readonly playerPokemon: PokemonInstanceProgress;
 }
 
+const DEFAULT_PLAYER_POKEMON: PokemonInstanceProgress = learnEligibleMoves({
+  instanceId: 'starter-1',
+  speciesNationalId: 1,
+  pmdId: '0001',
+  displayName: 'Bulbasaur',
+  types: ['grass', 'poison'],
+  growthRate: 'medium-slow',
+  level: 5,
+  xp: 0,
+  nextLevelXp: xpNeededForNextLevel('medium-slow', 5),
+  friendship: 70,
+  learnedMoveIds: ['tackle'],
+  equippedMoveIds: ['tackle'],
+  masteryByMove: {},
+  evolutionHistory: [],
+}).instance;
+
 const DEFAULT_SNAPSHOT: AdventureSnapshot = {
+  schemaVersion: 2,
   activeRegionId: 'vila-inicial',
   visitedRegionIds: ['vila-inicial'],
   discoveredSpeciesIds: [],
@@ -45,6 +76,7 @@ const DEFAULT_SNAPSHOT: AdventureSnapshot = {
     slots: [{ itemId: 'oran-berry', quantity: 3 }],
   },
   quests: [],
+  playerPokemon: DEFAULT_PLAYER_POKEMON,
 };
 
 @Injectable({ providedIn: 'root' })
@@ -63,6 +95,17 @@ export class AdventureStateService {
   readonly activeQuests = computed(() =>
     this.snapshotSignal().quests.filter((q) => q.status === 'active' || q.status === 'completed'),
   );
+  readonly ownedItemCounts = computed<Record<string, number>>(() => {
+    const map: Record<string, number> = {};
+    for (const slot of this.snapshotSignal().inventory.slots) {
+      map[slot.itemId] = (map[slot.itemId] ?? 0) + slot.quantity;
+    }
+    return map;
+  });
+  readonly evolutionCandidates = computed(() =>
+    getEvolutionCandidates(this.snapshotSignal().playerPokemon, this.ownedItemCounts()),
+  );
+  readonly hasReadyEvolution = computed(() => this.evolutionCandidates().some((c) => c.eligible));
 
   constructor() {
     this.bus.subscribe((event) => {
@@ -86,6 +129,81 @@ export class AdventureStateService {
       }
     }
     this.syncQuestsFromCatalog();
+  }
+
+  syncStarterSpecies(entry: PokemonCatalogEntry): void {
+    const current = this.snapshotSignal().playerPokemon;
+    if (
+      current.speciesNationalId === entry.nationalId ||
+      current.evolutionHistory.includes(entry.nationalId)
+    ) {
+      return;
+    }
+    const base = learnEligibleMoves({
+      ...DEFAULT_PLAYER_POKEMON,
+      speciesNationalId: entry.nationalId,
+      pmdId: entry.pmdId,
+      displayName: entry.displayName,
+      types: entry.types,
+      learnedMoveIds: [entry.moves[0] ?? 'tackle'],
+      equippedMoveIds: [entry.moves[0] ?? 'tackle', entry.moves[1] ?? entry.moves[0] ?? 'tackle'],
+    }).instance;
+    this.snapshotSignal.update((s) => ({ ...s, playerPokemon: base }));
+    void this.persist();
+  }
+
+  grantPokemonXp(xp: number): void {
+    let leveled = false;
+    this.snapshotSignal.update((s) => {
+      const res = grantPokemonExperience(s.playerPokemon, xp);
+      leveled = res.leveledUp;
+      return { ...s, playerPokemon: res.instance };
+    });
+    if (leveled) {
+      this.audio.playEffect('levelup');
+      this.emitEvent('LevelIncreased', String(this.snapshotSignal().playerPokemon.level), 1);
+    }
+    void this.persist();
+  }
+
+  recordValidMoveHit(moveId: string): void {
+    this.snapshotSignal.update((s) => ({
+      ...s,
+      playerPokemon: grantMoveMasteryExp(s.playerPokemon, moveId, true),
+    }));
+    void this.persist();
+  }
+
+  equipMove(slotIndex: number, moveId: string): void {
+    this.snapshotSignal.update((s) => ({
+      ...s,
+      playerPokemon: equipMoveInSlot(s.playerPokemon, slotIndex, moveId),
+    }));
+    void this.persist();
+  }
+
+  evolvePlayerPokemon(targetNationalId: number): { ok: boolean; error?: string } {
+    const current = this.snapshotSignal();
+    const res = executeTransactionalEvolution(
+      current.playerPokemon,
+      targetNationalId,
+      this.ownedItemCounts(),
+    );
+    if (!res.ok) {
+      return { ok: false, error: res.error };
+    }
+    let nextInventory = current.inventory;
+    if (res.consumedItemId) {
+      nextInventory = consumeItemFromInventory(current.inventory, res.consumedItemId, 1).state;
+    }
+    this.snapshotSignal.set({
+      ...current,
+      playerPokemon: res.instance,
+      inventory: nextInventory,
+    });
+    this.audio.playEffect('levelup');
+    void this.persist();
+    return { ok: true };
   }
 
   emitEvent(type: GameplayEventType, targetId?: string, count = 1): void {

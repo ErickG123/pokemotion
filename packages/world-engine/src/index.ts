@@ -13,7 +13,27 @@ export type TileKind =
   | 'rock'
   | 'log'
   | 'dungeon_floor'
-  | 'stairs';
+  | 'stairs'
+  | 'wood_floor'
+  | 'carpet'
+  | 'house_wall'
+  | 'house_roof'
+  | 'guild_wall'
+  | 'table'
+  | 'cactus'
+  | 'snow'
+  | 'ice'
+  | 'snow_pine'
+  | 'ice_crystal'
+  | 'volcanic_ash'
+  | 'lava'
+  | 'swamp'
+  | 'swamp_reeds'
+  | 'ruin_floor'
+  | 'ruin_pillar'
+  | 'chest'
+  | 'sign'
+  | 'cave_door';
 
 export interface GridPoint {
   readonly x: number;
@@ -203,10 +223,28 @@ export function createVillageMap(): WorldMapDefinition {
     solidGrid.push(rowS);
   }
 
+  // Village cottages (Puny World CC0 roof + wall), guild door, healing door, signpost & supply chest
+  const placeCottage = (cx: number, cy: number, targetInterior: string) => {
+    for (let dx = 0; dx < 3; dx++) {
+      tiles[cy]![cx + dx] = 'house_roof';
+      solidGrid[cy]![cx + dx] = true;
+      tiles[cy + 1]![cx + dx] = dx === 1 ? 'cave_door' : 'house_wall';
+      solidGrid[cy + 1]![cx + dx] = dx !== 1;
+    }
+    tiles[cy + 2]![cx + 1] = 'cobble';
+    solidGrid[cy + 2]![cx + 1] = false;
+    void targetInterior;
+  };
+  placeCottage(4, 3, 'interior-guilda');
+  placeCottage(13, 3, 'interior-cura');
+  tiles[7]![9] = 'sign';
+  solidGrid[7]![9] = true;
+  tiles[6]![18] = 'chest';
+  solidGrid[6]![18] = true;
   tiles[8]![22] = 'stairs';
   return {
-    id: 'village',
-    version: '1.0.0',
+    id: 'vila-inicial',
+    version: '2.0.0',
     widthTiles: w,
     heightTiles: h,
     tileSize: 32,
@@ -215,8 +253,20 @@ export function createVillageMap(): WorldMapDefinition {
       {
         id: 'to_forest',
         tile: { x: 22, y: 8 },
-        targetMapId: 'forest',
-        targetSpawn: { x: 2, y: 8 },
+        targetMapId: 'floresta-verdejante',
+        targetSpawn: { x: 8, y: 10 },
+      },
+      {
+        id: 'enter_guild',
+        tile: { x: 5, y: 4 },
+        targetMapId: 'interior-guilda',
+        targetSpawn: { x: 8, y: 11 },
+      },
+      {
+        id: 'enter_healing_hut',
+        tile: { x: 14, y: 4 },
+        targetMapId: 'interior-cura',
+        targetSpawn: { x: 8, y: 11 },
       },
     ],
     solidGrid,
@@ -246,12 +296,12 @@ export function createFlorestaVerdejanteMap(seed = 2002): FlorestaVerdejanteMap 
       const isBorder = x === 0 || y === 0 || x === w - 1 || y === h - 1;
       const isRiver = !isBorder && x >= riverCenter && x <= riverCenter + 2;
       const isBridge = isRiver && (y === 10 || y === 11);
-      const trailY = Math.round(10 + Math.sin(x * 0.25) * 1.1);
-      const isMainTrail = !isBorder && x >= 3 && x <= 28 && Math.abs(y - trailY) <= 0;
+      const trailY = Math.round(10 + Math.sin(x * 0.25) * 0.9);
+      const isApproachToBridge = !isBorder && (y === 10 || y === 11) && x >= 14 && x <= 22;
+      const isMainTrail = !isBorder && x >= 3 && x <= 28 && y === trailY;
       const isNorthBranch = !isBorder && x === 8 && y >= 5 && y <= 14;
       const isEastBranch = !isBorder && x === 24 && y >= 5 && y <= 15;
-      const isPath =
-        isMainTrail || isNorthBranch || isEastBranch || (y === 10 && x >= 15 && x <= 21);
+      const isPath = isMainTrail || isApproachToBridge || isNorthBranch || isEastBranch;
 
       const isClearing = Math.hypot(x - 8, y - 10) <= 2.6 || Math.hypot(x - 24, y - 10) <= 2.2;
       const isTreeCluster =
@@ -330,17 +380,332 @@ export type RegionMapId =
   | 'floresta-verdejante'
   | 'clareira-dos-ventos'
   | 'rio-cristalino'
-  | 'caverna-rochosa';
+  | 'caverna-rochosa'
+  | 'deserto-dourado'
+  | 'vale-nevado'
+  | 'cratera-vulcanica'
+  | 'pantano-nebuloso'
+  | 'ruinas-antigas'
+  | 'interior-guilda'
+  | 'interior-cura'
+  | 'interior-treino'
+  | 'dungeon_1'
+  | 'dungeon_2'
+  | 'dungeon_3';
+
+export interface RegionMetadata {
+  readonly id: RegionMapId;
+  readonly category: 'biome' | 'interior' | 'dungeon';
+  readonly namePt: string;
+  readonly nameEn: string;
+  readonly baseGround: TileKind;
+}
+
+export const REGION_CATALOG: readonly RegionMetadata[] = [
+  {
+    id: 'vila-inicial',
+    category: 'biome',
+    namePt: 'Vila Inicial',
+    nameEn: 'Starter Village',
+    baseGround: 'grass',
+  },
+  {
+    id: 'floresta-verdejante',
+    category: 'biome',
+    namePt: 'Floresta Verdejante',
+    nameEn: 'Verdant Forest',
+    baseGround: 'grass',
+  },
+  {
+    id: 'clareira-dos-ventos',
+    category: 'biome',
+    namePt: 'Clareira dos Ventos',
+    nameEn: 'Windy Clearing',
+    baseGround: 'grass',
+  },
+  {
+    id: 'rio-cristalino',
+    category: 'biome',
+    namePt: 'Rio Cristalino',
+    nameEn: 'Crystal River',
+    baseGround: 'grass',
+  },
+  {
+    id: 'deserto-dourado',
+    category: 'biome',
+    namePt: 'Deserto Dourado',
+    nameEn: 'Golden Desert',
+    baseGround: 'sand',
+  },
+  {
+    id: 'vale-nevado',
+    category: 'biome',
+    namePt: 'Vale Nevado',
+    nameEn: 'Snowy Valley',
+    baseGround: 'snow',
+  },
+  {
+    id: 'cratera-vulcanica',
+    category: 'biome',
+    namePt: 'Cratera Vulcanica',
+    nameEn: 'Volcanic Crater',
+    baseGround: 'volcanic_ash',
+  },
+  {
+    id: 'pantano-nebuloso',
+    category: 'biome',
+    namePt: 'Pantano Nebuloso',
+    nameEn: 'Misty Swamp',
+    baseGround: 'swamp',
+  },
+  {
+    id: 'ruinas-antigas',
+    category: 'biome',
+    namePt: 'Ruinas Antigas',
+    nameEn: 'Ancient Ruins',
+    baseGround: 'ruin_floor',
+  },
+  {
+    id: 'interior-guilda',
+    category: 'interior',
+    namePt: 'Guilda dos Exploradores',
+    nameEn: 'Explorers Guild',
+    baseGround: 'wood_floor',
+  },
+  {
+    id: 'interior-cura',
+    category: 'interior',
+    namePt: 'Cabana de Cura',
+    nameEn: 'Healing Hut',
+    baseGround: 'wood_floor',
+  },
+  {
+    id: 'interior-treino',
+    category: 'interior',
+    namePt: 'Dojo de Treino',
+    nameEn: 'Training Dojo',
+    baseGround: 'wood_floor',
+  },
+  {
+    id: 'dungeon_1',
+    category: 'dungeon',
+    namePt: 'Caverna Musgosa (1F)',
+    nameEn: 'Mossy Cavern (1F)',
+    baseGround: 'dungeon_floor',
+  },
+  {
+    id: 'dungeon_2',
+    category: 'dungeon',
+    namePt: 'Abismo de Brasas (2F)',
+    nameEn: 'Ember Abyss (2F)',
+    baseGround: 'volcanic_ash',
+  },
+  {
+    id: 'dungeon_3',
+    category: 'dungeon',
+    namePt: 'Santuario Gelido (3F)',
+    nameEn: 'Frost Sanctum (3F)',
+    baseGround: 'ruin_floor',
+  },
+];
+
+function createInteriorMap(
+  regionId: 'interior-guilda' | 'interior-cura' | 'interior-treino',
+): WorldMapDefinition {
+  const w = 18;
+  const h = 14;
+  const tiles: TileKind[][] = [];
+  const solidGrid: boolean[][] = [];
+  for (let y = 0; y < h; y++) {
+    const rowT: TileKind[] = [];
+    const rowS: boolean[] = [];
+    for (let x = 0; x < w; x++) {
+      const border = x === 0 || y === 0 || x === w - 1 || y === h - 1;
+      const isCarpet = !border && x >= 6 && x <= 11 && y >= 4 && y <= 10;
+      const isTable =
+        (x === 4 && y === 4) ||
+        (x === 13 && y === 4) ||
+        (x === 8 && y === 5 && regionId === 'interior-guilda');
+      if (border) {
+        rowT.push('guild_wall');
+        rowS.push(true);
+      } else if (isTable) {
+        rowT.push('table');
+        rowS.push(true);
+      } else if (isCarpet) {
+        rowT.push('carpet');
+        rowS.push(false);
+      } else {
+        rowT.push('wood_floor');
+        rowS.push(false);
+      }
+    }
+    tiles.push(rowT);
+    solidGrid.push(rowS);
+  }
+  tiles[12]![8] = 'cave_door';
+  solidGrid[12]![8] = false;
+  tiles[3]![8] = 'sign';
+  solidGrid[3]![8] = true;
+  tiles[3]![14] = 'chest';
+  solidGrid[3]![14] = true;
+
+  return {
+    id: regionId,
+    version: '2.0.0',
+    widthTiles: w,
+    heightTiles: h,
+    tileSize: 32,
+    spawn: { x: 8, y: 10 },
+    portals: [
+      {
+        id: 'exit_to_village',
+        tile: { x: 8, y: 12 },
+        targetMapId: 'vila-inicial',
+        targetSpawn: { x: 6, y: 8 },
+      },
+    ],
+    solidGrid,
+    tiles,
+  };
+}
+
+function createThemedBiomeMap(
+  regionId:
+    'deserto-dourado' | 'vale-nevado' | 'cratera-vulcanica' | 'pantano-nebuloso' | 'ruinas-antigas',
+  seed: number,
+): WorldMapDefinition {
+  const w = 32;
+  const h = 22;
+  const rng = new SeededRng(seed);
+  const tiles: TileKind[][] = [];
+  const solidGrid: boolean[][] = [];
+
+  const theme = {
+    'deserto-dourado': {
+      wall: 'rock' as TileKind,
+      ground: 'sand' as TileKind,
+      accent: 'sand' as TileKind,
+      prop: 'cactus' as TileKind,
+      hazard: 'water' as TileKind,
+    },
+    'vale-nevado': {
+      wall: 'snow_pine' as TileKind,
+      ground: 'snow' as TileKind,
+      accent: 'ice' as TileKind,
+      prop: 'ice_crystal' as TileKind,
+      hazard: 'water' as TileKind,
+    },
+    'cratera-vulcanica': {
+      wall: 'rock' as TileKind,
+      ground: 'volcanic_ash' as TileKind,
+      accent: 'cobble' as TileKind,
+      prop: 'rock' as TileKind,
+      hazard: 'lava' as TileKind,
+    },
+    'pantano-nebuloso': {
+      wall: 'tree' as TileKind,
+      ground: 'swamp' as TileKind,
+      accent: 'swamp_reeds' as TileKind,
+      prop: 'log' as TileKind,
+      hazard: 'water' as TileKind,
+    },
+    'ruinas-antigas': {
+      wall: 'ruin_pillar' as TileKind,
+      ground: 'ruin_floor' as TileKind,
+      accent: 'cobble' as TileKind,
+      prop: 'ruin_pillar' as TileKind,
+      hazard: 'water' as TileKind,
+    },
+  }[regionId];
+
+  for (let y = 0; y < h; y++) {
+    const rowT: TileKind[] = [];
+    const rowS: boolean[] = [];
+    const bandX = Math.round(16 + Math.sin(y * 0.35) * 2);
+    for (let x = 0; x < w; x++) {
+      const border = x === 0 || y === 0 || x === w - 1 || y === h - 1;
+      const isHazardBand = !border && x >= bandX && x <= bandX + 2;
+      const isBridge = isHazardBand && (y === 10 || y === 11);
+      const isMainPath = !border && y === 10 && x >= 3 && x <= 28;
+      const isClearing = Math.hypot(x - 6, y - 10) <= 2.4 || Math.hypot(x - 25, y - 10) <= 2.4;
+
+      if (border) {
+        rowT.push(theme.wall);
+        rowS.push(true);
+      } else if (isBridge) {
+        rowT.push('bridge');
+        rowS.push(false);
+      } else if (isHazardBand) {
+        rowT.push(theme.hazard);
+        rowS.push(true);
+      } else if (isMainPath) {
+        rowT.push(theme.accent);
+        rowS.push(false);
+      } else if (
+        !isClearing &&
+        ((x === 10 && y === 6) || (x === 22 && y === 15) || (x === 12 && y === 15))
+      ) {
+        rowT.push(theme.prop);
+        rowS.push(true);
+      } else {
+        rowT.push(rng.nextFloat() < 0.16 ? theme.accent : theme.ground);
+        rowS.push(false);
+      }
+    }
+    tiles.push(rowT);
+    solidGrid.push(rowS);
+  }
+
+  tiles[8]![7] = 'sign';
+  solidGrid[8]![7] = true;
+  tiles[7]![25] = 'chest';
+  solidGrid[7]![25] = true;
+  tiles[10]![28] = 'cave_door';
+  solidGrid[10]![28] = false;
+
+  return {
+    id: regionId,
+    version: '2.0.0',
+    widthTiles: w,
+    heightTiles: h,
+    tileSize: 32,
+    spawn: { x: 6, y: 10 },
+    portals: [
+      {
+        id: 'region_exit',
+        tile: { x: 28, y: 10 },
+        targetMapId: 'floresta-verdejante',
+        targetSpawn: { x: 8, y: 10 },
+      },
+    ],
+    solidGrid,
+    tiles,
+  };
+}
 
 export function createRegionMap(regionId: RegionMapId, seed = 2002): WorldMapDefinition {
-  if (regionId === 'floresta-verdejante') {
-    return createFlorestaVerdejanteMap(seed);
-  }
-  if (regionId === 'vila-inicial') {
-    return createVillageMap();
-  }
-  if (regionId === 'caverna-rochosa') {
+  if (regionId === 'floresta-verdejante') return createFlorestaVerdejanteMap(seed);
+  if (regionId === 'vila-inicial') return createVillageMap();
+  if (regionId === 'caverna-rochosa' || regionId === 'dungeon_1')
     return generateProceduralDungeon(seed, 1, 30, 20);
+  if (regionId === 'dungeon_2') return generateProceduralDungeon(seed, 2, 30, 20);
+  if (regionId === 'dungeon_3') return generateProceduralDungeon(seed, 3, 30, 20);
+  if (
+    regionId === 'interior-guilda' ||
+    regionId === 'interior-cura' ||
+    regionId === 'interior-treino'
+  ) {
+    return createInteriorMap(regionId);
+  }
+  if (
+    regionId === 'deserto-dourado' ||
+    regionId === 'vale-nevado' ||
+    regionId === 'cratera-vulcanica' ||
+    regionId === 'pantano-nebuloso' ||
+    regionId === 'ruinas-antigas'
+  ) {
+    return createThemedBiomeMap(regionId, seed);
   }
 
   const w = 32;
@@ -479,14 +844,17 @@ export function generateProceduralDungeon(
   heightTiles = 20,
 ): WorldMapDefinition {
   const rng = new SeededRng(seed ^ (floor * 7919));
+  const floorKind: TileKind =
+    floor === 2 ? 'volcanic_ash' : floor >= 3 ? 'ruin_floor' : 'dungeon_floor';
+  const wallKind: TileKind = floor >= 3 ? 'ruin_pillar' : 'rock';
   const tiles: TileKind[][] = Array.from({ length: heightTiles }, () =>
-    Array.from({ length: widthTiles }, () => 'rock' as TileKind),
+    Array.from({ length: widthTiles }, () => wallKind),
   );
   const solidGrid: boolean[][] = Array.from({ length: heightTiles }, () =>
     Array.from({ length: widthTiles }, () => true),
   );
 
-  const carve = (x: number, y: number, kind: TileKind = 'dungeon_floor') => {
+  const carve = (x: number, y: number, kind: TileKind = floorKind) => {
     if (x > 0 && y > 0 && x < widthTiles - 1 && y < heightTiles - 1) {
       tiles[y]![x] = kind;
       solidGrid[y]![x] = false;
@@ -558,3 +926,4 @@ export function generateProceduralDungeon(
 }
 
 export * from './autotile';
+export * from './terrain-catalog';

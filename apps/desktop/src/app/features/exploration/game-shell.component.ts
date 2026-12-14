@@ -9,16 +9,20 @@ import {
 import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { type PreferredInputMode } from '@pokemotion/contracts';
+import { findMoveById } from '@pokemotion/pokemon-domain';
+import { REGION_CATALOG, type RegionMapId } from '@pokemotion/world-engine';
+import { AdventureStateService } from '../../core/progression/adventure-state.service';
 import { GameSessionService } from '../../core/session/game-session.service';
 import { SettingsService } from '../../core/settings/settings.service';
 import { VisionRuntimeService } from '../../core/vision/vision-runtime.service';
+import { SpritePreviewComponent } from '../../shared/ui/sprite-preview/sprite-preview.component';
 import { WebcamOverlayComponent } from '../../shared/ui/webcam-overlay/webcam-overlay.component';
 import { PhaserHostComponent } from './phaser-host.component';
 import { type ExplorationHudState } from './phaser-host.model';
 
 @Component({
   selector: 'pm-game-shell',
-  imports: [TranslocoPipe, PhaserHostComponent, WebcamOverlayComponent],
+  imports: [TranslocoPipe, PhaserHostComponent, WebcamOverlayComponent, SpritePreviewComponent],
   templateUrl: './game-shell.component.html',
   styleUrl: './game-shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,13 +33,27 @@ export class GameShellComponent {
   private readonly session = inject(GameSessionService);
   private readonly settingsService = inject(SettingsService);
   private readonly vision = inject(VisionRuntimeService);
+  private readonly adventure = inject(AdventureStateService);
 
   readonly starter = computed(() => this.session.state().selectedStarter);
   readonly settings = this.settingsService.settings;
   readonly visionState = this.vision.overlay;
+  readonly playerPokemon = computed(() => this.adventure.snapshot().playerPokemon);
+  readonly evolutionCandidates = this.adventure.evolutionCandidates;
+  readonly hasReadyEvolution = this.adventure.hasReadyEvolution;
   readonly paused = signal(false);
   readonly previewCollapsed = signal(false);
   readonly inspectorOpen = signal(false);
+  readonly profileOpen = signal(false);
+  readonly evolutionStatus = signal<string | null>(null);
+  readonly regions = REGION_CATALOG;
+  readonly currentRegionId = signal<RegionMapId>('floresta-verdejante');
+  readonly currentRegionName = computed(() => {
+    const id = this.currentRegionId();
+    const meta = REGION_CATALOG.find((r) => r.id === id);
+    if (!meta) return id;
+    return this.settings().language === 'pt-BR' ? meta.namePt : meta.nameEn;
+  });
   readonly hud = signal<ExplorationHudState>({
     x: 272,
     y: 336,
@@ -55,20 +73,61 @@ export class GameShellComponent {
   });
 
   constructor() {
-    const onF8 = (event: KeyboardEvent) => {
+    void this.adventure.initialize().then(() => {
+      this.adventure.syncStarterSpecies(this.starter());
+    });
+    const onShortcut = (event: KeyboardEvent) => {
       if (event.code === 'F8' && !event.repeat) {
         this.inspectorOpen.update((v) => !v);
       }
+      if (event.code === 'KeyP' && !event.repeat) {
+        this.toggleProfile();
+      }
     };
-    window.addEventListener('keydown', onF8);
+    window.addEventListener('keydown', onShortcut);
     this.destroyRef.onDestroy(() => {
-      window.removeEventListener('keydown', onF8);
+      window.removeEventListener('keydown', onShortcut);
       this.vision.stop();
     });
   }
 
+  moveDisplayName(moveId: string): string {
+    const def = findMoveById(moveId);
+    if (!def) return moveId.replace(/_/g, ' ');
+    return this.settings().language === 'pt-BR' ? def.namePt : def.nameEn;
+  }
+
+  toggleProfile(): void {
+    this.profileOpen.update((v) => !v);
+    this.evolutionStatus.set(null);
+  }
+
+  triggerEvolution(targetNationalId: number): void {
+    const res = this.adventure.evolvePlayerPokemon(targetNationalId);
+    this.evolutionStatus.set(res.ok ? 'evolved' : (res.error ?? 'failed'));
+  }
+
+  equipMove(slotIndex: number, moveId: string): void {
+    this.adventure.equipMove(slotIndex, moveId);
+  }
+
+  grantDebugXp(xp: number): void {
+    this.adventure.grantPokemonXp(xp);
+  }
+
   onHudChanged(state: ExplorationHudState): void {
     this.hud.set(state);
+  }
+
+  onRegionChanged(regionId: RegionMapId): void {
+    this.currentRegionId.set(regionId);
+  }
+
+  onRegionSelectEvent(event: Event): void {
+    const select = event.target as HTMLSelectElement | null;
+    if (select?.value) {
+      this.currentRegionId.set(select.value as RegionMapId);
+    }
   }
 
   pct(value: number, max: number): number {

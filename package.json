@@ -19,6 +19,7 @@
     "content:validate": "node tools/validate-content.mjs",
     "content:check-references": "node tools/validate-content.mjs",
     "content:report": "node tools/validate-content.mjs",
+    "environment:download": "node tools/asset-downloader.mjs",
     "environment:import": "node tools/environment-importer.mjs",
     "environment:build": "node tools/environment-importer.mjs",
     "environment:validate": "node tools/environment-importer.mjs",

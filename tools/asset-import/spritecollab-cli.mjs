@@ -10,6 +10,10 @@ const generatedDir = resolve(repoRoot, 'assets/generated/spritecollab');
 
 const PINNED_COMMIT = 'master';
 const STARTER_IDS = ['0001', '0004', '0007', '0025', '0133'];
+const EVOLUTION_IDS = [
+  '0002', '0003', '0005', '0006', '0008', '0009', '0026',
+  '0134', '0135', '0136', '0196', '0197', '0470', '0471', '0700',
+];
 const WILD_IDS = [
   '0010', '0011', '0012', '0013', '0014', '0015',
   '0016', '0017', '0019', '0020', '0021', '0027',
@@ -17,7 +21,7 @@ const WILD_IDS = [
   '0047', '0050', '0054', '0060', '0069', '0074',
   '0092',
 ];
-const ALL_IDS = [...STARTER_IDS, ...WILD_IDS];
+const ALL_IDS = [...STARTER_IDS, ...EVOLUTION_IDS, ...WILD_IDS];
 
 function safeJoin(base, rel) {
   const target = resolve(base, normalize(rel));

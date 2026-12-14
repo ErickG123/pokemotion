@@ -41,12 +41,16 @@ test.describe('AUX-09 Real Asset Provenance & Charmander Vertical Flow', () => {
     await expect(inspector).toContainText('vfx.original.combat.v2 (OriginalAssetLoaded)');
     await expect(inspector).toContainText('Fallbacks: 0');
 
-    await page.keyboard.press('Space');
-    await page.waitForTimeout(250);
+    await page.keyboard.down('Space');
+    await page.waitForTimeout(120);
+    await page.keyboard.up('Space');
+    await page.waitForTimeout(200);
     await expect(inspector).toContainText('Last Move: scratch');
 
-    await page.keyboard.press('KeyQ');
-    await page.waitForTimeout(250);
+    await page.keyboard.down('KeyQ');
+    await page.waitForTimeout(120);
+    await page.keyboard.up('KeyQ');
+    await page.waitForTimeout(200);
     await expect(inspector).toContainText('Last Move: ember');
     await expect(inspector).toContainText('VFX: fire_ember');
 
