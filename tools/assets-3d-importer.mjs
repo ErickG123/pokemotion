@@ -45,8 +45,12 @@ function parseGlbMetadata(buf) {
     : [];
   const meshes = Array.isArray(json.meshes) ? json.meshes.length : 0;
   const skins = Array.isArray(json.skins) ? json.skins.length : 0;
+  const materials = Array.isArray(json.materials) ? json.materials.length : 0;
   const nodes = Array.isArray(json.nodes) ? json.nodes.length : 0;
-  return { animations, meshes, skins, nodes };
+  const boneNames = Array.isArray(json.nodes)
+    ? json.nodes.map((n) => n.name).filter((name) => typeof name === 'string' && name.length > 0).slice(0, 24)
+    : [];
+  return { animations, meshes, skins, materials, nodes, boneNames };
 }
 
 async function provisionOne(id, form) {
@@ -113,7 +117,9 @@ manifest.pokemon3dApiProvisioned = okResults.map((r) => ({
   animations: r.animations,
   meshes: r.meshes,
   skins: r.skins,
+  materials: r.materials,
   nodes: r.nodes,
+  boneNames: r.boneNames,
   sourceId: 'pokemon-3d-api-assets',
   status: r.animations.length > 0 ? 'AnimationReady' : 'ModelAvailable',
 }));

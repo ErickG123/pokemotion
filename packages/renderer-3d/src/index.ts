@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 
 export * from './models/pokemon-rig-factory';
+export * from './models/pokemon-model-profile';
 export * from './models/glb-model-cache';
+export * from './models/locomotion-sync';
 export * from './environment/world-3d-builder';
 export * from './vfx/vfx-3d-engine';
 

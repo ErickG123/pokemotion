@@ -34,10 +34,13 @@ import { RapierPhysicsWorld3D, ensureRapierInitialized, world2dTo3d } from '@pok
 import { computeLevelStats, findMoveById } from '@pokemotion/pokemon-domain';
 import {
   CameraController3D,
+  LocomotionAnimationController3D,
   type PokemonRigInstance3D,
   VfxEngine3D,
   buildWorld3D,
   instantiatePokemonModel3D,
+  neutralizeRootMotionXZ,
+  slerpYaw,
   unloadUnusedPokemonGlbs,
 } from '@pokemotion/renderer-3d';
 import { REGION_CATALOG, type RegionMapId, createRegionMap } from '@pokemotion/world-engine';
@@ -196,9 +199,10 @@ export class ThreeHostComponent {
 
     // Player & Wild 3D GLB Models (Pokemon-3D-api local cache with articulated fallback)
     const pDomain = resolveSpeciesMovementDomain(starter.pmdId);
-    const pElev = pDomain === 'flying' ? 0.42 : pDomain === 'floating' ? 0.25 : 0;
-    const playerRig = await instantiatePokemonModel3D(starter.nationalId, starter.pmdId, {
-      targetHeight: 0.95,
+    let pElev = pDomain === 'flying' ? 0.42 : pDomain === 'floating' ? 0.25 : 0;
+    let activeSpeciesId = starter.nationalId;
+    let evolutionPending = false;
+    let playerRig = await instantiatePokemonModel3D(starter.nationalId, starter.pmdId, {
       elevationY: pElev,
     });
     if (seq !== this.bootSeq) {
@@ -293,6 +297,13 @@ export class ThreeHostComponent {
     let lastSource: ExplorationHudState['activeSource'] = 'neutral';
     let lastSaveMs = 0;
 
+    const playerAnimCtrl = new LocomotionAnimationController3D(
+      starter.balancedStats.speedPxPerSec / map.tileSize,
+    );
+    let prevPx = startX;
+    let prevPy = startY;
+    let lastRequestedSpeed = 0;
+
     const loop = (nowMs: number) => {
       rafId = requestAnimationFrame(loop);
       const deltaMs = Math.min(50, Math.max(1, nowMs - lastTimeMs));
@@ -324,6 +335,9 @@ export class ThreeHostComponent {
           visionIntent: this.visionRuntime.getLatestVisionIntent(),
         });
         lastSource = intent.source;
+        lastRequestedSpeed =
+          Math.hypot(intent.moveX, intent.moveY) *
+          (starter.balancedStats.speedPxPerSec / map.tileSize);
         if (intent.actions.attack) captured.attack = true;
         if (intent.actions.special) captured.special = true;
         if (intent.actions.dash) captured.dash = true;
@@ -335,7 +349,33 @@ export class ThreeHostComponent {
       const dtSec = deltaMs / 1000;
       const px = result.current.x;
       const py = result.current.y;
+      const effectiveSpeed =
+        Math.hypot(px - prevPx, py - prevPy) / (map.tileSize * Math.max(0.001, dtSec));
+      prevPx = px;
+      prevPy = py;
       const p3 = world2dTo3d(px, py, map.tileSize);
+
+      const latestPlayer = this.adventure.snapshot().playerPokemon;
+      if (latestPlayer.speciesNationalId !== activeSpeciesId && !evolutionPending) {
+        evolutionPending = true;
+        const nextId = latestPlayer.speciesNationalId;
+        const nextPmd = latestPlayer.pmdId;
+        void instantiatePokemonModel3D(nextId, nextPmd).then((nextRig) => {
+          if (seq !== this.bootSeq) {
+            nextRig.dispose();
+            return;
+          }
+          nextRig.root.position.copy(playerRig.root.position);
+          nextRig.visualPivot.rotation.copy(playerRig.visualPivot.rotation);
+          scene.remove(playerRig.root);
+          playerRig.dispose();
+          playerRig = nextRig;
+          pElev = nextRig.profile.baseElevationY;
+          activeSpeciesId = nextId;
+          evolutionPending = false;
+          vfx3d.spawnBurst(p3.x, 0.7, p3.z, 'fairy', 26);
+        });
+      }
 
       // Sync Rapier kinematic ground query & character step
       const currP3 = rapierWorld.moveCharacter(
@@ -351,11 +391,18 @@ export class ThreeHostComponent {
         result.current.facing.includes('e') ? 1 : result.current.facing.includes('w') ? -1 : 0,
         result.current.facing.includes('s') ? 1 : result.current.facing.includes('n') ? -1 : 0,
       );
-      if (result.current.animState === 'walk') {
-        playerRig.visualPivot.rotation.y = facingRad;
+      const animSnap = playerAnimCtrl.update(lastRequestedSpeed, effectiveSpeed, nowMs);
+      if (effectiveSpeed > 0.2 && !playerAnimCtrl.isAttackLocked(nowMs)) {
+        playerRig.visualPivot.rotation.y = slerpYaw(
+          playerRig.visualPivot.rotation.y,
+          facingRad,
+          dtSec,
+        );
       }
-      playerRig.playState(result.current.animState === 'walk' ? 'walk' : 'idle');
+      playerRig.mixer.timeScale = animSnap.playbackSpeed;
+      playerRig.playState(animSnap.state);
       playerRig.update(dtSec);
+      neutralizeRootMotionXZ(playerRig.visualPivot);
 
       if (captured.targetNext) {
         const alive = wilds.filter((w) => w.hp > 0);
@@ -403,6 +450,7 @@ export class ThreeHostComponent {
           targetY: activeTarget?.y,
         });
         playerRig.visualPivot.rotation.y = Math.atan2(snap.dirX, snap.dirY);
+        playerAnimCtrl.triggerAttack(nowMs, 340);
         playerRig.playState('attack');
         vfx3d.spawnBurst(p3.x + snap.dirX * 0.6, 0.5, p3.z + snap.dirY * 0.6, move.type, 16);
         this.audio.playSfxTone(move.id === basicMove.id ? 420 : 560, 80);
@@ -423,6 +471,7 @@ export class ThreeHostComponent {
       if (captured.dash && nowMs >= dodgeCooldownUntilMs) {
         dodgeCooldownUntilMs = nowMs + 900;
         playerInvulnUntilMs = nowMs + 380;
+        playerAnimCtrl.triggerDodge(nowMs, 360);
         vfx3d.spawnBurst(p3.x, 0.4, p3.z, 'normal', 10);
       }
       playerRig.visualPivot.position.y = pElev + (nowMs < playerInvulnUntilMs ? 0.12 : 0);

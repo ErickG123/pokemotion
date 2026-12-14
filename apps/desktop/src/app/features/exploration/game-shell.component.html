@@ -240,6 +240,14 @@
 
             <section>
               <h3>Cadeia Evolutiva</h3>
+              <button
+                type="button"
+                class="btn-mini"
+                data-testid="debug-xp-btn"
+                (click)="grantDebugXp(2500)"
+              >
+                +2500 XP (Diag.)
+              </button>
               @for (cand of evolutionCandidates(); track cand.req.targetNationalId) {
                 <div class="evo-row">
                   <span>

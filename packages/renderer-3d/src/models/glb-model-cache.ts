@@ -7,6 +7,14 @@ import {
   type PokemonRigInstance3D,
   createPokemonRig3D,
 } from './pokemon-rig-factory';
+import {
+  type ClipResolutionKind,
+  type PokemonModelProfile3D,
+  type SemanticAnimState3D,
+  resolvePokemonModelProfile3D,
+  resolveSemanticAnimationMap,
+  resolveSemanticSockets,
+} from './pokemon-model-profile';
 
 interface CachedGlbEntry {
   readonly key: string;
@@ -22,21 +30,6 @@ const loader = new GLTFLoader();
 loader.setDRACOLoader(dracoLoader);
 const cache = new Map<string, CachedGlbEntry>();
 const pendingLoads = new Map<string, Promise<GLTF | null>>();
-
-function resolveClipForState(
-  clips: readonly THREE.AnimationClip[],
-  state: AnimationState3D,
-): THREE.AnimationClip | null {
-  if (clips.length === 0) return null;
-  const patterns: Record<AnimationState3D, RegExp> = {
-    idle: /idle|wait|stand/i,
-    walk: /walk|run|move/i,
-    attack: /fight|attack|impact|shot|bite/i,
-    hurt: /hurt|hit|damage|stun/i,
-    faint: /ko|faint|die|down/i,
-  };
-  return clips.find((c) => patterns[state].test(c.name)) ?? clips[0] ?? null;
-}
 
 export async function preloadPokemonGlb(
   speciesId: number,
@@ -96,11 +89,18 @@ export async function instantiatePokemonModel3D(
   pmdId: string,
   options: { form?: 'regular' | 'shiny'; targetHeight?: number; elevationY?: number } = {},
 ): Promise<
-  PokemonRigInstance3D & { readonly isExternalGlb: boolean; readonly clipNames: string[] }
+  PokemonRigInstance3D & {
+    readonly isExternalGlb: boolean;
+    readonly clipNames: string[];
+    readonly profile: PokemonModelProfile3D;
+    readonly boneMatches: Record<string, string | null>;
+    readonly clipResolutions: Record<SemanticAnimState3D, ClipResolutionKind>;
+  }
 > {
+  const profile = resolvePokemonModelProfile3D(speciesId);
   const form = options.form ?? 'regular';
-  const targetHeight = options.targetHeight ?? 0.92;
-  const elevationY = options.elevationY ?? 0;
+  const targetHeight = options.targetHeight ?? profile.targetHeight;
+  const elevationY = options.elevationY ?? profile.baseElevationY;
 
   let gltf = await preloadPokemonGlb(speciesId, form);
   if (!gltf && form !== 'regular') {
@@ -109,7 +109,17 @@ export async function instantiatePokemonModel3D(
 
   if (!gltf) {
     const fallback = createPokemonRig3D(pmdId);
-    return Object.assign(fallback, { isExternalGlb: false, clipNames: [] });
+    const emptyRes = resolveSemanticAnimationMap([]);
+    const clipResolutions = Object.fromEntries(
+      Object.entries(emptyRes).map(([k, v]) => [k, v.resolution]),
+    ) as Record<SemanticAnimState3D, ClipResolutionKind>;
+    return Object.assign(fallback, {
+      isExternalGlb: false,
+      clipNames: [],
+      profile,
+      boneMatches: { mouth: null, bulb: null, tail: null, body: null },
+      clipResolutions,
+    });
   }
 
   const cacheKey = `${form}:${speciesId}`;
@@ -144,16 +154,30 @@ export async function instantiatePokemonModel3D(
       obj.castShadow = true;
       obj.receiveShadow = true;
       obj.frustumCulled = false;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const m of mats) {
+        if (m instanceof THREE.MeshStandardMaterial && m.map) {
+          m.map.colorSpace = THREE.SRGBColorSpace;
+        }
+      }
     }
   });
 
   const mixer = new THREE.AnimationMixer(cloned);
   const clips = gltf.animations ?? [];
+  const semMap = resolveSemanticAnimationMap(clips);
+  const clipResolutions = Object.fromEntries(
+    Object.entries(semMap).map(([k, v]) => [k, v.resolution]),
+  ) as Record<SemanticAnimState3D, ClipResolutionKind>;
+
   const resolvedActions: Partial<Record<AnimationState3D, THREE.AnimationAction>> = {};
+  const mapState = (state: AnimationState3D): SemanticAnimState3D =>
+    state === 'attack' ? 'physical_attack' : state;
+
   for (const state of ['idle', 'walk', 'attack', 'hurt', 'faint'] as const) {
-    const clip = resolveClipForState(clips, state);
-    if (clip) {
-      const act = mixer.clipAction(clip);
+    const entry = semMap[mapState(state)];
+    if (entry.clip) {
+      const act = mixer.clipAction(entry.clip);
       if (state === 'attack' || state === 'hurt' || state === 'faint') {
         act.setLoop(THREE.LoopOnce, 1);
       }
@@ -162,7 +186,7 @@ export async function instantiatePokemonModel3D(
     }
   }
   resolvedActions.idle?.play();
-  if (clips.length > 0) {
+  if (resolvedActions.idle) {
     mixer.update(0.016);
   }
   cloned.updateMatrixWorld(true);
@@ -186,18 +210,8 @@ export async function instantiatePokemonModel3D(
   }
   visualPivot.add(cloned);
 
-  const mouth = new THREE.Object3D();
-  mouth.position.set(0, targetHeight * 0.55, targetHeight * 0.35);
-  visualPivot.add(mouth);
-  const bulb = new THREE.Object3D();
-  bulb.position.set(0, targetHeight * 0.72, -targetHeight * 0.15);
-  visualPivot.add(bulb);
-  const tail = new THREE.Object3D();
-  tail.position.set(0, targetHeight * 0.25, -targetHeight * 0.4);
-  visualPivot.add(tail);
-  const body = new THREE.Object3D();
-  body.position.set(0, targetHeight * 0.45, 0);
-  visualPivot.add(body);
+  const { sockets, boneMatches } = resolveSemanticSockets(cloned, visualPivot, targetHeight);
+  const { mouth, bulb, tail, body } = sockets;
 
   let currentState: AnimationState3D = 'idle';
   let procPhase = 0;
@@ -205,6 +219,9 @@ export async function instantiatePokemonModel3D(
   const instance: PokemonRigInstance3D & {
     readonly isExternalGlb: boolean;
     readonly clipNames: string[];
+    readonly profile: PokemonModelProfile3D;
+    readonly boneMatches: Record<string, string | null>;
+    readonly clipResolutions: Record<SemanticAnimState3D, ClipResolutionKind>;
   } = {
     root,
     visualPivot,
@@ -214,6 +231,9 @@ export async function instantiatePokemonModel3D(
     attachments: { mouth, bulb, tail, body },
     isExternalGlb: true,
     clipNames: clips.map((c) => c.name),
+    profile,
+    boneMatches,
+    clipResolutions,
     get currentState() {
       return currentState;
     },
@@ -231,7 +251,8 @@ export async function instantiatePokemonModel3D(
       currentState = next;
     },
     update(dtSec: number) {
-      if (clips.length > 0) {
+      const hasRealActionForState = Boolean(resolvedActions[currentState]);
+      if (hasRealActionForState) {
         mixer.update(dtSec);
       } else {
         // Subtle procedural motion for static GLBs lacking embedded animation clips

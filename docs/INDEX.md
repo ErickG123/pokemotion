@@ -39,3 +39,5 @@
 - `docs/specifications/SPEC-AUX-12-25d-visual-direction.md`, `docs/adr/ADR-0004-25d-simulated-depth-in-phaser.md`
 - `docs/reports/AUX-13-git-isolation-report.md`, `AUX-13-final-report.md`
 - `docs/specifications/SPEC-AUX-13-3d-engine-experiment.md`, `docs/adr/ADR-0005-3d-engine-experiment-branch.md`
+- `docs/reports/AUX-14-final-report.md`, `AUX-14-handoff.md`, `AUX-14.07-animation-coverage.md`, `AUX-14.07-locomotion-sync.md`, `AUX-14.07-root-motion-report.md`, `AUX-14.07-dodge-validation.md`, `AUX-14.07-visual-validation.md`, `AUX-14.07-final-report.md`
+- `docs/specifications/SPEC-AUX-14-models-and-animations.md`
