@@ -71,10 +71,23 @@ export function sampleTerrain3D(
 
   // Gentle organic rolling elevation along outer edges, fading to 0 near spawn & paths
   const distSpawn = Math.hypot(x - (map.spawn.x + 0.5), z - (map.spawn.y + 0.5));
-  const edgeWeight = Math.min(1, Math.max(0, (distSpawn - 3.5) / 5));
+  const edgeWeight = Math.min(1, Math.max(0, (distSpawn - 3.2) / 4.5));
+  let pathProximity = 1;
+  for (let dz = -1; dz <= 1; dz++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      const nt = map.tiles[gz + dz]?.[gx + dx];
+      if (nt === 'path' || nt === 'cobble' || nt === 'bridge') {
+        pathProximity = Math.min(pathProximity, 0.35);
+      }
+    }
+  }
   const hill =
-    (Math.sin(x * 0.35 + (seed % 17)) * 0.14 + Math.cos(z * 0.32 + (seed % 29)) * 0.14 + 0.12) *
-    edgeWeight;
+    (Math.sin(x * 0.28 + (seed % 17)) * 0.2 +
+      Math.cos(z * 0.26 + (seed % 29)) * 0.2 +
+      Math.sin((x + z) * 0.55) * 0.08 +
+      0.16) *
+    edgeWeight *
+    pathProximity;
 
   // Depress slightly adjacent to water banks
   let nearWater = false;

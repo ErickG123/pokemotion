@@ -5,8 +5,19 @@ export type EnvironmentAssetId =
   | 'tree_single_a'
   | 'tree_single_b'
   | 'trees_small'
+  | 'trees_a_large'
+  | 'trees_b_medium'
+  | 'tree_cut_a'
   | 'rock_single_a'
   | 'rock_single_b'
+  | 'rock_single_c'
+  | 'rock_single_d'
+  | 'hill_a'
+  | 'mountain_a_grass'
+  | 'waterlily_a'
+  | 'waterplant_a'
+  | 'fence_wood'
+  | 'fence_stone'
   | 'house_a'
   | 'bridge_a'
   | 'chest'
@@ -15,7 +26,10 @@ export type EnvironmentAssetId =
   | 'crates_stacked'
   | 'pillar'
   | 'torch_lit'
-  | 'rubble_large';
+  | 'rubble_large'
+  | 'wall_dungeon'
+  | 'banner_green'
+  | 'table_medium';
 
 export interface EnvironmentAssetSpec {
   readonly id: EnvironmentAssetId;
@@ -106,6 +120,90 @@ export const ENVIRONMENT_ASSET_CATALOG: readonly EnvironmentAssetSpec[] = [
   {
     id: 'rubble_large',
     url: '/assets/3d/environment/kaykit/dungeon/rubble_large.glb',
+    targetHeight: 0.72,
+    source: 'KayKitCC0',
+  },
+  {
+    id: 'trees_a_large',
+    url: '/assets/3d/environment/kaykit/nature/trees_A_large.gltf',
+    targetHeight: 2.45,
+    source: 'KayKitCC0',
+  },
+  {
+    id: 'trees_b_medium',
+    url: '/assets/3d/environment/kaykit/nature/trees_B_medium.gltf',
+    targetHeight: 1.85,
+    source: 'KayKitCC0',
+  },
+  {
+    id: 'tree_cut_a',
+    url: '/assets/3d/environment/kaykit/nature/tree_single_A_cut.gltf',
+    targetHeight: 0.55,
+    source: 'KayKitCC0',
+  },
+  {
+    id: 'rock_single_c',
+    url: '/assets/3d/environment/kaykit/nature/rock_single_C.gltf',
+    targetHeight: 0.95,
+    source: 'KayKitCC0',
+  },
+  {
+    id: 'rock_single_d',
+    url: '/assets/3d/environment/kaykit/nature/rock_single_D.gltf',
+    targetHeight: 0.85,
+    source: 'KayKitCC0',
+  },
+  {
+    id: 'hill_a',
+    url: '/assets/3d/environment/kaykit/nature/hill_single_A.gltf',
+    targetHeight: 1.15,
+    source: 'KayKitCC0',
+  },
+  {
+    id: 'mountain_a_grass',
+    url: '/assets/3d/environment/kaykit/nature/mountain_A_grass.gltf',
+    targetHeight: 2.1,
+    source: 'KayKitCC0',
+  },
+  {
+    id: 'waterlily_a',
+    url: '/assets/3d/environment/kaykit/nature/waterlily_A.gltf',
+    targetHeight: 0.16,
+    source: 'KayKitCC0',
+  },
+  {
+    id: 'waterplant_a',
+    url: '/assets/3d/environment/kaykit/nature/waterplant_A.gltf',
+    targetHeight: 0.35,
+    source: 'KayKitCC0',
+  },
+  {
+    id: 'fence_wood',
+    url: '/assets/3d/environment/kaykit/buildings/neutral/fence_wood_straight.gltf',
+    targetHeight: 0.52,
+    source: 'KayKitCC0',
+  },
+  {
+    id: 'fence_stone',
+    url: '/assets/3d/environment/kaykit/buildings/neutral/fence_stone_straight.gltf',
+    targetHeight: 0.55,
+    source: 'KayKitCC0',
+  },
+  {
+    id: 'wall_dungeon',
+    url: '/assets/3d/environment/kaykit/dungeon/wall.glb',
+    targetHeight: 2.1,
+    source: 'KayKitCC0',
+  },
+  {
+    id: 'banner_green',
+    url: '/assets/3d/environment/kaykit/dungeon/banner_green.glb',
+    targetHeight: 1.5,
+    source: 'KayKitCC0',
+  },
+  {
+    id: 'table_medium',
+    url: '/assets/3d/environment/kaykit/dungeon/table_medium.glb',
     targetHeight: 0.72,
     source: 'KayKitCC0',
   },

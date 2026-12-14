@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-14T18:12:21.873Z",
+  "generatedAt": "2026-12-14T19:35:57.164Z",
   "entries": [
     {
       "id": "hex_texture",
@@ -12,7 +12,7 @@
       "targetHeight": 0,
       "bytes": 15783,
       "sha256": "5301a06866ba3be6",
-      "downloaded": true,
+      "downloaded": false,
       "status": "validated"
     },
     {
@@ -25,7 +25,7 @@
       "targetHeight": 2.35,
       "bytes": 3053,
       "sha256": "ac913af6eaed6f15",
-      "downloaded": true,
+      "downloaded": false,
       "status": "validated"
     },
     {
@@ -38,7 +38,7 @@
       "targetHeight": 2.15,
       "bytes": 3056,
       "sha256": "1c038591301947c4",
-      "downloaded": true,
+      "downloaded": false,
       "status": "validated"
     },
     {
@@ -51,7 +51,7 @@
       "targetHeight": 0.72,
       "bytes": 3058,
       "sha256": "5065a925666cc65c",
-      "downloaded": true,
+      "downloaded": false,
       "status": "validated"
     },
     {
@@ -64,7 +64,7 @@
       "targetHeight": 0.92,
       "bytes": 3031,
       "sha256": "ddf307987fb18aa8",
-      "downloaded": true,
+      "downloaded": false,
       "status": "validated"
     },
     {
@@ -77,7 +77,7 @@
       "targetHeight": 0.85,
       "bytes": 3052,
       "sha256": "2014965b7131e6f9",
-      "downloaded": true,
+      "downloaded": false,
       "status": "validated"
     },
     {
@@ -90,7 +90,7 @@
       "targetHeight": 1.65,
       "bytes": 3093,
       "sha256": "43eec5e22564befc",
-      "downloaded": true,
+      "downloaded": false,
       "status": "validated"
     },
     {
@@ -103,7 +103,7 @@
       "targetHeight": 0.45,
       "bytes": 3039,
       "sha256": "7f3a7e8b3e72a66d",
-      "downloaded": true,
+      "downloaded": false,
       "status": "validated"
     },
     {
@@ -116,7 +116,7 @@
       "targetHeight": 0.62,
       "bytes": 81412,
       "sha256": "f72fd2201cd42ad3",
-      "downloaded": true,
+      "downloaded": false,
       "status": "validated"
     },
     {
@@ -129,7 +129,7 @@
       "targetHeight": 0.65,
       "bytes": 140140,
       "sha256": "04708d5f88ed59d3",
-      "downloaded": true,
+      "downloaded": false,
       "status": "validated"
     },
     {
@@ -142,7 +142,7 @@
       "targetHeight": 0.78,
       "bytes": 44292,
       "sha256": "9fae6a79056241ba",
-      "downloaded": true,
+      "downloaded": false,
       "status": "validated"
     },
     {
@@ -155,7 +155,7 @@
       "targetHeight": 0.85,
       "bytes": 103704,
       "sha256": "43182b077ead9b03",
-      "downloaded": true,
+      "downloaded": false,
       "status": "validated"
     },
     {
@@ -168,7 +168,7 @@
       "targetHeight": 2.1,
       "bytes": 25552,
       "sha256": "e31da49646192147",
-      "downloaded": true,
+      "downloaded": false,
       "status": "validated"
     },
     {
@@ -181,7 +181,7 @@
       "targetHeight": 1.15,
       "bytes": 31244,
       "sha256": "45fcfeb3b1297220",
-      "downloaded": true,
+      "downloaded": false,
       "status": "validated"
     },
     {
@@ -194,6 +194,188 @@
       "targetHeight": 0.72,
       "bytes": 60196,
       "sha256": "0292da1b5788a5a5",
+      "downloaded": false,
+      "status": "validated"
+    },
+    {
+      "id": "trees_a_large",
+      "category": "tree",
+      "source": "KayKit-Medieval-Hexagon-Pack-1.0",
+      "license": "CC0-1.0",
+      "localPath": "assets/3d/environment/kaykit/nature/trees_A_large.gltf",
+      "runtimeUrl": "/assets/3d/environment/kaykit/nature/trees_A_large.gltf",
+      "targetHeight": 2.45,
+      "bytes": 3066,
+      "sha256": "8747dd5f3d7209e0",
+      "downloaded": true,
+      "status": "validated"
+    },
+    {
+      "id": "trees_b_medium",
+      "category": "tree",
+      "source": "KayKit-Medieval-Hexagon-Pack-1.0",
+      "license": "CC0-1.0",
+      "localPath": "assets/3d/environment/kaykit/nature/trees_B_medium.gltf",
+      "runtimeUrl": "/assets/3d/environment/kaykit/nature/trees_B_medium.gltf",
+      "targetHeight": 1.85,
+      "bytes": 3066,
+      "sha256": "339abd58c47a5d7f",
+      "downloaded": true,
+      "status": "validated"
+    },
+    {
+      "id": "tree_cut_a",
+      "category": "stump",
+      "source": "KayKit-Medieval-Hexagon-Pack-1.0",
+      "license": "CC0-1.0",
+      "localPath": "assets/3d/environment/kaykit/nature/tree_single_A_cut.gltf",
+      "runtimeUrl": "/assets/3d/environment/kaykit/nature/tree_single_A_cut.gltf",
+      "targetHeight": 0.55,
+      "bytes": 3060,
+      "sha256": "203a2a60e03d4e5d",
+      "downloaded": true,
+      "status": "validated"
+    },
+    {
+      "id": "rock_single_c",
+      "category": "rock",
+      "source": "KayKit-Medieval-Hexagon-Pack-1.0",
+      "license": "CC0-1.0",
+      "localPath": "assets/3d/environment/kaykit/nature/rock_single_C.gltf",
+      "runtimeUrl": "/assets/3d/environment/kaykit/nature/rock_single_C.gltf",
+      "targetHeight": 0.95,
+      "bytes": 3052,
+      "sha256": "4cbf4a67fa176d23",
+      "downloaded": true,
+      "status": "validated"
+    },
+    {
+      "id": "rock_single_d",
+      "category": "rock",
+      "source": "KayKit-Medieval-Hexagon-Pack-1.0",
+      "license": "CC0-1.0",
+      "localPath": "assets/3d/environment/kaykit/nature/rock_single_D.gltf",
+      "runtimeUrl": "/assets/3d/environment/kaykit/nature/rock_single_D.gltf",
+      "targetHeight": 0.85,
+      "bytes": 3052,
+      "sha256": "2071ec40393a8fd5",
+      "downloaded": true,
+      "status": "validated"
+    },
+    {
+      "id": "hill_a",
+      "category": "hill",
+      "source": "KayKit-Medieval-Hexagon-Pack-1.0",
+      "license": "CC0-1.0",
+      "localPath": "assets/3d/environment/kaykit/nature/hill_single_A.gltf",
+      "runtimeUrl": "/assets/3d/environment/kaykit/nature/hill_single_A.gltf",
+      "targetHeight": 1.15,
+      "bytes": 3032,
+      "sha256": "00eb206cb0239257",
+      "downloaded": true,
+      "status": "validated"
+    },
+    {
+      "id": "mountain_a_grass",
+      "category": "mountain",
+      "source": "KayKit-Medieval-Hexagon-Pack-1.0",
+      "license": "CC0-1.0",
+      "localPath": "assets/3d/environment/kaykit/nature/mountain_A_grass.gltf",
+      "runtimeUrl": "/assets/3d/environment/kaykit/nature/mountain_A_grass.gltf",
+      "targetHeight": 2.1,
+      "bytes": 3066,
+      "sha256": "f8e7e228a5c5ec2e",
+      "downloaded": true,
+      "status": "validated"
+    },
+    {
+      "id": "waterlily_a",
+      "category": "waterplant",
+      "source": "KayKit-Medieval-Hexagon-Pack-1.0",
+      "license": "CC0-1.0",
+      "localPath": "assets/3d/environment/kaykit/nature/waterlily_A.gltf",
+      "runtimeUrl": "/assets/3d/environment/kaykit/nature/waterlily_A.gltf",
+      "targetHeight": 0.16,
+      "bytes": 3027,
+      "sha256": "037a145b2e75f8dc",
+      "downloaded": true,
+      "status": "validated"
+    },
+    {
+      "id": "waterplant_a",
+      "category": "waterplant",
+      "source": "KayKit-Medieval-Hexagon-Pack-1.0",
+      "license": "CC0-1.0",
+      "localPath": "assets/3d/environment/kaykit/nature/waterplant_A.gltf",
+      "runtimeUrl": "/assets/3d/environment/kaykit/nature/waterplant_A.gltf",
+      "targetHeight": 0.35,
+      "bytes": 3049,
+      "sha256": "a4b1c359cc60eb24",
+      "downloaded": true,
+      "status": "validated"
+    },
+    {
+      "id": "fence_wood",
+      "category": "fence",
+      "source": "KayKit-Medieval-Hexagon-Pack-1.0",
+      "license": "CC0-1.0",
+      "localPath": "assets/3d/environment/kaykit/buildings/neutral/fence_wood_straight.gltf",
+      "runtimeUrl": "/assets/3d/environment/kaykit/buildings/neutral/fence_wood_straight.gltf",
+      "targetHeight": 0.52,
+      "bytes": 3061,
+      "sha256": "5a2af87c5a6b9087",
+      "downloaded": true,
+      "status": "validated"
+    },
+    {
+      "id": "fence_stone",
+      "category": "fence",
+      "source": "KayKit-Medieval-Hexagon-Pack-1.0",
+      "license": "CC0-1.0",
+      "localPath": "assets/3d/environment/kaykit/buildings/neutral/fence_stone_straight.gltf",
+      "runtimeUrl": "/assets/3d/environment/kaykit/buildings/neutral/fence_stone_straight.gltf",
+      "targetHeight": 0.55,
+      "bytes": 3079,
+      "sha256": "9738b7f152b3e4d9",
+      "downloaded": true,
+      "status": "validated"
+    },
+    {
+      "id": "wall_dungeon",
+      "category": "wall",
+      "source": "KayKit-Dungeon-Remastered-1.0",
+      "license": "CC0-1.0",
+      "localPath": "assets/3d/environment/kaykit/dungeon/wall.glb",
+      "runtimeUrl": "/assets/3d/environment/kaykit/dungeon/wall.glb",
+      "targetHeight": 2.1,
+      "bytes": 53132,
+      "sha256": "f2f343a7bdf2d459",
+      "downloaded": true,
+      "status": "validated"
+    },
+    {
+      "id": "banner_green",
+      "category": "banner",
+      "source": "KayKit-Dungeon-Remastered-1.0",
+      "license": "CC0-1.0",
+      "localPath": "assets/3d/environment/kaykit/dungeon/banner_green.glb",
+      "runtimeUrl": "/assets/3d/environment/kaykit/dungeon/banner_green.glb",
+      "targetHeight": 1.5,
+      "bytes": 24216,
+      "sha256": "afe5f8742a7877c2",
+      "downloaded": true,
+      "status": "validated"
+    },
+    {
+      "id": "table_medium",
+      "category": "prop",
+      "source": "KayKit-Dungeon-Remastered-1.0",
+      "license": "CC0-1.0",
+      "localPath": "assets/3d/environment/kaykit/dungeon/table_medium.glb",
+      "runtimeUrl": "/assets/3d/environment/kaykit/dungeon/table_medium.glb",
+      "targetHeight": 0.72,
+      "bytes": 82588,
+      "sha256": "dc5beae322011acb",
       "downloaded": true,
       "status": "validated"
     }

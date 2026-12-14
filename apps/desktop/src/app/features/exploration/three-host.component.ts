@@ -221,6 +221,8 @@ export class ThreeHostComponent {
     dirLight.position.set(-10, 22, -8);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(1024, 1024);
+    dirLight.shadow.bias = -0.0005;
+    dirLight.shadow.normalBias = 0.02;
     scene.add(dirLight);
 
     const world3d = buildWorld3D(map, regionMeta, regionSeed);

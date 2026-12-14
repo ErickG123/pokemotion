@@ -67,3 +67,4 @@
 | AUX-30 | Auditoria Estrutural, Separação de Modelos/Utilitários e Consolidação da Arquitetura | PASS | [AUX-30-final-report.md](reports/AUX-30-final-report.md) |
 | AUX-19.1 | Integração Real de Combate 3D, Hitboxes, Dano Bilateral, VFX, Barras Contextuais & Combat Inspector | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-19.1-final-report.md](reports/AUX-19.1-final-report.md) |
 | AUX-29.3 | Cena 3D Cinematográfica no Menu Principal (Three.js + KayKit + GLB Animados) | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-29.3-final-report.md](reports/AUX-29.3-final-report.md) |
+| AUX-15.2 | Expansão CC0 (29 Assets), Terreno/Caminhos Orgânicos & Overhaul Visual Multi-Bioma | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-15.2-final-report.md](reports/AUX-15.2-final-report.md) |

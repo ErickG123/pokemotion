@@ -211,6 +211,64 @@ const ASSETS = [
     targetHeight: 0.72,
     extraFiles: [],
   },
+  // AUX-15.2 Expanded CC0 Nature, Hills, Water & Dungeon Assets
+  ...[
+    ['trees_a_large', 'tree', 'trees_A_large', 2.45],
+    ['trees_b_medium', 'tree', 'trees_B_medium', 1.85],
+    ['tree_cut_a', 'stump', 'tree_single_A_cut', 0.55],
+    ['rock_single_c', 'rock', 'rock_single_C', 0.95],
+    ['rock_single_d', 'rock', 'rock_single_D', 0.85],
+    ['hill_a', 'hill', 'hill_single_A', 1.15],
+    ['mountain_a_grass', 'mountain', 'mountain_A_grass', 2.1],
+    ['waterlily_a', 'waterplant', 'waterlily_A', 0.16],
+    ['waterplant_a', 'waterplant', 'waterplant_A', 0.35],
+  ].map(([id, category, file, targetHeight]) => ({
+    id,
+    category,
+    source: 'KayKit-Medieval-Hexagon-Pack-1.0',
+    license: 'CC0-1.0',
+    url: `${HEX_BASE}/decoration/nature/${file}.gltf`,
+    localRel: `nature/${file}.gltf`,
+    targetHeight,
+    extraFiles: [
+      {
+        url: `${HEX_BASE}/decoration/nature/${file}.bin`,
+        localRel: `nature/${file}.bin`,
+      },
+    ],
+  })),
+  ...[
+    ['fence_wood', 'fence', 'fence_wood_straight', 0.52],
+    ['fence_stone', 'fence', 'fence_stone_straight', 0.55],
+  ].map(([id, category, file, targetHeight]) => ({
+    id,
+    category,
+    source: 'KayKit-Medieval-Hexagon-Pack-1.0',
+    license: 'CC0-1.0',
+    url: `${HEX_BASE}/buildings/neutral/${file}.gltf`,
+    localRel: `buildings/neutral/${file}.gltf`,
+    targetHeight,
+    extraFiles: [
+      {
+        url: `${HEX_BASE}/buildings/neutral/${file}.bin`,
+        localRel: `buildings/neutral/${file}.bin`,
+      },
+    ],
+  })),
+  ...[
+    ['wall_dungeon', 'wall', 'wall.gltf.glb', 'wall.glb', 2.1],
+    ['banner_green', 'banner', 'banner_green.gltf.glb', 'banner_green.glb', 1.5],
+    ['table_medium', 'prop', 'table_medium_decorated_A.gltf.glb', 'table_medium.glb', 0.72],
+  ].map(([id, category, srcFile, dstFile, targetHeight]) => ({
+    id,
+    category,
+    source: 'KayKit-Dungeon-Remastered-1.0',
+    license: 'CC0-1.0',
+    url: `${DUNGEON_BASE}/${srcFile}`,
+    localRel: `dungeon/${dstFile}`,
+    targetHeight,
+    extraFiles: [],
+  })),
 ];
 
 async function ensureFile(url, destPath) {
