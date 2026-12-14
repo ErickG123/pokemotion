@@ -32,7 +32,12 @@ import {
   stepWildEcosystemBatch,
 } from '@pokemotion/game-domain';
 import { FixedStepExplorerSimulation } from '@pokemotion/game-engine';
-import { InputRouter, KeyboardInputAdapter } from '@pokemotion/input-engine';
+import {
+  GestureContextGate,
+  InputRouter,
+  KeyboardInputAdapter,
+  projectJoystickToCameraXZ,
+} from '@pokemotion/input-engine';
 import {
   type PhysicsBodyState3D,
   RapierPhysicsWorld3D,
@@ -337,6 +342,7 @@ export class ThreeHostComponent {
     const combatDeduper = new CombatCommandDeduplicator();
     const combatLog = new CombatEventLog();
     const spatialAudio = new SpatialAudioPlanner(12, 2.5, 18);
+    const gestureGate = new GestureContextGate();
     let lastFootstepMs = 0;
     let worldClock = createWorldClock(720, 2.5);
     const naturalWeather = resolveDeterministicWeather(
@@ -413,15 +419,20 @@ export class ThreeHostComponent {
       }
 
       rapierWorld.advanceFixed(dtSec, (fixedDt) => {
+        const camProj = projectJoystickToCameraXZ(
+          lastIntentMoveX,
+          lastIntentMoveY,
+          camCtrl.getDebugSnapshot().yawDeg,
+        );
         playerPhysState = rapierWorld.stepCharacterLocomotion(
           'player',
           {
-            moveX: lastIntentMoveX,
-            moveZ: lastIntentMoveY,
+            moveX: camProj.worldX,
+            moveZ: camProj.worldZ,
             sprint: lastIntentSprint,
             dodge: dodgeTriggered,
-            dodgeDirX: lastIntentMoveX,
-            dodgeDirZ: lastIntentMoveY,
+            dodgeDirX: camProj.worldX,
+            dodgeDirZ: camProj.worldZ,
             attacking: playerAnimCtrl.isAttackLocked(nowMs),
           },
           fixedDt,
@@ -536,6 +547,9 @@ export class ThreeHostComponent {
       }
 
       const fireMove = (move: typeof basicMove) => {
+        const ctxMode =
+          camCtrl.inputPolicy === 'blocked' ? 'cutscene' : activeTarget ? 'combat' : 'exploration';
+        if (!gestureGate.evaluate(ctxMode, 'attack', nowMs, 90).allowed) return;
         const cmdId = `${move.id}-${Math.floor(nowMs / 80)}`;
         if (!combatDeduper.tryAccept(cmdId)) return;
         const snap = createAttackDirectionSnapshot(`atk3d-${++attackSeq}`, move.id, {

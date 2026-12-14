@@ -62,3 +62,5 @@
 - `docs/reports/AUX-23-final-report.md`, `AUX-23-handoff.md`, `SPEC-AUX-23-world-studio-3d.md`
 
 - `docs/reports/AUX-24-final-report.md`, `AUX-24-handoff.md`, `SPEC-AUX-24-spatial-audio-3d.md`
+
+- `docs/reports/AUX-25-final-report.md`, `AUX-25-handoff.md`, `SPEC-AUX-25-gesture-spatial-input-3d.md`

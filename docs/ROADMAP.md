@@ -54,3 +54,5 @@
 | AUX-23 | World Studio Content API (`StudioCommandStack`), Proteção Path Traversal e CLI JSON | PASS (Web/Vitest/CLI PASS; Webcam física pendente) | [AUX-23-final-report.md](reports/AUX-23-final-report.md) |
 
 | AUX-24 | Planejador de Áudio Espacial (12 vozes, Pan/Distância) e Passos por Superfície 3D | PASS (Web/Vitest PASS; Webcam física pendente) | [AUX-24-final-report.md](reports/AUX-24-final-report.md) |
+
+| AUX-25 | Projeção Joystick->Câmera X/Z, Filtro Cursor/Rearme, Gate de Contexto e Mira por Cone | PASS (Web/Vitest PASS; Webcam física pendente) | [AUX-25-final-report.md](reports/AUX-25-final-report.md) |

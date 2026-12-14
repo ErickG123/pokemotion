@@ -147,3 +147,5 @@ export class ReplayInputAdapter {
     return { ...entry, tick, timestampMs };
   }
 }
+
+export * from './spatial-input-3d';
