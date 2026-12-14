@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 16,
+  "name": "pidgey",
+  "types": [
+    "normal",
+    "flying"
+  ],
+  "baseStats": {
+    "hp": 40,
+    "attack": 45,
+    "defense": 40,
+    "special-attack": 35,
+    "special-defense": 35,
+    "speed": 56
+  },
+  "fetchedAt": "2026-12-14T12:40:58.029Z",
+  "sha256": "6861cdc590d090a0e6564aafc801228b04defbeb22e76e256acf445a05b88367"
+}

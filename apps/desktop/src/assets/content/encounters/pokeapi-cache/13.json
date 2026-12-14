@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 13,
+  "name": "weedle",
+  "types": [
+    "bug",
+    "poison"
+  ],
+  "baseStats": {
+    "hp": 40,
+    "attack": 35,
+    "defense": 30,
+    "special-attack": 20,
+    "special-defense": 20,
+    "speed": 50
+  },
+  "fetchedAt": "2026-12-14T13:17:29.257Z",
+  "sha256": "6caae8f34a2fbfad9bbec040aa7eb64ed78fa620c2680c3cc08c7b605ec28838"
+}

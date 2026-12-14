@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 92,
+  "name": "gastly",
+  "types": [
+    "ghost",
+    "poison"
+  ],
+  "baseStats": {
+    "hp": 30,
+    "attack": 35,
+    "defense": 30,
+    "special-attack": 100,
+    "special-defense": 35,
+    "speed": 80
+  },
+  "fetchedAt": "2026-12-14T12:40:59.466Z",
+  "sha256": "8c19d151d23d4748d2b83c8aa22aa2548f0cef462c900d58a9cab26599783cf0"
+}

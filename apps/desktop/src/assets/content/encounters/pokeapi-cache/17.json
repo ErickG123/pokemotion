@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 17,
+  "name": "pidgeotto",
+  "types": [
+    "normal",
+    "flying"
+  ],
+  "baseStats": {
+    "hp": 63,
+    "attack": 60,
+    "defense": 55,
+    "special-attack": 50,
+    "special-defense": 50,
+    "speed": 71
+  },
+  "fetchedAt": "2026-12-14T13:17:30.156Z",
+  "sha256": "d4e1bf3c2b2dec38a28a039a23332653834a20e19e59986be47e1d7cbefa3774"
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 1,
+  "name": "bulbasaur",
+  "types": [
+    "grass",
+    "poison"
+  ],
+  "baseStats": {
+    "hp": 45,
+    "attack": 49,
+    "defense": 49,
+    "special-attack": 65,
+    "special-defense": 65,
+    "speed": 45
+  },
+  "fetchedAt": "2026-12-14T12:40:56.335Z",
+  "sha256": "542d82d8c220aab85f6c951f48b50809903fce18d0326d3bb4dd234d5c017c0d"
+}

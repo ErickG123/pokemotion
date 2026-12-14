@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 12,
+  "name": "butterfree",
+  "types": [
+    "bug",
+    "flying"
+  ],
+  "baseStats": {
+    "hp": 60,
+    "attack": 45,
+    "defense": 50,
+    "special-attack": 90,
+    "special-defense": 80,
+    "speed": 70
+  },
+  "fetchedAt": "2026-12-14T13:17:28.981Z",
+  "sha256": "5a4cb828e27fcdf58334521eee50537fc4cfbb5cfb007278028b9b04d9583370"
+}

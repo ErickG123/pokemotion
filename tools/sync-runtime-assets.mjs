@@ -40,4 +40,11 @@ if (existsSync(worldSrc)) {
   cpSync(worldSrc, worldDst, { recursive: true, force: true });
 }
 
-console.log('[sync-runtime-assets] Synced WASM, models, world tiles, SpriteCollab sprites, and manifests.');
+const contentSrc = resolve(repoRoot, 'content');
+const contentDst = resolve(repoRoot, 'apps/desktop/src/assets/content');
+if (existsSync(contentSrc)) {
+  mkdirSync(contentDst, { recursive: true });
+  cpSync(contentSrc, contentDst, { recursive: true, force: true });
+}
+
+console.log('[sync-runtime-assets] Synced WASM, models, world tiles, SpriteCollab sprites, manifests, and content.');

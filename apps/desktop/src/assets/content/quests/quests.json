@@ -1,0 +1,136 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "q01-calibrate-controls",
+    "name": { "ptBr": "Calibrar os Controles", "en": "Calibrate Controls" },
+    "description": { "ptBr": "Configure a posição neutra ou selecione o modo teclado.", "en": "Calibrate neutral hand position or confirm keyboard mode." },
+    "category": "tutorial",
+    "objectives": [{ "id": "obj-cal", "type": "calibrate", "targetCount": 1 }],
+    "rewardXp": 40,
+    "rewardItemId": "oran-berry",
+    "rewardItemQty": 2
+  },
+  {
+    "schemaVersion": 1,
+    "id": "q02-learn-movement",
+    "name": { "ptBr": "Aprender a Movimentação", "en": "Learn Movement" },
+    "description": { "ptBr": "Movimente seu Pokémon pela Vila Inicial.", "en": "Move your Pokémon around Starter Village." },
+    "category": "tutorial",
+    "objectives": [{ "id": "obj-move", "type": "move", "targetCount": 1 }],
+    "rewardXp": 40,
+    "rewardItemId": "oran-berry",
+    "rewardItemQty": 1
+  },
+  {
+    "schemaVersion": 1,
+    "id": "q03-basic-attack",
+    "name": { "ptBr": "Primeiro Ataque Básico", "en": "First Basic Attack" },
+    "description": { "ptBr": "Execute um ataque básico com punho fechado ou Espaço.", "en": "Perform a basic attack with closed fist or Space." },
+    "category": "tutorial",
+    "objectives": [{ "id": "obj-atk", "type": "basic-attack", "targetCount": 1 }],
+    "rewardXp": 50,
+    "rewardItemId": "oran-berry",
+    "rewardItemQty": 2
+  },
+  {
+    "schemaVersion": 1,
+    "id": "q04-special-move",
+    "name": { "ptBr": "Habilidade Especial", "en": "Special Ability" },
+    "description": { "ptBr": "Use uma habilidade especial com palma aberta ou Shift.", "en": "Use a special ability with open palm or Shift." },
+    "category": "tutorial",
+    "objectives": [{ "id": "obj-spec", "type": "special-move", "targetCount": 1 }],
+    "rewardXp": 60,
+    "rewardItemId": "pecha-berry",
+    "rewardItemQty": 2
+  },
+  {
+    "schemaVersion": 1,
+    "id": "q05-talk-village-guide",
+    "name": { "ptBr": "Conversar com o Guia da Vila", "en": "Speak with Village Guide" },
+    "description": { "ptBr": "Fale com o Guia da Vila para conhecer os caminhos.", "en": "Talk to the Village Guide to learn the paths." },
+    "category": "tutorial",
+    "objectives": [{ "id": "obj-npc", "type": "interact-npc", "targetCount": 1, "targetId": "npc-village-guide" }],
+    "rewardXp": 45,
+    "rewardItemId": "oran-berry",
+    "rewardItemQty": 1
+  },
+  {
+    "schemaVersion": 1,
+    "id": "q06-explore-verdant-forest",
+    "name": { "ptBr": "Explorar Floresta Verdejante", "en": "Explore Verdant Forest" },
+    "description": { "ptBr": "Entre na Floresta Verdejante pela saída leste da vila.", "en": "Enter Verdant Forest through the eastern village exit." },
+    "category": "exploration",
+    "objectives": [{ "id": "obj-reg", "type": "explore-region", "targetCount": 1, "targetId": "floresta-verdejante" }],
+    "rewardXp": 80,
+    "rewardItemId": "oran-berry",
+    "rewardItemQty": 2
+  },
+  {
+    "schemaVersion": 1,
+    "id": "q07-first-forest-battle",
+    "name": { "ptBr": "Defensores da Floresta", "en": "Forest Defenders" },
+    "description": { "ptBr": "Derrote 3 Pokémon selvagens na Floresta Verdejante.", "en": "Defeat 3 wild Pokémon in Verdant Forest." },
+    "category": "combat",
+    "objectives": [{ "id": "obj-defeat", "type": "defeat-pokemon", "targetCount": 3 }],
+    "rewardXp": 120,
+    "rewardItemId": "sitrus-berry",
+    "rewardItemQty": 1,
+    "prerequisiteQuestId": "q06-explore-verdant-forest"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "q08-gather-oran-berries",
+    "name": { "ptBr": "Colheita de Berries", "en": "Berry Harvest" },
+    "description": { "ptBr": "Colete 3 Oran Berries no mapa usando pinça ou tecla E.", "en": "Collect 3 Oran Berries on the map using pinch or E key." },
+    "category": "collection",
+    "objectives": [{ "id": "obj-col", "type": "collect-item", "targetCount": 3, "targetId": "oran-berry" }],
+    "rewardXp": 90,
+    "rewardItemId": "cheri-berry",
+    "rewardItemQty": 2
+  },
+  {
+    "schemaVersion": 1,
+    "id": "q09-windswept-glade",
+    "name": { "ptBr": "Rumo à Clareira dos Ventos", "en": "To Windswept Glade" },
+    "description": { "ptBr": "Alcance a Clareira dos Ventos ao norte da floresta.", "en": "Reach Windswept Glade north of the forest." },
+    "category": "exploration",
+    "objectives": [{ "id": "obj-glade", "type": "explore-region", "targetCount": 1, "targetId": "clareira-dos-ventos" }],
+    "rewardXp": 110,
+    "rewardItemId": "rawst-berry",
+    "rewardItemQty": 2
+  },
+  {
+    "schemaVersion": 1,
+    "id": "q10-crystal-river",
+    "name": { "ptBr": "Margens do Rio Cristalino", "en": "Banks of Crystal River" },
+    "description": { "ptBr": "Atravesse a trilha sul até o Rio Cristalino.", "en": "Follow the southern trail to Crystal River." },
+    "category": "exploration",
+    "objectives": [{ "id": "obj-river", "type": "explore-region", "targetCount": 1, "targetId": "rio-cristalino" }],
+    "rewardXp": 130,
+    "rewardItemId": "sitrus-berry",
+    "rewardItemQty": 1
+  },
+  {
+    "schemaVersion": 1,
+    "id": "q11-rocky-cavern",
+    "name": { "ptBr": "Entrada da Caverna Rochosa", "en": "Rocky Cavern Entrance" },
+    "description": { "ptBr": "Localize a Caverna Rochosa após o Rio Cristalino.", "en": "Locate Rocky Cavern beyond Crystal River." },
+    "category": "exploration",
+    "objectives": [{ "id": "obj-cavern", "type": "explore-region", "targetCount": 1, "targetId": "caverna-rochosa" }],
+    "rewardXp": 150,
+    "rewardItemId": "reviver-seed",
+    "rewardItemQty": 1
+  },
+  {
+    "schemaVersion": 1,
+    "id": "q12-moss-cavern-floor",
+    "name": { "ptBr": "Desafio da Caverna Musgosa", "en": "Moss Cavern Challenge" },
+    "description": { "ptBr": "Conclua o primeiro andar da dungeon Caverna Musgosa.", "en": "Clear the first floor of Moss Cavern dungeon." },
+    "category": "dungeon",
+    "objectives": [{ "id": "obj-dun", "type": "dungeon-floor", "targetCount": 1, "targetId": "caverna-musgosa" }],
+    "rewardXp": 220,
+    "rewardItemId": "reviver-seed",
+    "rewardItemQty": 2,
+    "prerequisiteQuestId": "q11-rocky-cavern"
+  }
+]

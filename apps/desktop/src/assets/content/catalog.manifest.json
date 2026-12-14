@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "1.0.0",
+  "categories": [
+    "moves",
+    "biomes",
+    "encounters",
+    "regions",
+    "dungeons",
+    "items",
+    "quests",
+    "dialogues",
+    "npcs",
+    "achievements",
+    "balancing"
+  ]
+}

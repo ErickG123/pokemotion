@@ -1,0 +1,67 @@
+{
+  "version": "1.0.0",
+  "frameSize": 32,
+  "framesPerRow": 4,
+  "categories": [
+    {
+      "id": "physical_impact",
+      "row": 0,
+      "frames": 4
+    },
+    {
+      "id": "grass_vine",
+      "row": 1,
+      "frames": 4
+    },
+    {
+      "id": "grass_leaf",
+      "row": 2,
+      "frames": 4
+    },
+    {
+      "id": "fire_ember",
+      "row": 3,
+      "frames": 4
+    },
+    {
+      "id": "fire_spin",
+      "row": 4,
+      "frames": 4
+    },
+    {
+      "id": "water_jet",
+      "row": 5,
+      "frames": 4
+    },
+    {
+      "id": "water_bubble",
+      "row": 6,
+      "frames": 4
+    },
+    {
+      "id": "electric_spark",
+      "row": 7,
+      "frames": 4
+    },
+    {
+      "id": "electric_orb",
+      "row": 8,
+      "frames": 4
+    },
+    {
+      "id": "normal_star",
+      "row": 9,
+      "frames": 4
+    },
+    {
+      "id": "ground_sand",
+      "row": 10,
+      "frames": 4
+    },
+    {
+      "id": "poison_cloud",
+      "row": 11,
+      "frames": 4
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 133,
+  "name": "eevee",
+  "types": [
+    "normal"
+  ],
+  "baseStats": {
+    "hp": 55,
+    "attack": 55,
+    "defense": 50,
+    "special-attack": 45,
+    "special-defense": 65,
+    "speed": 55
+  },
+  "fetchedAt": "2026-12-14T12:40:57.459Z",
+  "sha256": "91b58018ce539572054f55e229c572dcbf0ad18799d831da2fd5c5de7f4e08cf"
+}

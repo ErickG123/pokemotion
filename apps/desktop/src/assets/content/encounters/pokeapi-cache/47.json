@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 47,
+  "name": "parasect",
+  "types": [
+    "bug",
+    "grass"
+  ],
+  "baseStats": {
+    "hp": 60,
+    "attack": 95,
+    "defense": 80,
+    "special-attack": 60,
+    "special-defense": 80,
+    "speed": 30
+  },
+  "fetchedAt": "2026-12-14T13:17:32.698Z",
+  "sha256": "74a11a2f7a1b4c5718cdc47631556c3b1101f16fecfdea90b489f13b09ee1182"
+}

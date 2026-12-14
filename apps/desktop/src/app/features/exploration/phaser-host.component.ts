@@ -246,20 +246,6 @@ export class PhaserHostComponent {
           frameWidth: 32,
           frameHeight: 32,
         });
-        for (let row = 0; row < 12; row++) {
-          const key = `vfx-row-${row}`;
-          if (!this.anims.exists(key)) {
-            this.anims.create({
-              key,
-              frames: this.anims.generateFrameNumbers('vfx-library', {
-                start: row * 4,
-                end: row * 4 + 3,
-              }),
-              frameRate: 16,
-              repeat: 0,
-            });
-          }
-        }
 
         for (const pmdId of uniqueSpecies) {
           const idleSize = frameSizeMap.get(`${pmdId}-idle`) ?? { w: 32, h: 32 };
@@ -646,7 +632,11 @@ export class PhaserHostComponent {
           projectiles.push(proj);
           const vfxRow = VFX_ROW_BY_MOVE[move.id] ?? 0;
           const vfx = this.add.sprite(px, py, 'vfx-library', vfxRow * 4);
-          vfx.play(`vfx-row-${vfxRow}`);
+          const vfxKey = `vfx-row-${vfxRow}`;
+          const anim = this.anims.get(vfxKey);
+          if (anim && anim.frames.length > 0) {
+            vfx.play(vfxKey);
+          }
           vfx.setDepth(py + 20);
           projectileSprites.set(attackId, vfx);
           return;
@@ -818,7 +808,11 @@ export class PhaserHostComponent {
       private spawnVfx(x: number, y: number, row: number): void {
         const fx = this.add.sprite(Math.round(x), Math.round(y), 'vfx-library', row * 4);
         fx.setDepth(y + 30);
-        fx.play(`vfx-row-${row}`);
+        const vfxKey = `vfx-row-${row}`;
+        const anim = this.anims.get(vfxKey);
+        if (anim && anim.frames.length > 0) {
+          fx.play(vfxKey);
+        }
         this.time.delayedCall(260, () => fx.destroy());
       }
 

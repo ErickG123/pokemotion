@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 25,
+  "name": "pikachu",
+  "types": [
+    "electric"
+  ],
+  "baseStats": {
+    "hp": 35,
+    "attack": 55,
+    "defense": 40,
+    "special-attack": 50,
+    "special-defense": 50,
+    "speed": 90
+  },
+  "fetchedAt": "2026-12-14T12:40:57.181Z",
+  "sha256": "b9f7e2c93c7f8c56e94ef031ac82bf26f806d5e0fb962bf7d5ec5df02afcaa45"
+}

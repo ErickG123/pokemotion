@@ -16,8 +16,11 @@
     "typecheck": "tsc -p tsconfig.packages.json --noEmit && npm run typecheck --workspace=@pokemotion/desktop",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "content:validate": "node tools/validate-content.mjs",
+    "content:check-references": "node tools/validate-content.mjs",
+    "content:report": "node tools/validate-content.mjs",
     "prepare": "husky",
-    "ci": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run build"
+    "ci": "npm run content:validate && npm run lint && npm run format:check && npm run typecheck && npm run test && npm run build"
   },
   "devDependencies": {
     "@commitlint/cli": "^20.4.3",

@@ -24,6 +24,23 @@
         <span>p50 / p95 Latency (ms)</span>
         <strong>{{ overlay().p50LatencyMs }} / {{ overlay().p95LatencyMs }}</strong>
       </div>
+      @if (contentCoverage(); as cov) {
+        <div class="metric-box">
+          <span>Content Bundle (Valid: {{ contentValidation()?.valid }})</span>
+          <strong>
+            {{ cov.moves }} moves · {{ cov.regions }} regions · {{ cov.quests }} quests ·
+            {{ cov.items }} items
+          </strong>
+        </div>
+        <div class="metric-box">
+          <span>Adventure / Quests / Achievements</span>
+          <strong>
+            Lv {{ adventureSnapshot().progression.level }} ·
+            {{ adventureSnapshot().activeRegionId }} ·
+            {{ adventureSnapshot().unlockedAchievementIds.length }}/{{ cov.achievements }}
+          </strong>
+        </div>
+      }
     </div>
 
     <div class="controls">

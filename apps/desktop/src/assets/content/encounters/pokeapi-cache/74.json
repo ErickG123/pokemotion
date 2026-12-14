@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 74,
+  "name": "geodude",
+  "types": [
+    "rock",
+    "ground"
+  ],
+  "baseStats": {
+    "hp": 40,
+    "attack": 80,
+    "defense": 100,
+    "special-attack": 30,
+    "special-defense": 30,
+    "speed": 20
+  },
+  "fetchedAt": "2026-12-14T12:40:59.170Z",
+  "sha256": "f89ccddfd5f1bf18596a25d9e2d90019fdf0308927830a7fc7ddb1b58422729a"
+}

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 54,
+  "name": "psyduck",
+  "types": [
+    "water"
+  ],
+  "baseStats": {
+    "hp": 50,
+    "attack": 52,
+    "defense": 48,
+    "special-attack": 65,
+    "special-defense": 50,
+    "speed": 55
+  },
+  "fetchedAt": "2026-12-14T12:40:58.881Z",
+  "sha256": "e44206c6fbdbe35be2cda981c72085ef45f73380c414ac4ad64f177ede8e5b85"
+}

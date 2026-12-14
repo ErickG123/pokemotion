@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 7,
+  "name": "squirtle",
+  "types": [
+    "water"
+  ],
+  "baseStats": {
+    "hp": 44,
+    "attack": 48,
+    "defense": 65,
+    "special-attack": 50,
+    "special-defense": 64,
+    "speed": 43
+  },
+  "fetchedAt": "2026-12-14T12:40:56.898Z",
+  "sha256": "a9d205108177f9704d2c689ef6d32c4694a9ff412d20fbb01725cbf4321395fe"
+}

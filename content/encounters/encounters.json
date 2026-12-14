@@ -1,0 +1,62 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "village-safe",
+    "biomeId": "village",
+    "maxActive": 0,
+    "respawnSec": 60,
+    "entries": []
+  },
+  {
+    "schemaVersion": 1,
+    "id": "forest-standard",
+    "biomeId": "forest",
+    "maxActive": 8,
+    "respawnSec": 18,
+    "entries": [
+      { "speciesNationalId": 10, "pmdId": "0010", "weight": 30, "minLevel": 2, "maxLevel": 5, "behavior": "peaceful" },
+      { "speciesNationalId": 13, "pmdId": "0013", "weight": 25, "minLevel": 2, "maxLevel": 5, "behavior": "cautious" },
+      { "speciesNationalId": 16, "pmdId": "0016", "weight": 20, "minLevel": 3, "maxLevel": 6, "behavior": "curious" },
+      { "speciesNationalId": 43, "pmdId": "0043", "weight": 15, "minLevel": 3, "maxLevel": 6, "behavior": "peaceful" },
+      { "speciesNationalId": 46, "pmdId": "0046", "weight": 10, "minLevel": 4, "maxLevel": 7, "behavior": "territorial" }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "glade-breeze",
+    "biomeId": "glade",
+    "maxActive": 7,
+    "respawnSec": 20,
+    "entries": [
+      { "speciesNationalId": 19, "pmdId": "0019", "weight": 35, "minLevel": 3, "maxLevel": 6, "behavior": "curious" },
+      { "speciesNationalId": 16, "pmdId": "0016", "weight": 30, "minLevel": 4, "maxLevel": 7, "behavior": "peaceful" },
+      { "speciesNationalId": 25, "pmdId": "0025", "weight": 15, "minLevel": 5, "maxLevel": 8, "behavior": "cautious" },
+      { "speciesNationalId": 29, "pmdId": "0029", "weight": 20, "minLevel": 4, "maxLevel": 7, "behavior": "territorial" }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "river-crystal",
+    "biomeId": "river",
+    "maxActive": 6,
+    "respawnSec": 22,
+    "entries": [
+      { "speciesNationalId": 54, "pmdId": "0054", "weight": 40, "minLevel": 4, "maxLevel": 8, "behavior": "curious" },
+      { "speciesNationalId": 60, "pmdId": "0060", "weight": 40, "minLevel": 4, "maxLevel": 8, "behavior": "peaceful" },
+      { "speciesNationalId": 43, "pmdId": "0043", "weight": 20, "minLevel": 4, "maxLevel": 7, "behavior": "peaceful" }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "cavern-depths",
+    "biomeId": "cavern",
+    "maxActive": 7,
+    "respawnSec": 24,
+    "entries": [
+      { "speciesNationalId": 74, "pmdId": "0074", "weight": 35, "minLevel": 6, "maxLevel": 10, "behavior": "territorial" },
+      { "speciesNationalId": 41, "pmdId": "0041", "weight": 35, "minLevel": 5, "maxLevel": 9, "behavior": "aggressive" },
+      { "speciesNationalId": 50, "pmdId": "0050", "weight": 15, "minLevel": 6, "maxLevel": 10, "behavior": "cautious" },
+      { "speciesNationalId": 92, "pmdId": "0092", "weight": 15, "minLevel": 7, "maxLevel": 11, "behavior": "aggressive" }
+    ]
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 21,
+  "name": "spearow",
+  "types": [
+    "normal",
+    "flying"
+  ],
+  "baseStats": {
+    "hp": 40,
+    "attack": 60,
+    "defense": 30,
+    "special-attack": 31,
+    "special-defense": 31,
+    "speed": 70
+  },
+  "fetchedAt": "2026-12-14T13:17:30.722Z",
+  "sha256": "a7b0b784750cbbe0fcfa50a76649b52c8a973d45e2ce3bf89749472d434695e9"
+}

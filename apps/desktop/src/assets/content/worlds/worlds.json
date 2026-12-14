@@ -1,0 +1,124 @@
+{
+  "biomes": [
+    {
+      "schemaVersion": 1,
+      "id": "village",
+      "name": { "ptBr": "Vila", "en": "Village" },
+      "palette": ["#c7b28a", "#5f8c4f", "#8a6842"],
+      "walkableTiles": ["path", "grass", "bridge"],
+      "ambientEffect": "none"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "forest",
+      "name": { "ptBr": "Floresta", "en": "Forest" },
+      "palette": ["#2d5e37", "#487f47", "#6f5336"],
+      "walkableTiles": ["grass", "tall-grass", "path", "bridge"],
+      "ambientEffect": "leaves"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "glade",
+      "name": { "ptBr": "Campo", "en": "Glade" },
+      "palette": ["#629b4d", "#a5c967", "#d8be7e"],
+      "walkableTiles": ["grass", "path"],
+      "ambientEffect": "breeze"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "river",
+      "name": { "ptBr": "Rio", "en": "River" },
+      "palette": ["#3b7db5", "#5fa7d4", "#709c5a"],
+      "walkableTiles": ["grass", "sand", "bridge"],
+      "ambientEffect": "ripples"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "cavern",
+      "name": { "ptBr": "Caverna", "en": "Cavern" },
+      "palette": ["#3c3a47", "#5a5668", "#7d778c"],
+      "walkableTiles": ["stone", "dirt"],
+      "ambientEffect": "dust"
+    }
+  ],
+  "regions": [
+    {
+      "schemaVersion": 1,
+      "id": "vila-inicial",
+      "name": { "ptBr": "Vila Inicial", "en": "Starter Village" },
+      "description": { "ptBr": "Zona segura com instrutores, quadro de missões e descanso.", "en": "Safe hub with trainers, quest board, and recovery." },
+      "biomeId": "village",
+      "tilesWidth": 36,
+      "tilesHeight": 26,
+      "seed": 1001,
+      "connectedRegionIds": ["floresta-verdejante"],
+      "encounterTableId": "village-safe",
+      "safeZone": true
+    },
+    {
+      "schemaVersion": 1,
+      "id": "floresta-verdejante",
+      "name": { "ptBr": "Floresta Verdejante", "en": "Verdant Forest" },
+      "description": { "ptBr": "Trilhas arborizadas com Pokémon selvagens iniciais e lago.", "en": "Wooded trails with starter wild Pokémon and pond." },
+      "biomeId": "forest",
+      "tilesWidth": 44,
+      "tilesHeight": 32,
+      "seed": 2002,
+      "connectedRegionIds": ["vila-inicial", "clareira-dos-ventos", "rio-cristalino"],
+      "encounterTableId": "forest-standard",
+      "safeZone": false
+    },
+    {
+      "schemaVersion": 1,
+      "id": "clareira-dos-ventos",
+      "name": { "ptBr": "Clareira dos Ventos", "en": "Windswept Glade" },
+      "description": { "ptBr": "Campo aberto com brisas constantes e Pokémon velozes.", "en": "Open meadow with steady winds and swift Pokémon." },
+      "biomeId": "glade",
+      "tilesWidth": 40,
+      "tilesHeight": 28,
+      "seed": 3003,
+      "connectedRegionIds": ["floresta-verdejante"],
+      "encounterTableId": "glade-breeze",
+      "safeZone": false
+    },
+    {
+      "schemaVersion": 1,
+      "id": "rio-cristalino",
+      "name": { "ptBr": "Rio Cristalino", "en": "Crystal River" },
+      "description": { "ptBr": "Margens arenosas, pontes e Pokémon aquáticos.", "en": "Sandy banks, bridges, and water Pokémon." },
+      "biomeId": "river",
+      "tilesWidth": 42,
+      "tilesHeight": 30,
+      "seed": 4004,
+      "connectedRegionIds": ["floresta-verdejante", "caverna-rochosa"],
+      "encounterTableId": "river-crystal",
+      "safeZone": false
+    },
+    {
+      "schemaVersion": 1,
+      "id": "caverna-rochosa",
+      "name": { "ptBr": "Caverna Rochosa", "en": "Rocky Cavern" },
+      "description": { "ptBr": "Corredores de pedra com acesso à dungeon Caverna Musgosa.", "en": "Stone corridors leading to the Moss Cavern dungeon." },
+      "biomeId": "cavern",
+      "tilesWidth": 38,
+      "tilesHeight": 30,
+      "seed": 5005,
+      "connectedRegionIds": ["rio-cristalino"],
+      "encounterTableId": "cavern-depths",
+      "safeZone": false
+    }
+  ],
+  "dungeons": [
+    {
+      "schemaVersion": 1,
+      "id": "caverna-musgosa",
+      "name": { "ptBr": "Caverna Musgosa", "en": "Moss Cavern" },
+      "entranceRegionId": "caverna-rochosa",
+      "floors": 3,
+      "baseSeed": 9001,
+      "minRoomsPerFloor": 4,
+      "maxRoomsPerFloor": 7,
+      "encounterTableId": "cavern-depths"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "oran-berry",
+    "name": { "ptBr": "Oran Berry", "en": "Oran Berry" },
+    "description": { "ptBr": "Fruta restauradora que recupera 25 HP.", "en": "Restorative berry that heals 25 HP." },
+    "category": "berry",
+    "maxStack": 20,
+    "healHp": 25
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sitrus-berry",
+    "name": { "ptBr": "Sitrus Berry", "en": "Sitrus Berry" },
+    "description": { "ptBr": "Fruta rara que recupera 60 HP.", "en": "Rare berry that heals 60 HP." },
+    "category": "berry",
+    "maxStack": 10,
+    "healHp": 60
+  },
+  {
+    "schemaVersion": 1,
+    "id": "pecha-berry",
+    "name": { "ptBr": "Pecha Berry", "en": "Pecha Berry" },
+    "description": { "ptBr": "Cura envenenamento e restaura 10 HP.", "en": "Cures poison and restores 10 HP." },
+    "category": "berry",
+    "maxStack": 15,
+    "healHp": 10,
+    "curesStatus": "poison"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "cheri-berry",
+    "name": { "ptBr": "Cheri Berry", "en": "Cheri Berry" },
+    "description": { "ptBr": "Cura paralisia.", "en": "Cures paralysis." },
+    "category": "berry",
+    "maxStack": 15,
+    "healHp": 0,
+    "curesStatus": "paralysis"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "rawst-berry",
+    "name": { "ptBr": "Rawst Berry", "en": "Rawst Berry" },
+    "description": { "ptBr": "Cura queimaduras.", "en": "Cures burns." },
+    "category": "berry",
+    "maxStack": 15,
+    "healHp": 0,
+    "curesStatus": "burn"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "reviver-seed",
+    "name": { "ptBr": "Semente Reviver", "en": "Reviver Seed" },
+    "description": { "ptBr": "Restaura o Pokémon com energia total.", "en": "Revives Pokémon with full energy." },
+    "category": "consumable",
+    "maxStack": 5,
+    "healHp": 100
+  },
+  {
+    "schemaVersion": 1,
+    "id": "herb-leaf",
+    "name": { "ptBr": "Folha Medicinal", "en": "Medicinal Leaf" },
+    "description": { "ptBr": "Recurso coletado na Floresta Verdejante.", "en": "Material gathered in Verdant Forest." },
+    "category": "material",
+    "maxStack": 50,
+    "healHp": 0
+  },
+  {
+    "schemaVersion": 1,
+    "id": "stone-shard",
+    "name": { "ptBr": "Fragmento de Rocha", "en": "Stone Shard" },
+    "description": { "ptBr": "Mineral encontrado em cavernas.", "en": "Mineral found inside caverns." },
+    "category": "material",
+    "maxStack": 50,
+    "healHp": 0
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 27,
+  "name": "sandshrew",
+  "types": [
+    "ground"
+  ],
+  "baseStats": {
+    "hp": 50,
+    "attack": 75,
+    "defense": 85,
+    "special-attack": 20,
+    "special-defense": 30,
+    "speed": 40
+  },
+  "fetchedAt": "2026-12-14T13:17:31.003Z",
+  "sha256": "551bf5a2ea23ec846cb36a661a8bd8cdca8e8592e69e4d6dde505f45a1bc3015"
+}

@@ -1,0 +1,19 @@
+{
+  "version": "2.0.0",
+  "tileSize": 32,
+  "license": "CC0-1.0 (Original Procedural PokéMotion)",
+  "tiles": [
+    "grass_a",
+    "grass_b",
+    "tall_grass",
+    "path",
+    "water_1",
+    "water_2",
+    "bridge",
+    "flower",
+    "bush",
+    "rock",
+    "tree_trunk",
+    "tree_canopy"
+  ]
+}

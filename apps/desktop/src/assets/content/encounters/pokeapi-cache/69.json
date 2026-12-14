@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 69,
+  "name": "bellsprout",
+  "types": [
+    "grass",
+    "poison"
+  ],
+  "baseStats": {
+    "hp": 50,
+    "attack": 75,
+    "defense": 35,
+    "special-attack": 70,
+    "special-defense": 30,
+    "speed": 40
+  },
+  "fetchedAt": "2026-12-14T13:17:33.543Z",
+  "sha256": "90254697207567d804d454f6c3c4ab6404032892d0067b1687fda7ddc35590cd"
+}

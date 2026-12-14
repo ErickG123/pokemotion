@@ -1,0 +1,103 @@
+{
+  "dialogues": [
+    {
+      "schemaVersion": 1,
+      "id": "dlg-instructor",
+      "lines": [
+        { "ptBr": "Olá! Feche o punho para ataque básico ou abra a palma para habilidade.", "en": "Hello! Close your fist for basic attack or open your palm for special move." },
+        { "ptBr": "Você pode calibrar sua mão neutra a qualquer momento no Guia do Treinador.", "en": "You can calibrate your neutral hand anytime in the Trainer Guide." }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "dlg-village-guide",
+      "lines": [
+        { "ptBr": "Bem-vindo à Vila Inicial! A saída leste leva à Floresta Verdejante.", "en": "Welcome to Starter Village! The eastern exit leads to Verdant Forest." },
+        { "ptBr": "Mantenha Oran Berries na mochila antes de avançar para o Rio Cristalino.", "en": "Keep Oran Berries in your bag before heading toward Crystal River." }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "dlg-quest-board",
+      "lines": [
+        { "ptBr": "Há novas missões disponíveis para exploradores da Floresta Verdejante!", "en": "New quests are posted for Verdant Forest explorers!" }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "dlg-explorer",
+      "lines": [
+        { "ptBr": "Além do Rio Cristalino fica a Caverna Rochosa e a entrada da Caverna Musgosa.", "en": "Beyond Crystal River lies Rocky Cavern and the Moss Cavern dungeon." }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "dlg-healer",
+      "lines": [
+        { "ptBr": "Descanse aqui na vila para restaurar totalmente a energia da sua equipe.", "en": "Rest here in the village to fully restore your team's energy." }
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "schemaVersion": 1,
+      "id": "npc-instructor",
+      "speciesNationalId": 25,
+      "pmdId": "0025",
+      "name": { "ptBr": "Instrutor Pikachu", "en": "Instructor Pikachu" },
+      "regionId": "vila-inicial",
+      "tileX": 10,
+      "tileY": 12,
+      "dialogueId": "dlg-instructor",
+      "questIds": ["q01-calibrate-controls", "q03-basic-attack", "q04-special-move"]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "npc-village-guide",
+      "speciesNationalId": 133,
+      "pmdId": "0133",
+      "name": { "ptBr": "Guia Eevee", "en": "Guide Eevee" },
+      "regionId": "vila-inicial",
+      "tileX": 18,
+      "tileY": 10,
+      "dialogueId": "dlg-village-guide",
+      "questIds": ["q02-learn-movement", "q05-talk-village-guide", "q06-explore-verdant-forest"]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "npc-quest-board",
+      "speciesNationalId": 1,
+      "pmdId": "0001",
+      "name": { "ptBr": "Mural Bulbasaur", "en": "Quest Keeper Bulbasaur" },
+      "regionId": "vila-inicial",
+      "tileX": 22,
+      "tileY": 14,
+      "dialogueId": "dlg-quest-board",
+      "questIds": ["q07-first-forest-battle", "q08-gather-oran-berries"]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "npc-explorer",
+      "speciesNationalId": 16,
+      "pmdId": "0016",
+      "name": { "ptBr": "Explorador Pidgey", "en": "Explorer Pidgey" },
+      "regionId": "floresta-verdejante",
+      "tileX": 20,
+      "tileY": 15,
+      "dialogueId": "dlg-explorer",
+      "questIds": ["q09-windswept-glade", "q10-crystal-river", "q11-rocky-cavern", "q12-moss-cavern-floor"]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "npc-healer",
+      "speciesNationalId": 7,
+      "pmdId": "0007",
+      "name": { "ptBr": "Curandeiro Squirtle", "en": "Healer Squirtle" },
+      "regionId": "vila-inicial",
+      "tileX": 14,
+      "tileY": 18,
+      "dialogueId": "dlg-healer",
+      "questIds": []
+    }
+  ]
+}
