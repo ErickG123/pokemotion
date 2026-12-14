@@ -11,3 +11,5 @@ export * from './camera/camera-controller-3d';
 export * from './audio/spatial-audio';
 
 export type GraphicsQuality3D = 'low' | 'medium' | 'high';
+
+export * from './performance/performance-monitor-3d';

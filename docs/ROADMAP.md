@@ -58,3 +58,5 @@
 | AUX-25 | Projeção Joystick->Câmera X/Z, Filtro Cursor/Rearme, Gate de Contexto e Mira por Cone | PASS (Web/Vitest PASS; Webcam física pendente) | [AUX-25-final-report.md](reports/AUX-25-final-report.md) |
 
 | AUX-26 | Grafo de Missões sem Ciclos, Recompensas Atômicas, Expedição e Pokédex Monotônica | PASS (Web/Vitest PASS; Webcam física pendente) | [AUX-26-final-report.md](reports/AUX-26-final-report.md) |
+
+| AUX-27 | Telemetria p50/p95/p99, Qualidade Adaptativa com Histerese e Lifecycle/Context Recovery | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-27-final-report.md](reports/AUX-27-final-report.md) |

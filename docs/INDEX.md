@@ -66,3 +66,5 @@
 - `docs/reports/AUX-25-final-report.md`, `AUX-25-handoff.md`, `SPEC-AUX-25-gesture-spatial-input-3d.md`
 
 - `docs/reports/AUX-26-final-report.md`, `AUX-26-handoff.md`, `SPEC-AUX-26-content-and-adventure-3d.md`
+
+- `docs/reports/AUX-27-final-report.md`, `AUX-27-handoff.md`, `SPEC-AUX-27-performance-optimization-3d.md`

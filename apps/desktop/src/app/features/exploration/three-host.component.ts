@@ -47,7 +47,9 @@ import {
 } from '@pokemotion/physics-3d';
 import { computeLevelStats, findMoveById } from '@pokemotion/pokemon-domain';
 import {
+  AdaptiveQualityController3D,
   CameraController3D,
+  FrameTelemetryTracker,
   LocomotionAnimationController3D,
   type PokemonRigInstance3D,
   SpatialAudioPlanner,
@@ -359,6 +361,17 @@ export class ThreeHostComponent {
     const targetSkyColor = new THREE.Color();
     let prevPx = startX;
     let prevPy = startY;
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+    };
+    const onContextRestored = () => {
+      renderer.setSize(Math.max(container.clientWidth, 800), Math.max(container.clientHeight, 450));
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
+
+    const frameTracker = new FrameTelemetryTracker(180);
+    const qualityCtrl = new AdaptiveQualityController3D('high', 4000);
     let lastRequestedSpeed = 0;
     let lastIntentMoveX = 0;
     let lastIntentMoveY = 0;
@@ -803,6 +816,13 @@ export class ThreeHostComponent {
       );
       renderer.render(scene, camCtrl.camera);
 
+      frameTracker.recordFrame(deltaMs);
+      const qEval = qualityCtrl.evaluate(frameTracker.summarize(), nowMs);
+      if (qEval.changed) {
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, qEval.preset.maxPixelRatio));
+        renderer.shadowMap.enabled = qEval.preset.shadowMapEnabled;
+      }
+
       if (nowMs - lastHudEmitMs >= 50) {
         lastHudEmitMs = nowMs;
         this.hudChanged.emit({
@@ -867,6 +887,9 @@ export class ThreeHostComponent {
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
+      camCtrl.dispose();
       playerRig.dispose();
       wildRigs.forEach((r) => r.dispose());
       world3d.dispose();
