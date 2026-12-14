@@ -1,0 +1,289 @@
+{
+  "schemaVersion": 2,
+  "source": {
+    "id": "pokemotion-original-vfx-v2",
+    "author": "PokéMotion Tools (vfx-builder.mjs)",
+    "license": "MIT / Project Original",
+    "references": [
+      "PMDCollab SpriteCollab",
+      "https://github.com/patch-gg/pixelfx",
+      "https://nerijs.itch.io/pvfx-foundry (CC0 reference)"
+    ]
+  },
+  "atlas": {
+    "file": "vfx-pmd-v2.png",
+    "widthPx": 192,
+    "heightPx": 768,
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "framesPerRow": 6,
+    "rows": 24,
+    "sha256": "350ab73fea95059bf724e7d8527a26a4f9da65f45498e065fdcd7535572acbf1"
+  },
+  "effects": [
+    {
+      "id": "tackle_impact",
+      "row": 0,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": false,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "scratch_slash",
+      "row": 1,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": true,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "quick_dash",
+      "row": 2,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": true,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "vine_whip",
+      "row": 3,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": true,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "razor_leaf",
+      "row": 4,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": true,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "leech_seed",
+      "row": 5,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": false,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "fire_ember",
+      "row": 6,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": true,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "fire_flamethrower",
+      "row": 7,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": true,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "fire_spin",
+      "row": 8,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": false,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "water_gun",
+      "row": 9,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": true,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "water_bubble",
+      "row": 10,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": true,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "water_pulse",
+      "row": 11,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": false,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "electric_shock",
+      "row": 12,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": true,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "electric_bolt",
+      "row": 13,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": false,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "electric_orb",
+      "row": 14,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": true,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "normal_star",
+      "row": 15,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": true,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "ground_sand",
+      "row": 16,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": true,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "poison_cloud",
+      "row": 17,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": false,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "flying_gust",
+      "row": 18,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": true,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "rock_throw",
+      "row": 19,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": true,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "ice_frost",
+      "row": 20,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": false,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "psychic_wave",
+      "row": 21,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": false,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "dark_bite",
+      "row": 22,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": true,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "steel_flash",
+      "row": 23,
+      "frames": 6,
+      "frameDurationMs": 45,
+      "directional": false,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    }
+  ]
+}

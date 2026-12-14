@@ -1,6 +1,19 @@
 import { SeededRng, type WorldBounds } from '@pokemotion/game-domain';
 
-export type TileKind = 'grass' | 'path' | 'water' | 'tree' | 'rock' | 'dungeon_floor' | 'stairs';
+export type TileKind =
+  | 'grass'
+  | 'tall_grass'
+  | 'flowers'
+  | 'sand'
+  | 'cobble'
+  | 'path'
+  | 'water'
+  | 'bridge'
+  | 'tree'
+  | 'rock'
+  | 'log'
+  | 'dungeon_floor'
+  | 'stairs';
 
 export interface GridPoint {
   readonly x: number;
@@ -217,9 +230,10 @@ export interface FlorestaVerdejanteMap extends WorldMapDefinition {
   readonly treeTrunks: readonly GridPoint[];
 }
 
-export function createFlorestaVerdejanteMap(): FlorestaVerdejanteMap {
+export function createFlorestaVerdejanteMap(seed = 2002): FlorestaVerdejanteMap {
   const w = 32;
   const h = 22;
+  const rng = new SeededRng(seed);
   const tiles: TileKind[][] = [];
   const solidGrid: boolean[][] = [];
   const treeTrunks: GridPoint[] = [];
@@ -227,32 +241,44 @@ export function createFlorestaVerdejanteMap(): FlorestaVerdejanteMap {
   for (let y = 0; y < h; y++) {
     const rowT: TileKind[] = [];
     const rowS: boolean[] = [];
+    const riverCenter = Math.round(17 + Math.sin(y * 0.42) * 1.4);
     for (let x = 0; x < w; x++) {
       const isBorder = x === 0 || y === 0 || x === w - 1 || y === h - 1;
-      const isRiver = x >= 17 && x <= 19 && y >= 2 && y <= h - 3;
+      const isRiver = !isBorder && x >= riverCenter && x <= riverCenter + 2;
       const isBridge = isRiver && (y === 10 || y === 11);
+      const trailY = Math.round(10 + Math.sin(x * 0.25) * 1.1);
+      const isMainTrail = !isBorder && x >= 3 && x <= 28 && Math.abs(y - trailY) <= 0;
+      const isNorthBranch = !isBorder && x === 8 && y >= 5 && y <= 14;
+      const isEastBranch = !isBorder && x === 24 && y >= 5 && y <= 15;
       const isPath =
-        (y === 10 && x >= 4 && x <= 27) ||
-        (x === 8 && y >= 6 && y <= 15) ||
-        (x === 24 && y >= 5 && y <= 14);
+        isMainTrail || isNorthBranch || isEastBranch || (y === 10 && x >= 15 && x <= 21);
+
+      const isClearing = Math.hypot(x - 8, y - 10) <= 2.6 || Math.hypot(x - 24, y - 10) <= 2.2;
       const isTreeCluster =
+        !isBorder &&
         !isPath &&
         !isRiver &&
+        !isClearing &&
         ((x === 5 && y === 5) ||
           (x === 12 && y === 4) ||
-          (x === 13 && y === 15) ||
+          (x === 13 && y === 16) ||
           (x === 22 && y === 4) ||
-          (x === 27 && y === 16));
-      const isRock = !isPath && !isRiver && ((x === 10 && y === 13) || (x === 23 && y === 12));
+          (x === 27 && y === 16) ||
+          (x === 6 && y === 15));
+      const isRock =
+        !isBorder &&
+        !isPath &&
+        !isRiver &&
+        !isClearing &&
+        ((x === 11 && y === 13) || (x === 23 && y === 13));
+      const isLog = !isBorder && !isPath && !isRiver && !isClearing && x === 14 && y === 7;
 
       if (isBorder || isTreeCluster) {
         rowT.push('tree');
         rowS.push(true);
-        if (!isBorder) {
-          treeTrunks.push({ x, y });
-        }
+        if (!isBorder) treeTrunks.push({ x, y });
       } else if (isBridge) {
-        rowT.push('path');
+        rowT.push('bridge');
         rowS.push(false);
       } else if (isRiver) {
         rowT.push('water');
@@ -260,11 +286,15 @@ export function createFlorestaVerdejanteMap(): FlorestaVerdejanteMap {
       } else if (isRock) {
         rowT.push('rock');
         rowS.push(true);
+      } else if (isLog) {
+        rowT.push('log');
+        rowS.push(true);
       } else if (isPath) {
         rowT.push('path');
         rowS.push(false);
       } else {
-        rowT.push('grass');
+        const r = rng.nextFloat();
+        rowT.push(r < 0.09 ? 'flowers' : r < 0.24 ? 'tall_grass' : 'grass');
         rowS.push(false);
       }
     }
@@ -276,7 +306,7 @@ export function createFlorestaVerdejanteMap(): FlorestaVerdejanteMap {
     id: 'floresta_verdejante',
     namePt: 'Floresta Verdejante',
     nameEn: 'Verdant Forest',
-    version: '1.0.0',
+    version: '2.0.0',
     widthTiles: w,
     heightTiles: h,
     tileSize: 32,
@@ -292,6 +322,85 @@ export function createFlorestaVerdejanteMap(): FlorestaVerdejanteMap {
     solidGrid,
     tiles,
     treeTrunks,
+  };
+}
+
+export type RegionMapId =
+  | 'vila-inicial'
+  | 'floresta-verdejante'
+  | 'clareira-dos-ventos'
+  | 'rio-cristalino'
+  | 'caverna-rochosa';
+
+export function createRegionMap(regionId: RegionMapId, seed = 2002): WorldMapDefinition {
+  if (regionId === 'floresta-verdejante') {
+    return createFlorestaVerdejanteMap(seed);
+  }
+  if (regionId === 'vila-inicial') {
+    return createVillageMap();
+  }
+  if (regionId === 'caverna-rochosa') {
+    return generateProceduralDungeon(seed, 1, 30, 20);
+  }
+
+  const w = 32;
+  const h = 22;
+  const rng = new SeededRng(seed);
+  const tiles: TileKind[][] = [];
+  const solidGrid: boolean[][] = [];
+  const isRiverRegion = regionId === 'rio-cristalino';
+
+  for (let y = 0; y < h; y++) {
+    const rowT: TileKind[] = [];
+    const rowS: boolean[] = [];
+    const riverX = Math.round(15 + Math.sin(y * 0.35) * 2.5);
+    for (let x = 0; x < w; x++) {
+      const border = x === 0 || y === 0 || x === w - 1 || y === h - 1;
+      const waterBand = isRiverRegion && !border && x >= riverX && x <= riverX + 3;
+      const bridge = waterBand && (y === 10 || y === 11);
+      const road = !border && y === 10 && x >= 2 && x <= 29;
+      if (border) {
+        rowT.push('tree');
+        rowS.push(true);
+      } else if (bridge) {
+        rowT.push('bridge');
+        rowS.push(false);
+      } else if (waterBand) {
+        rowT.push('water');
+        rowS.push(true);
+      } else if (road) {
+        rowT.push('path');
+        rowS.push(false);
+      } else if (isRiverRegion && Math.abs(x - riverX) <= 5) {
+        rowT.push('sand');
+        rowS.push(false);
+      } else {
+        const r = rng.nextFloat();
+        rowT.push(r < 0.14 ? 'flowers' : r < 0.28 ? 'tall_grass' : 'grass');
+        rowS.push(false);
+      }
+    }
+    tiles.push(rowT);
+    solidGrid.push(rowS);
+  }
+
+  return {
+    id: regionId,
+    version: '2.0.0',
+    widthTiles: w,
+    heightTiles: h,
+    tileSize: 32,
+    spawn: { x: 6, y: 10 },
+    portals: [
+      {
+        id: 'region_exit',
+        tile: { x: 28, y: 10 },
+        targetMapId: 'floresta-verdejante',
+        targetSpawn: { x: 8, y: 10 },
+      },
+    ],
+    solidGrid,
+    tiles,
   };
 }
 
@@ -447,3 +556,5 @@ export function generateProceduralDungeon(
     tiles,
   };
 }
+
+export * from './autotile';

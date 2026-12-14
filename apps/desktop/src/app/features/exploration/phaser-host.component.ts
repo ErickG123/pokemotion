@@ -17,6 +17,7 @@ import {
   applyMoveHit,
   createProjectile,
   direction8ToVector,
+  resolveMoveVfx,
   selectNearestValidTarget,
   stepProjectile,
 } from '@pokemotion/battle-engine';
@@ -35,7 +36,7 @@ import {
 } from '@pokemotion/game-engine';
 import { InputRouter, KeyboardInputAdapter } from '@pokemotion/input-engine';
 import { computeLevelStats, findMoveById } from '@pokemotion/pokemon-domain';
-import { createFlorestaVerdejanteMap } from '@pokemotion/world-engine';
+import { computeCardinalMask4, createFlorestaVerdejanteMap } from '@pokemotion/world-engine';
 import { AudioMixerService } from '../../core/audio/audio-mixer.service';
 import { CalibrationService } from '../../core/calibration/calibration.service';
 import { GameSessionService } from '../../core/session/game-session.service';
@@ -45,28 +46,6 @@ import { type ExplorationHudState } from './phaser-host.model';
 
 const LOGICAL_WIDTH = 640;
 const LOGICAL_HEIGHT = 360;
-
-const VFX_ROW_BY_MOVE: Record<string, number> = {
-  tackle: 0,
-  scratch: 0,
-  quick_attack: 0,
-  vine_whip: 1,
-  razor_leaf: 2,
-  leech_seed: 2,
-  ember: 3,
-  flamethrower: 3,
-  fire_spin: 4,
-  water_gun: 5,
-  bubble: 6,
-  water_pulse: 5,
-  thunder_shock: 7,
-  thunderbolt: 7,
-  electro_ball: 8,
-  swift: 9,
-  sand_attack: 10,
-  poison_sting: 11,
-  acid: 11,
-};
 
 @Component({
   selector: 'pm-phaser-host',
@@ -238,11 +217,11 @@ export class PhaserHostComponent {
       }
 
       preload(): void {
-        this.load.spritesheet('world-tiles', '/assets/world/tileset-v1.png', {
-          frameWidth: 32,
-          frameHeight: 32,
+        this.load.spritesheet('world-tiles', '/assets/environment/atlases/overworld-pmd-v2.png', {
+          frameWidth: 16,
+          frameHeight: 16,
         });
-        this.load.spritesheet('vfx-library', '/assets/world/vfx-library.png', {
+        this.load.spritesheet('vfx-library', '/assets/vfx/atlases/vfx-pmd-v2.png', {
           frameWidth: 32,
           frameHeight: 32,
         });
@@ -274,20 +253,92 @@ export class PhaserHostComponent {
             const wy = gy * map.tileSize + 16;
 
             if (kind === 'water') {
-              const wTile = this.add.image(wx, wy, 'world-tiles', 4);
+              const wTile = this.add.image(wx, wy, 'world-tiles', 48).setScale(2);
               wTile.setDepth(1);
               waterSprites.push(wTile);
+              const waterMask = computeCardinalMask4(
+                map.tiles,
+                gx,
+                gy,
+                (t) => t === 'water' || t === 'bridge',
+                true,
+              );
+              if (waterMask !== 15) {
+                this.add
+                  .image(wx, wy, 'world-tiles', 32 + waterMask)
+                  .setScale(2)
+                  .setDepth(1.5);
+              }
+            } else if (kind === 'bridge') {
+              const wTile = this.add.image(wx, wy, 'world-tiles', 48).setScale(2);
+              wTile.setDepth(1);
+              waterSprites.push(wTile);
+              this.add.image(wx, wy, 'world-tiles', 52).setScale(2).setDepth(2);
             } else if (kind === 'path') {
-              const isRiverBridge = gx >= 17 && gx <= 19;
-              this.add.image(wx, wy, 'world-tiles', isRiverBridge ? 6 : 3).setDepth(2);
+              const pathMask = computeCardinalMask4(
+                map.tiles,
+                gx,
+                gy,
+                (t) => t === 'path' || t === 'bridge',
+                false,
+              );
+              this.add
+                .image(wx, wy, 'world-tiles', 16 + pathMask)
+                .setScale(2)
+                .setDepth(2);
             } else if (kind === 'rock') {
-              this.add.image(wx, wy, 'world-tiles', 9).setDepth(wy + 12);
+              this.add
+                .image(wx, wy, 'world-tiles', (gx + gy) % 4)
+                .setScale(2)
+                .setDepth(0);
+              this.add
+                .image(wx, wy, 'world-tiles', 14 + ((gx + gy) % 2))
+                .setScale(2)
+                .setDepth(wy + 12);
+            } else if (kind === 'log') {
+              this.add
+                .image(wx, wy, 'world-tiles', (gx + gy) % 4)
+                .setScale(2)
+                .setDepth(0);
+              this.add
+                .image(wx, wy, 'world-tiles', 12)
+                .setScale(2)
+                .setDepth(wy + 8);
             } else if (kind === 'tree') {
-              this.add.image(wx, wy, 'world-tiles', 10).setDepth(wy);
-              this.add.image(wx, wy - 24, 'world-tiles', 11).setDepth(wy + 48);
+              this.add
+                .image(wx, wy, 'world-tiles', (gx + gy) % 4)
+                .setScale(2)
+                .setDepth(0);
+              this.add.image(wx, wy, 'world-tiles', 56).setScale(2).setDepth(wy);
+              this.add
+                .image(wx - 8, wy - 28, 'world-tiles', 57)
+                .setScale(2)
+                .setDepth(wy + 48);
+              this.add
+                .image(wx + 8, wy - 28, 'world-tiles', 58)
+                .setScale(2)
+                .setDepth(wy + 48);
+              this.add
+                .image(wx - 8, wy - 12, 'world-tiles', 59)
+                .setScale(2)
+                .setDepth(wy + 48);
+              this.add
+                .image(wx + 8, wy - 12, 'world-tiles', 60)
+                .setScale(2)
+                .setDepth(wy + 48);
+            } else if (kind === 'flowers') {
+              this.add
+                .image(wx, wy, 'world-tiles', 6 + ((gx + gy) % 2))
+                .setScale(2)
+                .setDepth(0.5);
+            } else if (kind === 'tall_grass') {
+              this.add
+                .image(wx, wy, 'world-tiles', 4 + ((gx + gy) % 2))
+                .setScale(2)
+                .setDepth(0.5);
             } else {
-              const grassFrame = (gx + gy) % 5 === 0 ? 7 : (gx * 3 + gy) % 2;
-              this.add.image(wx, wy, 'world-tiles', grassFrame).setDepth(0);
+              const grassFrame = (gx * 7 + gy * 13) % 4;
+              this.add.image(wx, wy, 'world-tiles', grassFrame).setScale(2).setDepth(0);
             }
           }
         }
@@ -300,16 +351,16 @@ export class PhaserHostComponent {
         debugGraphics.setVisible(debugEnabled);
         debugGraphics.setDepth(9999);
 
-        for (let row = 0; row < 12; row++) {
+        for (let row = 0; row < 24; row++) {
           const key = `vfx-row-${row}`;
           if (!this.anims.exists(key)) {
             this.anims.create({
               key,
               frames: this.anims.generateFrameNumbers('vfx-library', {
-                start: row * 4,
-                end: row * 4 + 3,
+                start: row * 6,
+                end: row * 6 + 5,
               }),
-              frameRate: 16,
+              frameRate: 18,
               repeat: 0,
             });
           }
@@ -348,9 +399,9 @@ export class PhaserHostComponent {
       }
 
       override update(time: number, delta: number): void {
-        if (time - lastWaterSwapMs >= 500) {
+        if (time - lastWaterSwapMs >= 260) {
           lastWaterSwapMs = time;
-          waterFrame = waterFrame === 4 ? 5 : 4;
+          waterFrame = waterFrame < 48 || waterFrame >= 51 ? 48 : waterFrame + 1;
           for (const w of waterSprites) w.setFrame(waterFrame);
         }
 
@@ -494,7 +545,7 @@ export class PhaserHostComponent {
               playerHp = hit.defenderHpAfter;
               playerInvulnUntilMs = nowMs + 450;
               this.spawnFloatingText(px, py - 24, `-${hit.damage}`, '#ef4444');
-              this.spawnVfx(px, py, VFX_ROW_BY_MOVE[enemyMove.id] ?? 0);
+              this.spawnVfx(px, py, resolveMoveVfx(enemyMove.id, enemyMove.type).row);
               playSfx(240, 90);
               if (playerHp <= 0) {
                 playerHp = playerMaxHp;
@@ -618,6 +669,9 @@ export class PhaserHostComponent {
         attackSeq += 1;
         const attackId = `atk-${attackSeq}`;
 
+        const vfxMeta = resolveMoveVfx(move.id, move.type);
+        const angle = Math.atan2(dirVec.vy, dirVec.vx);
+
         if (move.isProjectile) {
           const proj = createProjectile(
             attackId,
@@ -630,9 +684,11 @@ export class PhaserHostComponent {
             dirVec.vy,
           );
           projectiles.push(proj);
-          const vfxRow = VFX_ROW_BY_MOVE[move.id] ?? 0;
-          const vfx = this.add.sprite(px, py, 'vfx-library', vfxRow * 4);
-          const vfxKey = `vfx-row-${vfxRow}`;
+          const vfx = this.add.sprite(px, py, 'vfx-library', vfxMeta.row * 6);
+          if (vfxMeta.directional) {
+            vfx.setRotation(angle);
+          }
+          const vfxKey = `vfx-row-${vfxMeta.row}`;
           const anim = this.anims.get(vfxKey);
           if (anim && anim.frames.length > 0) {
             vfx.play(vfxKey);
@@ -642,10 +698,13 @@ export class PhaserHostComponent {
           return;
         }
 
+        this.spawnVfx(px, py, vfxMeta.castEffectRow, angle, 0.7);
         this.spawnVfx(
-          px + (dirVec.vx === 0 ? 0 : Math.sign(dirVec.vx) * 24),
-          py + (dirVec.vy === 0 ? 0 : Math.sign(dirVec.vy) * 24),
-          VFX_ROW_BY_MOVE[move.id] ?? 0,
+          px + (dirVec.vx === 0 ? 0 : Math.sign(dirVec.vx) * 26),
+          py + (dirVec.vy === 0 ? 0 : Math.sign(dirVec.vy) * 26),
+          vfxMeta.row,
+          vfxMeta.directional ? angle : 0,
+          1,
         );
 
         const stats = computeLevelStats(starter.balancedStats, playerProgression.level);
@@ -785,9 +844,15 @@ export class PhaserHostComponent {
         nowMs: number,
       ): void {
         void nowMs;
-        const color = effectiveness > 1 ? '#facc15' : '#eef4fc';
-        this.spawnFloatingText(w.x, w.y - 34, `-${damage}`, color);
+        const color = effectiveness > 1 ? '#facc15' : effectiveness < 1 ? '#94a3b8' : '#eef4fc';
+        const suffix = effectiveness > 1 ? ' SUPER!' : effectiveness < 1 ? ' RES.' : '';
+        this.spawnFloatingText(w.x, w.y - 34, `-${damage}${suffix}`, color);
         this.spawnVfx(w.x, w.y, 0);
+        const vis = wildVisuals.get(w.instanceId);
+        if (vis) {
+          vis.sprite.setTint(0xfca5a5);
+          this.time.delayedCall(120, () => vis.sprite.clearTint());
+        }
         playSfx(320, 65);
         if (fainted) {
           defeatedCount += 1;
@@ -805,15 +870,17 @@ export class PhaserHostComponent {
         }
       }
 
-      private spawnVfx(x: number, y: number, row: number): void {
-        const fx = this.add.sprite(Math.round(x), Math.round(y), 'vfx-library', row * 4);
+      private spawnVfx(x: number, y: number, row: number, rotationRad = 0, scale = 1): void {
+        const fx = this.add.sprite(Math.round(x), Math.round(y), 'vfx-library', row * 6);
         fx.setDepth(y + 30);
+        fx.setRotation(rotationRad);
+        fx.setScale(scale);
         const vfxKey = `vfx-row-${row}`;
         const anim = this.anims.get(vfxKey);
         if (anim && anim.frames.length > 0) {
           fx.play(vfxKey);
         }
-        this.time.delayedCall(260, () => fx.destroy());
+        this.time.delayedCall(320, () => fx.destroy());
       }
 
       private spawnFloatingText(x: number, y: number, label: string, color: string): void {

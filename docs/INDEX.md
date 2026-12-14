@@ -28,3 +28,5 @@
 - `docs/reports/EXP-00-fundacao-report.md` a `EXP-19-auditoria-report.md`
 - `docs/reports/AUX-05-baseline-report.md`, `AUX-05-rust-inventory.md`, `AUX-05-pending-features-report.md`, `AUX-05-implementation-plan.md`, `AUX-05-architecture-report.md`, `AUX-05-ipc-contracts-report.md`, `AUX-05-security-and-persistence-report.md`, `AUX-05-final-report.md`
 - `docs/reports/AUX-06-baseline-report.md`, `AUX-06-empty-directories-report.md`, `AUX-06-repository-inventory.md`, `AUX-06-unused-resources-report.md`, `AUX-06-requirements-coverage-matrix.md`, `AUX-06-feature-gap-analysis.md`, `AUX-06-implementation-plan.md`, `AUX-06-content-architecture-report.md`, `AUX-06-cleanup-report.md`, `AUX-06-final-report.md`
+- `docs/reports/AUX-07-asset-source-license-inventory.md`, `AUX-07-final-report.md`, `AUX-07-handoff-AUX-08.md`
+- `docs/reports/AUX-08-baseline-and-audit.md`, `AUX-08-source-license-inventory.md`, `AUX-08-move-vfx-coverage-matrix.md`, `AUX-08-final-report.md`

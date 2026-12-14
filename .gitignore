@@ -11,6 +11,9 @@ apps/desktop/src/assets/sprites/
 apps/desktop/src/assets/manifests/
 apps/desktop/src/assets/models/
 apps/desktop/src/assets/world/
+apps/desktop/src/assets/environment/
+apps/desktop/src/assets/vfx/
+assets/environment/sources/
 assets/models/
 saves/
 *.db

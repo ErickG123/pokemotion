@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 2,
+  "activeSourceId": "pokemotion-original-env-v2",
+  "pixelHoleLocalDetected": false,
+  "logicalTilePx": 32,
+  "overworldNativeTilePx": 16,
+  "dungeonNativeTilePx": 24,
+  "atlas": {
+    "file": "overworld-pmd-v2.png",
+    "widthPx": 256,
+    "heightPx": 128,
+    "tileWidth": 16,
+    "tileHeight": 16,
+    "columns": 16,
+    "rows": 8,
+    "sha256": "300a1d30fe2f18aeb7c3242dccf1bf321a0f3ffd326f3e24b9fb34752b293ad3"
+  },
+  "semantics": {
+    "grass": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "walkable": true,
+      "material": "grass"
+    },
+    "tallGrass": {
+      "frames": [
+        4,
+        5
+      ],
+      "walkable": true,
+      "material": "foliage"
+    },
+    "flowers": {
+      "frames": [
+        6,
+        7
+      ],
+      "walkable": true,
+      "material": "decoration"
+    },
+    "sand": {
+      "frames": [
+        8,
+        9
+      ],
+      "walkable": true,
+      "material": "sand"
+    },
+    "cobble": {
+      "frames": [
+        10,
+        11
+      ],
+      "walkable": true,
+      "material": "stone"
+    },
+    "log": {
+      "frames": [
+        12
+      ],
+      "walkable": false,
+      "material": "wood"
+    },
+    "mushroom": {
+      "frames": [
+        13
+      ],
+      "walkable": true,
+      "material": "decoration"
+    },
+    "rock": {
+      "frames": [
+        14,
+        15
+      ],
+      "walkable": false,
+      "material": "stone"
+    },
+    "pathAutotileBase": {
+      "baseFrame": 16,
+      "masks": 16,
+      "walkable": true,
+      "material": "dirt"
+    },
+    "shoreAutotileBase": {
+      "baseFrame": 32,
+      "masks": 16,
+      "walkable": false,
+      "material": "water"
+    },
+    "waterAnimated": {
+      "frames": [
+        48,
+        49,
+        50,
+        51
+      ],
+      "frameDurationMs": 260,
+      "walkable": false,
+      "material": "water"
+    },
+    "bridgeH": {
+      "frames": [
+        52
+      ],
+      "walkable": true,
+      "material": "wood"
+    },
+    "bridgeV": {
+      "frames": [
+        53
+      ],
+      "walkable": true,
+      "material": "wood"
+    },
+    "treeTrunk": {
+      "frames": [
+        56
+      ],
+      "walkable": false,
+      "material": "wood"
+    },
+    "treeCanopy": {
+      "frames": [
+        57,
+        58,
+        59,
+        60
+      ],
+      "walkable": true,
+      "occlusion": true,
+      "material": "foliage"
+    },
+    "dungeonFloor": {
+      "frames": [
+        64,
+        65,
+        66
+      ],
+      "walkable": true,
+      "material": "stone"
+    },
+    "dungeonStairs": {
+      "frames": [
+        67
+      ],
+      "walkable": true,
+      "material": "stone"
+    },
+    "dungeonWallAutotileBase": {
+      "baseFrame": 68,
+      "masks": 16,
+      "walkable": false,
+      "material": "stone"
+    }
+  }
+}

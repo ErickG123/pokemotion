@@ -330,3 +330,5 @@ export function stepProjectile(proj: ActiveProjectile, dtSeconds: number): Activ
     remainingRangePx: proj.remainingRangePx - Math.hypot(dx, dy),
   };
 }
+
+export * from './vfx-registry';

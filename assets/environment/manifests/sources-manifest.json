@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-14T14:45:00Z",
+  "sources": [
+    {
+      "id": "pixelhole-overworld-tileset",
+      "name": "PixelHole's Overworld Tileset",
+      "author": "PixelHole",
+      "url": "https://pixelhole.itch.io/pixelholes-overworld-tileset",
+      "version": "free-pack-reference",
+      "license": "Proprietary / Personal & Commercial use permitted; reupload/rebranding prohibited",
+      "redistributionStatus": "restricted-local-import-only",
+      "authorizationStatus": "local-private-provision-if-supplied",
+      "localImportDir": "assets/environment/sources/pixelhole",
+      "notes": "Raw pack is gitignored and never republished. When absent locally, PokéMotion builds with its original PMD-inspired 16x16 pixel-art fallback atlas."
+    },
+    {
+      "id": "pmdm-reference",
+      "name": "PMDM (Pokémon Mystery Dungeon Maker)",
+      "author": "Otaku17",
+      "url": "https://github.com/Otaku17/pmdm",
+      "version": "reference-docs",
+      "license": "Technical reference only (47-mask blob, 24px dungeon cells, 16px town tiles)",
+      "redistributionStatus": "architecture-reference-only",
+      "authorizationStatus": "reference-studied",
+      "notes": "No third-party extracted sprites/tiles imported from PMDM."
+    },
+    {
+      "id": "pokemotion-original-env-v2",
+      "name": "PokéMotion Original Overworld & Dungeon Pixel Atlas v2",
+      "author": "PokéMotion Tools (environment-importer.mjs)",
+      "url": "local://tools/environment-importer.mjs",
+      "version": "2.0.0",
+      "license": "MIT / Project Original",
+      "redistributionStatus": "redistributable",
+      "authorizationStatus": "authorized-original",
+      "notes": "Deterministic procedural 16x16 pixel-art tileset (grass variants, 16-state autotiled paths/shores, 4-frame animated water, bridges, multi-tile trees, rocks, logs, flowers, dungeon walls/floors)."
+    }
+  ]
+}
