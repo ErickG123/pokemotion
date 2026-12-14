@@ -36,3 +36,5 @@
 | AUX-15 | Terrenos 3D Suaves, Rios/Pontes, Vegetação Poisson + `InstancedMesh` e 30 Seeds | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-15-final-report.md](reports/AUX-15-final-report.md) |
 
 | AUX-16 | Autoridade Física Rapier3D, Timestep Fixo, Perfis de Locomoção e Estados de Combate | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-16-final-report.md](reports/AUX-16-final-report.md) |
+
+| AUX-17 | Câmera Avançada, Perfis Contextuais, Oclusão por Instância e Projeção Centralizada | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-17-final-report.md](reports/AUX-17-final-report.md) |

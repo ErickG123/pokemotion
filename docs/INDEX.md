@@ -44,3 +44,5 @@
 - `docs/reports/AUX-15-final-report.md`, `AUX-15-handoff.md`, `SPEC-AUX-15-terrain-and-worlds-3d.md`
 
 - `docs/reports/AUX-16-final-report.md`, `AUX-16-handoff.md`, `SPEC-AUX-16-physics-and-locomotion-3d.md`
+
+- `docs/reports/AUX-17-final-report.md`, `AUX-17-handoff.md`, `SPEC-AUX-17-camera-and-cinematics-3d.md`

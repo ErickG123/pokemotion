@@ -288,10 +288,9 @@ export class ThreeHostComponent {
     const onBlur = () => keyboard.clear();
     const onPointerMove = (e: PointerEvent) => {
       const rect = renderer.domElement.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const ndcX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      const ndcY = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      const hit = camCtrl.screenToWorldXZ(ndcX, ndcY);
+      const ndc = camCtrl.clientToNdc(e.clientX, e.clientY, rect);
+      if (!ndc) return;
+      const hit = camCtrl.screenToWorldXZ(ndc.x, ndc.y, playerPhysState.groundAnchorY);
       if (hit) {
         mouseWorldX = hit.x * map.tileSize;
         mouseWorldY = hit.z * map.tileSize;
@@ -682,9 +681,25 @@ export class ThreeHostComponent {
         rig.update(dtSec);
       }
 
+      const nextCamProfile = evolutionPending
+        ? 'evolution'
+        : activeTarget
+          ? 'combat'
+          : 'exploration';
+      if (camCtrl.activeProfile.id !== nextCamProfile) {
+        camCtrl.setProfile(nextCamProfile, 0.35);
+      }
       world3d.waterMaterial.opacity = 0.84 + Math.sin(nowMs * 0.002) * 0.05;
       vfx3d.update(dtSec, nowMs);
-      camCtrl.follow(p3.x, p3.z, settings.cameraZoom, 0.14);
+      camCtrl.followTarget(
+        p3.x,
+        playerPhysState.groundAnchorY,
+        p3.z,
+        dtSec,
+        settings.cameraZoom,
+        map.widthTiles,
+        map.heightTiles,
+      );
       renderer.render(scene, camCtrl.camera);
 
       if (nowMs - lastHudEmitMs >= 50) {
