@@ -50,3 +50,5 @@
 | AUX-21 | Relógio Lógico, Registro de Clima Determinístico e Atmosfera/Fog 3D Interpolada | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-21-final-report.md](reports/AUX-21-final-report.md) |
 
 | AUX-22 | Equipe (4 membros + reserva), Recrutamento Idempotente, Formação e Troca de Líder | PASS (Web/Vitest PASS; Webcam física pendente) | [AUX-22-final-report.md](reports/AUX-22-final-report.md) |
+
+| AUX-23 | World Studio Content API (`StudioCommandStack`), Proteção Path Traversal e CLI JSON | PASS (Web/Vitest/CLI PASS; Webcam física pendente) | [AUX-23-final-report.md](reports/AUX-23-final-report.md) |
