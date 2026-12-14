@@ -48,3 +48,5 @@
 - `docs/reports/AUX-17-final-report.md`, `AUX-17-handoff.md`, `SPEC-AUX-17-camera-and-cinematics-3d.md`
 
 - `docs/reports/AUX-15.01-final-report.md`, `AUX-15.01-handoff.md`, `SPEC-AUX-15.01-environment-assets-3d.md`
+
+- `docs/reports/AUX-18-final-report.md`, `AUX-18-handoff.md`, `SPEC-AUX-18-ai-and-navigation-3d.md`

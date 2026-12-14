@@ -121,3 +121,5 @@ export * from './ecosystem';
 export * from './events';
 export * from './spatial';
 export * from './depth-sorting';
+
+export * from './navigation-3d';

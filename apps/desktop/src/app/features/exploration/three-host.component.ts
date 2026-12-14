@@ -26,7 +26,7 @@ import {
   grantExperience,
   resolveSpeciesMovementDomain,
   spawnWildEcosystem,
-  stepWildPokemonAi,
+  stepWildEcosystemBatch,
 } from '@pokemotion/game-domain';
 import { FixedStepExplorerSimulation } from '@pokemotion/game-engine';
 import { InputRouter, KeyboardInputAdapter } from '@pokemotion/input-engine';
@@ -629,31 +629,22 @@ export class ThreeHostComponent {
       }
       projectiles = nextProj;
 
-      // Step wild AI & shared Rapier locomotion
-      wilds = wilds.map((w) => {
-        if (w.hp <= 0) {
-          if (w.respawnAtMs !== null && nowMs >= w.respawnAtMs) {
-            const home3d = world2dTo3d(w.homeX, w.homeY, map.tileSize);
-            rapierWorld.setCharacterPosition(w.instanceId, home3d.x, home3d.z);
-            return {
-              ...w,
-              hp: w.maxHp,
-              x: w.homeX,
-              y: w.homeY,
-              aiState: 'idle',
-              combatState: 'idle',
-              provoked: false,
-              respawnAtMs: null,
-            };
-          }
-          return w;
+      // Step wild AI batch (LoS, budgeted A*, separation) & shared Rapier locomotion
+      const prevPositions = new Map(wilds.map((w) => [w.instanceId, { x: w.x, y: w.y, hp: w.hp }]));
+      const aiBatch = stepWildEcosystemBatch(wilds, px, py, map, dtSec, nowMs, 4);
+      wilds = aiBatch.entities.map((stepped) => {
+        const prev = prevPositions.get(stepped.instanceId);
+        if (stepped.hp <= 0) return stepped;
+        if (prev && prev.hp <= 0 && stepped.hp > 0) {
+          const home3d = world2dTo3d(stepped.x, stepped.y, map.tileSize);
+          rapierWorld.setCharacterPosition(stepped.instanceId, home3d.x, home3d.z);
+          return stepped;
         }
-        const stepped = stepWildPokemonAi(w, px, py, map, dtSec, nowMs).entity;
-        const dx = stepped.x - w.x;
-        const dy = stepped.y - w.y;
+        const dx = stepped.x - (prev?.x ?? stepped.x);
+        const dy = stepped.y - (prev?.y ?? stepped.y);
         const dLen = Math.hypot(dx, dy);
         const wPhys = rapierWorld.stepCharacterLocomotion(
-          w.instanceId,
+          stepped.instanceId,
           {
             moveX: dLen > 0.01 ? dx / dLen : 0,
             moveZ: dLen > 0.01 ? dy / dLen : 0,

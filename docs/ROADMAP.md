@@ -40,3 +40,5 @@
 | AUX-17 | Câmera Avançada, Perfis Contextuais, Oclusão por Instância e Projeção Centralizada | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-17-final-report.md](reports/AUX-17-final-report.md) |
 
 | AUX-15.01 | Aquisição KayKit CC0 (Medieval Hexagon + Dungeon Remastered), Cache/Normalizer e Textura de Terreno 3D | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-15.01-final-report.md](reports/AUX-15.01-final-report.md) |
+
+| AUX-18 | Navegação A* por Superfície, Linha de Visão, Separação de Agentes, Orçamento e Replay IA | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-18-final-report.md](reports/AUX-18-final-report.md) |
