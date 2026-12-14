@@ -1,21 +1,13 @@
-import { Injectable, signal } from '@angular/core';
-import { invoke } from '@tauri-apps/api/core';
-import {
-  type EnvironmentSnapshot,
-  type ProbeStatus,
-  type TauriEnvironmentInfo,
-} from './environment.model';
-
-declare global {
-  interface Window {
-    __TAURI_INTERNALS__?: unknown;
-  }
-}
+import { Injectable, inject, signal } from '@angular/core';
+import { PlatformService } from '../platform/platform.service';
+import { type EnvironmentSnapshot, type ProbeStatus } from './environment.model';
 
 @Injectable({ providedIn: 'root' })
 export class EnvironmentService {
+  private readonly platform = inject(PlatformService);
+
   private readonly snapshotSignal = signal<EnvironmentSnapshot>({
-    runtime: this.detectTauriRuntime() ? 'tauri' : 'web',
+    runtime: this.platform.isTauriDesktop() ? 'tauri' : 'web',
     zoneless: true,
     webglSupported: this.detectWebGL(),
     wasmStatus: 'checking',
@@ -49,19 +41,15 @@ export class EnvironmentService {
   }
 
   private async probeTauriBackend(): Promise<void> {
-    if (!this.detectTauriRuntime()) {
+    if (!this.platform.isTauriDesktop()) {
       return;
     }
     try {
-      const info = await invoke<TauriEnvironmentInfo>('get_environment_info');
+      const info = await this.platform.getEnvironmentInfo();
       this.patchSnapshot({ tauriInfo: info });
     } catch {
       this.patchSnapshot({ tauriInfo: null });
     }
-  }
-
-  private detectTauriRuntime(): boolean {
-    return typeof window !== 'undefined' && typeof window.__TAURI_INTERNALS__ !== 'undefined';
   }
 
   private detectWebGL(): boolean {

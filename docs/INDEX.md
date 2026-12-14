@@ -26,3 +26,4 @@
 
 ## Relatórios de Fase
 - `docs/reports/EXP-00-fundacao-report.md` a `EXP-19-auditoria-report.md`
+- `docs/reports/AUX-05-baseline-report.md`, `AUX-05-rust-inventory.md`, `AUX-05-pending-features-report.md`, `AUX-05-implementation-plan.md`, `AUX-05-architecture-report.md`, `AUX-05-ipc-contracts-report.md`, `AUX-05-security-and-persistence-report.md`, `AUX-05-final-report.md`

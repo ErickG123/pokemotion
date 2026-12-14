@@ -22,3 +22,4 @@
 | EXP-17 | Observatory, logs e métricas de visão/jogo | PASS | [EXP-17-observatory-report.md](reports/EXP-17-observatory-report.md) |
 | EXP-18 | Gesture Studio e treinamento personalizado opcional | PASS | [EXP-18-gestos-ia-report.md](reports/EXP-18-gestos-ia-report.md) |
 | EXP-19 | Auditoria global, performance e primeira versão | PARTIAL (Hardware webcam pendente) | [EXP-19-auditoria-report.md](reports/EXP-19-auditoria-report.md) |
+| AUX-05 | Auditoria, refatoração modular Rust/Tauri, SQLite, CSP e PlatformService | PARTIAL (GUI WebView2 interativa pendente) | [AUX-05-final-report.md](reports/AUX-05-final-report.md) |
