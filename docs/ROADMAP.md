@@ -60,3 +60,5 @@
 | AUX-26 | Grafo de Missões sem Ciclos, Recompensas Atômicas, Expedição e Pokédex Monotônica | PASS (Web/Vitest PASS; Webcam física pendente) | [AUX-26-final-report.md](reports/AUX-26-final-report.md) |
 
 | AUX-27 | Telemetria p50/p95/p99, Qualidade Adaptativa com Histerese e Lifecycle/Context Recovery | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-27-final-report.md](reports/AUX-27-final-report.md) |
+
+| AUX-28 | Auditoria Global RC Experimental 3D (`40` suítes Vitest, `9` testes Rust, E2E Web, Matriz 2D vs 3D) | PASS (Web/Vitest/Rust PASS; Webcam física & Tauri bundle NOT RUN) | [AUX-28-final-report.md](reports/AUX-28-final-report.md) |

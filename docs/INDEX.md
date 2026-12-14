@@ -68,3 +68,5 @@
 - `docs/reports/AUX-26-final-report.md`, `AUX-26-handoff.md`, `SPEC-AUX-26-content-and-adventure-3d.md`
 
 - `docs/reports/AUX-27-final-report.md`, `AUX-27-handoff.md`, `SPEC-AUX-27-performance-optimization-3d.md`
+
+- `docs/reports/AUX-28-final-report.md`, `AUX-28-release-readiness.md`, `AUX-28-2d-vs-3d-decision.md`, `AUX-28-handoff.md`
