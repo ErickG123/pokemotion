@@ -15,6 +15,8 @@ import {
   resolveSemanticAnimationMap,
   resolveSemanticSockets,
 } from './pokemon-model-profile';
+import type { AnatomicalProfile3D, PostureState3D } from './pokemon-anatomy.model';
+import { resolveAnatomicalProfile3D, resolvePostureForState } from './pokemon-anatomy.registry';
 
 interface CachedGlbEntry {
   readonly key: string;
@@ -93,11 +95,14 @@ export async function instantiatePokemonModel3D(
     readonly isExternalGlb: boolean;
     readonly clipNames: string[];
     readonly profile: PokemonModelProfile3D;
+    readonly anatomyProfile: AnatomicalProfile3D;
+    readonly currentPosture: PostureState3D;
     readonly boneMatches: Record<string, string | null>;
     readonly clipResolutions: Record<SemanticAnimState3D, ClipResolutionKind>;
   }
 > {
   const profile = resolvePokemonModelProfile3D(speciesId);
+  const anatomyProfile = resolveAnatomicalProfile3D(speciesId);
   const form = options.form ?? 'regular';
   const targetHeight = options.targetHeight ?? profile.targetHeight;
   const elevationY = options.elevationY ?? profile.baseElevationY;
@@ -117,6 +122,8 @@ export async function instantiatePokemonModel3D(
       isExternalGlb: false,
       clipNames: [],
       profile,
+      anatomyProfile,
+      currentPosture: anatomyProfile.defaultPosture,
       boneMatches: { mouth: null, bulb: null, tail: null, body: null },
       clipResolutions,
     });
@@ -175,7 +182,12 @@ export async function instantiatePokemonModel3D(
     state === 'attack' ? 'physical_attack' : state;
 
   for (const state of ['idle', 'walk', 'attack', 'hurt', 'faint'] as const) {
-    const entry = semMap[mapState(state)];
+    const entry =
+      state === 'attack'
+        ? semMap.physical_attack.clip
+          ? semMap.physical_attack
+          : semMap.special_attack
+        : semMap[mapState(state)];
     if (entry.clip) {
       const act = mixer.clipAction(entry.clip);
       if (state === 'attack' || state === 'hurt' || state === 'faint') {
@@ -189,37 +201,51 @@ export async function instantiatePokemonModel3D(
   if (resolvedActions.idle) {
     mixer.update(0.016);
   }
-  cloned.updateMatrixWorld(true);
+  const orientationGroup = new THREE.Group();
+  orientationGroup.rotation.set(
+    anatomyProfile.pitchCorrectionRad,
+    anatomyProfile.yawCorrectionRad,
+    0,
+  );
+  orientationGroup.add(cloned);
+  orientationGroup.updateMatrixWorld(true);
 
-  // Normalize scale and ground contact (box.min.y === 0) after skeleton pose evaluation
-  const rawBox = new THREE.Box3().setFromObject(cloned);
+  // Normalize scale and ground contact (box.min.y === 0) after orientation & skeleton pose evaluation
+  const rawBox = new THREE.Box3().setFromObject(orientationGroup);
   const rawSize = new THREE.Vector3();
   rawBox.getSize(rawSize);
   const maxDim = Math.max(rawSize.x, rawSize.y, rawSize.z);
   const normScale = Number.isFinite(maxDim) && maxDim > 0.001 ? targetHeight / maxDim : 1;
-  cloned.scale.setScalar(normScale);
-  cloned.updateMatrixWorld(true);
+  orientationGroup.scale.setScalar(normScale);
+  orientationGroup.updateMatrixWorld(true);
 
-  const scaledBox = new THREE.Box3().setFromObject(cloned);
+  const scaledBox = new THREE.Box3().setFromObject(orientationGroup);
   const center = new THREE.Vector3();
   scaledBox.getCenter(center);
   if (Number.isFinite(center.x) && Number.isFinite(scaledBox.min.y)) {
-    cloned.position.x -= center.x;
-    cloned.position.z -= center.z;
-    cloned.position.y -= scaledBox.min.y;
+    orientationGroup.position.x -= center.x;
+    orientationGroup.position.z -= center.z;
+    orientationGroup.position.y -= scaledBox.min.y;
   }
-  visualPivot.add(cloned);
+  visualPivot.add(orientationGroup);
 
-  const { sockets, boneMatches } = resolveSemanticSockets(cloned, visualPivot, targetHeight);
+  const { sockets, boneMatches } = resolveSemanticSockets(
+    orientationGroup,
+    visualPivot,
+    targetHeight,
+  );
   const { mouth, bulb, tail, body } = sockets;
 
   let currentState: AnimationState3D = 'idle';
+  let currentPosture: PostureState3D = anatomyProfile.defaultPosture;
   let procPhase = 0;
 
   const instance: PokemonRigInstance3D & {
     readonly isExternalGlb: boolean;
     readonly clipNames: string[];
     readonly profile: PokemonModelProfile3D;
+    readonly anatomyProfile: AnatomicalProfile3D;
+    readonly currentPosture: PostureState3D;
     readonly boneMatches: Record<string, string | null>;
     readonly clipResolutions: Record<SemanticAnimState3D, ClipResolutionKind>;
   } = {
@@ -232,6 +258,10 @@ export async function instantiatePokemonModel3D(
     isExternalGlb: true,
     clipNames: clips.map((c) => c.name),
     profile,
+    anatomyProfile,
+    get currentPosture() {
+      return currentPosture;
+    },
     boneMatches,
     clipResolutions,
     get currentState() {
@@ -249,17 +279,42 @@ export async function instantiatePokemonModel3D(
         if (prevAct) prevAct.crossFadeTo(nextAct, 0.12, false);
       }
       currentState = next;
+      currentPosture = resolvePostureForState(anatomyProfile, next);
     },
     update(dtSec: number) {
       const hasRealActionForState = Boolean(resolvedActions[currentState]);
       if (hasRealActionForState) {
         mixer.update(dtSec);
       } else {
-        // Subtle procedural motion for static GLBs lacking embedded animation clips
-        procPhase += dtSec * (currentState === 'walk' ? 11 : currentState === 'attack' ? 16 : 3.2);
-        const amp = currentState === 'walk' ? 0.06 : currentState === 'attack' ? 0.1 : 0.02;
+        // Anatomically-constrained procedural motion for static GLBs lacking embedded animation clips
+        const speed = currentState === 'walk' ? 10.5 : currentState === 'attack' ? 15 : 2.8;
+        procPhase += dtSec * speed;
+        const isHover =
+          anatomyProfile.groundContact === 'floating_offset' ||
+          anatomyProfile.anatomyClass === 'flying' ||
+          anatomyProfile.anatomyClass === 'hovering';
+        const amp =
+          currentState === 'faint'
+            ? 0
+            : currentState === 'walk'
+              ? 0.055
+              : currentState === 'attack'
+                ? 0.09
+                : isHover
+                  ? 0.045
+                  : 0.015;
         visualPivot.position.y = elevationY + Math.abs(Math.sin(procPhase)) * amp;
-        visualPivot.rotation.z = currentState === 'walk' ? Math.sin(procPhase) * 0.06 : 0;
+        const maxTilt = anatomyProfile.maxTiltRad;
+        if (currentState === 'walk') {
+          visualPivot.rotation.z = Math.sin(procPhase) * Math.min(0.055, maxTilt * 0.35);
+          visualPivot.rotation.x = Math.min(maxTilt, anatomyProfile.runForwardLeanRad * 0.45);
+        } else if (currentState === 'attack') {
+          visualPivot.rotation.z = 0;
+          visualPivot.rotation.x = Math.min(maxTilt, 0.14);
+        } else {
+          visualPivot.rotation.z = 0;
+          visualPivot.rotation.x = 0;
+        }
       }
     },
     dispose() {

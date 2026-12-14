@@ -68,3 +68,4 @@
 | AUX-19.1 | Integração Real de Combate 3D, Hitboxes, Dano Bilateral, VFX, Barras Contextuais & Combat Inspector | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-19.1-final-report.md](reports/AUX-19.1-final-report.md) |
 | AUX-29.3 | Cena 3D Cinematográfica no Menu Principal (Three.js + KayKit + GLB Animados) | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-29.3-final-report.md](reports/AUX-29.3-final-report.md) |
 | AUX-15.2 | Expansão CC0 (29 Assets), Terreno/Caminhos Orgânicos & Overhaul Visual Multi-Bioma | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-15.2-final-report.md](reports/AUX-15.2-final-report.md) |
+| AUX-14.08 | Perfis Anatômicos, Correção Esquelética do Pikachu & Locomoção Multi-Postura | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-14.08-final-report.md](reports/AUX-14.08-final-report.md) |

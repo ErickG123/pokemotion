@@ -76,3 +76,4 @@
 - `docs/reports/AUX-19.1-final-report.md`, `AUX-19.1-handoff.md`, `AUX-19.1-root-cause-analysis.md`, `SPEC-AUX-19.1-combat-runtime-3d.md`
 - `docs/reports/AUX-29.3-final-report.md`, `AUX-29.3-handoff.md`, `AUX-29.3-menu-audit.md`, `SPEC-AUX-29.03-main-menu-3d-scene.md`
 - `docs/reports/AUX-15.2-final-report.md`, `AUX-15.2-handoff.md`, `AUX-15.2-baseline-and-gaps.md`, `SPEC-AUX-15.2-world-visual-overhaul.md`
+- `docs/reports/AUX-14.08-final-report.md`, `AUX-14.08-handoff.md`, `AUX-14.08-root-cause-analysis.md`, `SPEC-AUX-14.08-anatomical-animation.md`

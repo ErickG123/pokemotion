@@ -1,4 +1,6 @@
 export * from './models/pokemon-rig-factory';
+export * from './models/pokemon-anatomy.model';
+export * from './models/pokemon-anatomy.registry';
 export * from './models/pokemon-model-profile';
 export * from './models/glb-model-cache';
 export * from './models/locomotion-sync';
