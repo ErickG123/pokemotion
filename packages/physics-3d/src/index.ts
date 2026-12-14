@@ -1,5 +1,5 @@
 import RAPIER from '@dimforge/rapier3d-compat';
-import type { WorldMapDefinition } from '@pokemotion/world-engine';
+import { type WorldMapDefinition, sampleTerrain3D } from '@pokemotion/world-engine';
 
 export interface PhysicsBodyState3D {
   readonly x: number;
@@ -60,7 +60,10 @@ export class RapierPhysicsWorld3D {
   >();
   private disposed = false;
 
-  constructor(map: WorldMapDefinition) {
+  constructor(
+    private readonly map: WorldMapDefinition,
+    private readonly seed = 2002,
+  ) {
     this.world = new RAPIER.World({ x: 0, y: -18, z: 0 });
     this.controller = this.world.createCharacterController(0.03);
     this.controller.setMaxSlopeClimbAngle((48 * Math.PI) / 180);
@@ -145,10 +148,11 @@ export class RapierPhysicsWorld3D {
 
   raycastSurfaceY(x: number, z: number): number {
     if (this.disposed) return 0;
+    const fieldHeight = sampleTerrain3D(this.map, x, z, this.seed).height;
     const ray = new RAPIER.Ray({ x, y: 4, z }, { x: 0, y: -1, z: 0 });
     const hit = this.world.castRay(ray, 8, true);
-    if (!hit) return 0;
-    return Math.max(0, 4 - hit.timeOfImpact);
+    if (!hit) return Math.max(0, fieldHeight);
+    return Math.max(fieldHeight, 4 - hit.timeOfImpact);
   }
 
   dispose(): void {

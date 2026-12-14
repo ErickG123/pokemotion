@@ -43,7 +43,12 @@ import {
   slerpYaw,
   unloadUnusedPokemonGlbs,
 } from '@pokemotion/renderer-3d';
-import { REGION_CATALOG, type RegionMapId, createRegionMap } from '@pokemotion/world-engine';
+import {
+  REGION_CATALOG,
+  type RegionMapId,
+  createRegionMap,
+  sampleTerrain3D,
+} from '@pokemotion/world-engine';
 import { AudioMixerService } from '../../core/audio/audio-mixer.service';
 import { CalibrationService } from '../../core/calibration/calibration.service';
 import { AdventureStateService } from '../../core/progression/adventure-state.service';
@@ -141,7 +146,8 @@ export class ThreeHostComponent {
       obstacles,
     );
 
-    const rapierWorld = new RapierPhysicsWorld3D(map);
+    const regionSeed = this.session.state().seed;
+    const rapierWorld = new RapierPhysicsWorld3D(map, regionSeed);
     const pStart3d = world2dTo3d(startX, startY, map.tileSize);
     rapierWorld.addCharacter({
       id: 'player',
@@ -192,7 +198,7 @@ export class ThreeHostComponent {
     dirLight.shadow.mapSize.set(1024, 1024);
     scene.add(dirLight);
 
-    const world3d = buildWorld3D(map, regionMeta);
+    const world3d = buildWorld3D(map, regionMeta, regionSeed);
     scene.add(world3d.group);
 
     const vfx3d = new VfxEngine3D(scene);
@@ -601,11 +607,13 @@ export class ThreeHostComponent {
         rig.root.visible = w.hp > 0;
         if (w.hp <= 0) continue;
         const wp3 = world2dTo3d(w.x, w.y, map.tileSize);
-        rig.root.position.set(wp3.x, 0, wp3.z);
+        const wy = sampleTerrain3D(map, wp3.x, wp3.z, regionSeed).height;
+        rig.root.position.set(wp3.x, wy, wp3.z);
         rig.playState(w.isMoving ? 'walk' : 'idle');
         rig.update(dtSec);
       }
 
+      world3d.waterMaterial.opacity = 0.84 + Math.sin(nowMs * 0.002) * 0.05;
       vfx3d.update(dtSec, nowMs);
       camCtrl.follow(p3.x, p3.z, settings.cameraZoom, 0.14);
       renderer.render(scene, camCtrl.camera);

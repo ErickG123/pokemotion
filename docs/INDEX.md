@@ -41,3 +41,4 @@
 - `docs/specifications/SPEC-AUX-13-3d-engine-experiment.md`, `docs/adr/ADR-0005-3d-engine-experiment-branch.md`
 - `docs/reports/AUX-14-final-report.md`, `AUX-14-handoff.md`, `AUX-14.07-animation-coverage.md`, `AUX-14.07-locomotion-sync.md`, `AUX-14.07-root-motion-report.md`, `AUX-14.07-dodge-validation.md`, `AUX-14.07-visual-validation.md`, `AUX-14.07-final-report.md`
 - `docs/specifications/SPEC-AUX-14-models-and-animations.md`
+- `docs/reports/AUX-15-final-report.md`, `AUX-15-handoff.md`, `SPEC-AUX-15-terrain-and-worlds-3d.md`

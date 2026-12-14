@@ -966,3 +966,4 @@ export function generateProceduralDungeon(
 export * from './autotile';
 export * from './terrain-catalog';
 export * from './biome-atmosphere';
+export * from './terrain-3d';
