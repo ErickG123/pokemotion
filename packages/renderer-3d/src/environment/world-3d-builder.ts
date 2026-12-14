@@ -6,12 +6,15 @@ import {
   generatePoissonVegetation3D,
   sampleTerrain3D,
 } from '@pokemotion/world-engine';
+import { cloneEnvironmentModel3D, hasEnvironmentModel3D } from './environment-asset-cache';
 
 export interface BuiltWorld3D {
   readonly group: THREE.Group;
-  readonly chestMeshes: Map<string, THREE.Mesh>;
+  readonly chestMeshes: Map<string, THREE.Object3D>;
   readonly waterMaterial: THREE.MeshStandardMaterial;
   readonly instancedCount: number;
+  readonly kaykitInstances: number;
+  readonly fallbackInstances: number;
   dispose(): void;
 }
 
@@ -39,13 +42,43 @@ const GROUND_COLORS: Readonly<Partial<Record<TileKind, number>>> = {
   bridge: 0x854d0e,
 };
 
+function createTerrainDetailTexture(repeatX: number, repeatZ: number): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  ctx.fillStyle = '#f2f2f2';
+  ctx.fillRect(0, 0, 128, 128);
+  let s = 1337;
+  const rand = () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 0xffffffff;
+  };
+  for (let i = 0; i < 420; i++) {
+    const x = Math.floor(rand() * 128);
+    const y = Math.floor(rand() * 128);
+    const v = 218 + Math.floor(rand() * 36);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(x, y, rand() > 0.7 ? 2 : 1, rand() > 0.5 ? 3 : 1);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeatX, repeatZ);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 export function buildWorld3D(
   map: WorldMapDefinition,
   meta: RegionMetadata,
   seed = 2002,
 ): BuiltWorld3D {
   const group = new THREE.Group();
-  const chestMeshes = new Map<string, THREE.Mesh>();
+  const chestMeshes = new Map<string, THREE.Object3D>();
   const disposables: Array<{ dispose(): void }> = [];
 
   const track = <T extends { dispose(): void }>(res: T): T => {
@@ -83,10 +116,16 @@ export function buildWorld3D(
   terrainGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   terrainGeo.computeVertexNormals();
 
+  const detailTex = createTerrainDetailTexture(map.widthTiles * 0.8, map.heightTiles * 0.8);
+  if (detailTex) {
+    track(detailTex);
+  }
+
   const terrainMat = track(
     new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.92,
+      map: detailTex ?? undefined,
+      roughness: 0.9,
       metalness: 0.02,
     }),
   );
@@ -95,7 +134,7 @@ export function buildWorld3D(
   terrainMesh.receiveShadow = true;
   group.add(terrainMesh);
 
-  // Shared geometries & materials
+  // Shared fallback geometries & materials
   const tileGeo = track(new THREE.BoxGeometry(1, 0.06, 1));
   const trunkGeo = track(new THREE.CylinderGeometry(0.14, 0.2, 0.72, 7));
   const crownGeo1 = track(new THREE.ConeGeometry(0.58, 0.85, 8));
@@ -147,7 +186,9 @@ export function buildWorld3D(
     return m;
   };
 
-  const treeTransforms: Array<{ x: number; y: number; z: number; isSnow: boolean }> = [];
+  let kaykitInstances = 0;
+  let fallbackInstances = 0;
+  const fallbackTreeTransforms: Array<{ x: number; y: number; z: number; isSnow: boolean }> = [];
 
   for (let gy = 0; gy < map.heightTiles; gy++) {
     for (let gx = 0; gx < map.widthTiles; gx++) {
@@ -155,6 +196,7 @@ export function buildWorld3D(
       const wx = gx + 0.5;
       const wz = gy + 0.5;
       const h = sampleTerrain3D(map, wx, wz, seed).height;
+      const tileRot = (((gx * 73 + gy * 37) % 8) * Math.PI) / 4;
 
       if (kind === 'water' || kind === 'lava') {
         const wMesh = new THREE.Mesh(tileGeo, kind === 'lava' ? lavaMat : waterMat);
@@ -183,14 +225,43 @@ export function buildWorld3D(
           group.add(rS);
         }
       } else if (kind === 'tree' || kind === 'snow_pine') {
-        treeTransforms.push({ x: wx, y: h, z: wz, isSnow: kind === 'snow_pine' });
+        const treeId = (gx + gy) % 2 === 0 ? 'tree_single_a' : 'tree_single_b';
+        const model = cloneEnvironmentModel3D(treeId);
+        if (model) {
+          model.position.set(wx, h, wz);
+          model.rotation.y = tileRot;
+          const varScale = 0.92 + ((gx * 17 + gy * 31) % 7) * 0.04;
+          model.scale.setScalar(varScale);
+          group.add(model);
+          kaykitInstances++;
+        } else {
+          fallbackTreeTransforms.push({ x: wx, y: h, z: wz, isSnow: kind === 'snow_pine' });
+        }
       } else if (kind === 'rock' || kind === 'ruin_pillar' || kind === 'ice_crystal') {
-        const r = new THREE.Mesh(rockGeo, kind === 'ice_crystal' ? getColorMat(0x67e8f9) : rockMat);
-        r.position.set(wx, h + 0.36, wz);
-        r.scale.set(1, kind === 'ruin_pillar' ? 1.8 : 0.9, 1);
-        r.castShadow = true;
-        r.receiveShadow = true;
-        group.add(r);
+        const assetId =
+          kind === 'ruin_pillar'
+            ? 'pillar'
+            : (gx + gy) % 2 === 0
+              ? 'rock_single_a'
+              : 'rock_single_b';
+        const model = kind !== 'ice_crystal' ? cloneEnvironmentModel3D(assetId) : null;
+        if (model) {
+          model.position.set(wx, h, wz);
+          model.rotation.y = tileRot;
+          group.add(model);
+          kaykitInstances++;
+        } else {
+          const r = new THREE.Mesh(
+            rockGeo,
+            kind === 'ice_crystal' ? getColorMat(0x67e8f9) : rockMat,
+          );
+          r.position.set(wx, h + 0.36, wz);
+          r.scale.set(1, kind === 'ruin_pillar' ? 1.8 : 0.9, 1);
+          r.castShadow = true;
+          r.receiveShadow = true;
+          group.add(r);
+          fallbackInstances++;
+        }
       } else if (kind === 'cliff') {
         const cliff = new THREE.Mesh(cliffGeo, cliffMat);
         cliff.position.set(wx, 0.3, wz);
@@ -214,11 +285,20 @@ export function buildWorld3D(
           group.add(roof);
         }
       } else if (kind === 'chest') {
-        const chest = new THREE.Mesh(chestGeo, chestMat);
-        chest.position.set(wx, h + 0.21, wz);
-        chest.castShadow = true;
-        group.add(chest);
-        chestMeshes.set(`${gx},${gy}`, chest);
+        const model = cloneEnvironmentModel3D('chest');
+        if (model) {
+          model.position.set(wx, h, wz);
+          group.add(model);
+          chestMeshes.set(`${gx},${gy}`, model);
+          kaykitInstances++;
+        } else {
+          const chest = new THREE.Mesh(chestGeo, chestMat);
+          chest.position.set(wx, h + 0.21, wz);
+          chest.castShadow = true;
+          group.add(chest);
+          chestMeshes.set(`${gx},${gy}`, chest);
+          fallbackInstances++;
+        }
       } else if (kind === 'sign') {
         const post = new THREE.Mesh(trunkGeo, signMat);
         post.scale.set(0.45, 0.65, 0.45);
@@ -237,27 +317,27 @@ export function buildWorld3D(
     }
   }
 
-  let instancedCount = 0;
+  let instancedCount = kaykitInstances;
   const dummy = new THREE.Object3D();
 
-  if (treeTransforms.length > 0) {
-    const isSnowBiome = treeTransforms[0]!.isSnow;
-    const trunksInst = new THREE.InstancedMesh(trunkGeo, trunkMat, treeTransforms.length);
+  if (fallbackTreeTransforms.length > 0) {
+    const isSnowBiome = fallbackTreeTransforms[0]!.isSnow;
+    const trunksInst = new THREE.InstancedMesh(trunkGeo, trunkMat, fallbackTreeTransforms.length);
     const crown1Inst = new THREE.InstancedMesh(
       crownGeo1,
       isSnowBiome ? snowCrownMat : crownMat,
-      treeTransforms.length,
+      fallbackTreeTransforms.length,
     );
     const crown2Inst = new THREE.InstancedMesh(
       crownGeo2,
       isSnowBiome ? snowCrownMat : crownMat,
-      treeTransforms.length,
+      fallbackTreeTransforms.length,
     );
     trunksInst.castShadow = true;
     crown1Inst.castShadow = true;
     crown2Inst.castShadow = true;
 
-    treeTransforms.forEach((t, idx) => {
+    fallbackTreeTransforms.forEach((t, idx) => {
       dummy.scale.set(1, 1, 1);
       dummy.rotation.set(0, 0, 0);
       dummy.position.set(t.x, t.y + 0.35, t.z);
@@ -273,15 +353,31 @@ export function buildWorld3D(
       crown2Inst.setMatrixAt(idx, dummy.matrix);
     });
     group.add(trunksInst, crown1Inst, crown2Inst);
-    instancedCount += treeTransforms.length;
+    instancedCount += fallbackTreeTransforms.length;
+    fallbackInstances += fallbackTreeTransforms.length;
   }
 
-  const poissonProps = generatePoissonVegetation3D(map, seed, 44);
+  const isDesert = meta.baseGround === 'sand';
+  const poissonProps = generatePoissonVegetation3D(map, seed, 36);
   if (poissonProps.length > 0) {
     const bushes = poissonProps.filter((p) => p.kind === 'bush');
     const flowers = poissonProps.filter((p) => p.kind === 'flower_clump');
     const mushrooms = poissonProps.filter((p) => p.kind === 'mushroom');
     const pebbles = poissonProps.filter((p) => p.kind === 'pebble');
+
+    if (hasEnvironmentModel3D('trees_small') && !isDesert) {
+      for (const b of bushes.slice(0, 18)) {
+        const bushModel = cloneEnvironmentModel3D('trees_small');
+        if (!bushModel) continue;
+        const y = sampleTerrain3D(map, b.x, b.z, seed).height;
+        bushModel.position.set(b.x, y, b.z);
+        bushModel.rotation.y = b.rotationY;
+        bushModel.scale.setScalar(b.scale * 0.72);
+        group.add(bushModel);
+        kaykitInstances++;
+        instancedCount++;
+      }
+    }
 
     const spawnInst = (
       items: typeof poissonProps,
@@ -302,6 +398,7 @@ export function buildWorld3D(
       });
       group.add(inst);
       instancedCount += items.length;
+      fallbackInstances += items.length;
     };
 
     const bushGeo = track(new THREE.DodecahedronGeometry(0.24, 1));
@@ -309,9 +406,13 @@ export function buildWorld3D(
     const mushGeo = track(new THREE.CylinderGeometry(0.14, 0.08, 0.18, 7));
     const pebbleGeo = track(new THREE.DodecahedronGeometry(0.12, 0));
 
-    spawnInst(bushes, bushGeo, getColorMat(0x228b22), 0.16);
-    spawnInst(flowers, flowerGeo, getColorMat(0xf43f5e), 0.08);
-    spawnInst(mushrooms, mushGeo, getColorMat(0xf59e0b), 0.09);
+    if (!hasEnvironmentModel3D('trees_small') && !isDesert) {
+      spawnInst(bushes, bushGeo, getColorMat(0x228b22), 0.16);
+    }
+    if (!isDesert) {
+      spawnInst(flowers, flowerGeo, getColorMat(0xf43f5e), 0.08);
+      spawnInst(mushrooms, mushGeo, getColorMat(0xf59e0b), 0.09);
+    }
     spawnInst(pebbles, pebbleGeo, rockMat, 0.06);
   }
 
@@ -320,6 +421,8 @@ export function buildWorld3D(
     chestMeshes,
     waterMaterial: waterMat,
     instancedCount,
+    kaykitInstances,
+    fallbackInstances,
     dispose() {
       disposables.forEach((d) => d.dispose());
     },

@@ -46,6 +46,7 @@ import {
   buildWorld3D,
   instantiatePokemonModel3D,
   neutralizeRootMotionXZ,
+  preloadEnvironmentModels3D,
   slerpYaw,
   unloadUnusedPokemonGlbs,
 } from '@pokemotion/renderer-3d';
@@ -113,7 +114,7 @@ export class ThreeHostComponent {
     this.activeCleanup?.();
     this.activeCleanup = null;
 
-    await ensureRapierInitialized();
+    await Promise.all([ensureRapierInitialized(), preloadEnvironmentModels3D()]);
     if (seq !== this.bootSeq) return;
 
     const container = this.hostRef().nativeElement;
