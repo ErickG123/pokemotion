@@ -31,3 +31,4 @@
 | AUX-11 | Expansão da Biblioteca de Assets, DTEF Clean-Room e Reconstrução Multi-Bioma | PASS (Web/Build/E2E PASS; Itch.io manual / Webcam física fora de escopo) | [AUX-11-final-report.md](reports/AUX-11-final-report.md) |
 | AUX-12.01 | Auditoria de Perspectiva 2.5D, Baseline de Ancoragem e Região de Referência A/B | PASS (Web/Visual/E2E PASS; Webcam física pendente) | [AUX-12.01-report.md](reports/AUX-12.01-report.md) |
 | AUX-12.02..08 | 2.5D Overhaul: Ancoragem por Espécie, Y-Sorting, Oclusão, Penhascos, Atmosfera e Validação | PARTIAL (Web/Visual/E2E PASS; Webcam física & Desktop pendentes) | [AUX-12-final-report.md](reports/AUX-12-final-report.md) |
+| AUX-13 | Experimento Full 3D (`Three.js` + `Rapier3D` + `Three.Quarks` + Pokémon 3D API) | PARTIAL / EXPERIMENTAL PASS (`experiment/3d-engine`; Web/GLBs/E2E PASS; Webcam física pendente) | [AUX-13-final-report.md](reports/AUX-13-final-report.md) |

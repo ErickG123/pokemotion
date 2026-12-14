@@ -1,0 +1,1572 @@
+{
+  "schemaVersion": 1,
+  "models": [
+    {
+      "speciesId": 1,
+      "pmdId": "0001",
+      "species": "bulbasaur",
+      "scale": 1,
+      "groundOffset": 0,
+      "collider": {
+        "radius": 0.42,
+        "height": 0.75
+      },
+      "animations": [
+        "idle",
+        "walk",
+        "attack",
+        "hurt",
+        "faint"
+      ],
+      "attachments": {
+        "bulb": [
+          0,
+          0.58,
+          -0.1
+        ],
+        "mouth": [
+          0,
+          0.35,
+          0.42
+        ],
+        "body": [
+          0,
+          0.32,
+          0
+        ]
+      },
+      "sourceId": "pokemotion-stylized-3d-rigs",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 2,
+      "pmdId": "0002",
+      "species": "ivysaur",
+      "scale": 1.2,
+      "groundOffset": 0,
+      "collider": {
+        "radius": 0.48,
+        "height": 0.9
+      },
+      "animations": [
+        "idle",
+        "walk",
+        "attack",
+        "hurt",
+        "faint"
+      ],
+      "attachments": {
+        "bulb": [
+          0,
+          0.72,
+          -0.1
+        ],
+        "mouth": [
+          0,
+          0.42,
+          0.48
+        ],
+        "body": [
+          0,
+          0.38,
+          0
+        ]
+      },
+      "sourceId": "pokemotion-stylized-3d-rigs",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 4,
+      "pmdId": "0004",
+      "species": "charmander",
+      "scale": 1,
+      "groundOffset": 0,
+      "collider": {
+        "radius": 0.38,
+        "height": 0.85
+      },
+      "animations": [
+        "idle",
+        "walk",
+        "attack",
+        "hurt",
+        "faint"
+      ],
+      "attachments": {
+        "mouth": [
+          0,
+          0.62,
+          0.28
+        ],
+        "tail": [
+          0,
+          0.25,
+          -0.45
+        ],
+        "body": [
+          0,
+          0.42,
+          0
+        ]
+      },
+      "sourceId": "pokemotion-stylized-3d-rigs",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 5,
+      "pmdId": "0005",
+      "species": "charmeleon",
+      "scale": 1.2,
+      "groundOffset": 0,
+      "collider": {
+        "radius": 0.44,
+        "height": 1.05
+      },
+      "animations": [
+        "idle",
+        "walk",
+        "attack",
+        "hurt",
+        "faint"
+      ],
+      "attachments": {
+        "mouth": [
+          0,
+          0.75,
+          0.32
+        ],
+        "tail": [
+          0,
+          0.28,
+          -0.52
+        ],
+        "body": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "sourceId": "pokemotion-stylized-3d-rigs",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 7,
+      "pmdId": "0007",
+      "species": "squirtle",
+      "scale": 1,
+      "groundOffset": 0,
+      "collider": {
+        "radius": 0.38,
+        "height": 0.8
+      },
+      "animations": [
+        "idle",
+        "walk",
+        "attack",
+        "hurt",
+        "faint"
+      ],
+      "attachments": {
+        "mouth": [
+          0,
+          0.58,
+          0.28
+        ],
+        "body": [
+          0,
+          0.4,
+          0
+        ]
+      },
+      "sourceId": "pokemotion-stylized-3d-rigs",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 25,
+      "pmdId": "0025",
+      "species": "pikachu",
+      "scale": 0.95,
+      "groundOffset": 0,
+      "collider": {
+        "radius": 0.35,
+        "height": 0.78
+      },
+      "animations": [
+        "idle",
+        "walk",
+        "attack",
+        "hurt",
+        "faint"
+      ],
+      "attachments": {
+        "cheeks": [
+          0,
+          0.54,
+          0.22
+        ],
+        "tail": [
+          0,
+          0.3,
+          -0.35
+        ],
+        "body": [
+          0,
+          0.38,
+          0
+        ]
+      },
+      "sourceId": "pokemotion-stylized-3d-rigs",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 133,
+      "pmdId": "0133",
+      "species": "eevee",
+      "scale": 0.95,
+      "groundOffset": 0,
+      "collider": {
+        "radius": 0.36,
+        "height": 0.72
+      },
+      "animations": [
+        "idle",
+        "walk",
+        "attack",
+        "hurt",
+        "faint"
+      ],
+      "attachments": {
+        "mouth": [
+          0,
+          0.48,
+          0.3
+        ],
+        "body": [
+          0,
+          0.34,
+          0
+        ]
+      },
+      "sourceId": "pokemotion-stylized-3d-rigs",
+      "status": "AnimationReady"
+    }
+  ],
+  "pokemon3dApiProvisioned": [
+    {
+      "speciesId": 1,
+      "pmdId": "0001",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/1.glb",
+      "bytes": 541608,
+      "sha256": "f858e644251443d4",
+      "animations": [
+        "model_skeleton|001aidle",
+        "model_skeleton|001fight_b",
+        "model_skeleton|001fight_d",
+        "model_skeleton|001jump_e",
+        "model_skeleton|001jump_l",
+        "model_skeleton|001jump_s",
+        "model_skeleton|001ko",
+        "model_skeleton|001run",
+        "model_skeleton|001walk"
+      ],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 60,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 2,
+      "pmdId": "0002",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/2.glb",
+      "bytes": 75664,
+      "sha256": "e170c141f797179e",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 40,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 3,
+      "pmdId": "0003",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/3.glb",
+      "bytes": 81820,
+      "sha256": "38705b7a41f86a43",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 56,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 4,
+      "pmdId": "0004",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/4.glb",
+      "bytes": 62508,
+      "sha256": "c8c3892e73f19c51",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 46,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 5,
+      "pmdId": "0005",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/5.glb",
+      "bytes": 68544,
+      "sha256": "ba2fff1fddcf3c36",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 31,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 6,
+      "pmdId": "0006",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/6.glb",
+      "bytes": 173672,
+      "sha256": "1dc18de231df4ba6",
+      "animations": [
+        "Chariard_dizzy"
+      ],
+      "meshes": 5,
+      "skins": 1,
+      "nodes": 78,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 7,
+      "pmdId": "0007",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/7.glb",
+      "bytes": 54720,
+      "sha256": "6878675bc3f9f745",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 27,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 8,
+      "pmdId": "0008",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/8.glb",
+      "bytes": 60984,
+      "sha256": "ecb840dbe4f030ce",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 32,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 9,
+      "pmdId": "0009",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/9.glb",
+      "bytes": 84744,
+      "sha256": "64edfae1880699dc",
+      "animations": [],
+      "meshes": 3,
+      "skins": 3,
+      "nodes": 45,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 25,
+      "pmdId": "0025",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/25.glb",
+      "bytes": 146152,
+      "sha256": "6c09be51ffcf8caf",
+      "animations": [
+        "Impactrueno"
+      ],
+      "meshes": 5,
+      "skins": 1,
+      "nodes": 51,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 26,
+      "pmdId": "0026",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/26.glb",
+      "bytes": 68868,
+      "sha256": "0fcf6bd119d33fda",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 34,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 133,
+      "pmdId": "0133",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/133.glb",
+      "bytes": 168400,
+      "sha256": "f0c8eb0876da64ac",
+      "animations": [
+        "Armature|ArmatureAction"
+      ],
+      "meshes": 4,
+      "skins": 1,
+      "nodes": 73,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 134,
+      "pmdId": "0134",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/134.glb",
+      "bytes": 212264,
+      "sha256": "44101789d8141a54",
+      "animations": [
+        "Armature|ArmatureAction"
+      ],
+      "meshes": 7,
+      "skins": 1,
+      "nodes": 76,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 135,
+      "pmdId": "0135",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/135.glb",
+      "bytes": 221300,
+      "sha256": "4c745afc675f66cd",
+      "animations": [
+        "Armature|ArmatureAction"
+      ],
+      "meshes": 4,
+      "skins": 1,
+      "nodes": 85,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 136,
+      "pmdId": "0136",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/136.glb",
+      "bytes": 207916,
+      "sha256": "8f7bfd8fe7e8eb71",
+      "animations": [
+        "Armature|ArmatureAction"
+      ],
+      "meshes": 5,
+      "skins": 1,
+      "nodes": 78,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 196,
+      "pmdId": "0196",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/196.glb",
+      "bytes": 208556,
+      "sha256": "2e14f4e0a636b0ef",
+      "animations": [
+        "Armature|ArmatureAction"
+      ],
+      "meshes": 6,
+      "skins": 1,
+      "nodes": 79,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 197,
+      "pmdId": "0197",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/197.glb",
+      "bytes": 172224,
+      "sha256": "b109f07a1ea5a2ad",
+      "animations": [
+        "Armature|ArmatureAction"
+      ],
+      "meshes": 8,
+      "skins": 1,
+      "nodes": 69,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 470,
+      "pmdId": "0470",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/470.glb",
+      "bytes": 247756,
+      "sha256": "7b34829c0bd9b953",
+      "animations": [
+        "Armature|ArmatureAction"
+      ],
+      "meshes": 6,
+      "skins": 1,
+      "nodes": 102,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 471,
+      "pmdId": "0471",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/471.glb",
+      "bytes": 183012,
+      "sha256": "88865df58f5259b6",
+      "animations": [
+        "Armature|ArmatureAction"
+      ],
+      "meshes": 5,
+      "skins": 1,
+      "nodes": 74,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 700,
+      "pmdId": "0700",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/700.glb",
+      "bytes": 70172,
+      "sha256": "1552b7cec64b1215",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 67,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 10,
+      "pmdId": "0010",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/10.glb",
+      "bytes": 39612,
+      "sha256": "41d694bae74bee7c",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 17,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 11,
+      "pmdId": "0011",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/11.glb",
+      "bytes": 42028,
+      "sha256": "9664caf9d70b0852",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 7,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 12,
+      "pmdId": "0012",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/12.glb",
+      "bytes": 52848,
+      "sha256": "71ec8b1821b68e72",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 40,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 13,
+      "pmdId": "0013",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/13.glb",
+      "bytes": 35916,
+      "sha256": "eedbfe651fa08ba7",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 26,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 14,
+      "pmdId": "0014",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/14.glb",
+      "bytes": 58336,
+      "sha256": "8f80fa131768854d",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 3,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 15,
+      "pmdId": "0015",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/15.glb",
+      "bytes": 125768,
+      "sha256": "bf17d8b17dd74449",
+      "animations": [
+        "ArmatureAction.001"
+      ],
+      "meshes": 5,
+      "skins": 1,
+      "nodes": 54,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 16,
+      "pmdId": "0016",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/16.glb",
+      "bytes": 57812,
+      "sha256": "5d250a3416501129",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 41,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 17,
+      "pmdId": "0017",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/17.glb",
+      "bytes": 71312,
+      "sha256": "982f331c5221eff7",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 42,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 19,
+      "pmdId": "0019",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/19.glb",
+      "bytes": 51136,
+      "sha256": "1e59c633c921529a",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 41,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 20,
+      "pmdId": "0020",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/20.glb",
+      "bytes": 58352,
+      "sha256": "11283c4601e71743",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 51,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 21,
+      "pmdId": "0021",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/21.glb",
+      "bytes": 65196,
+      "sha256": "97e929387f41d31c",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 40,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 27,
+      "pmdId": "0027",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/27.glb",
+      "bytes": 86496,
+      "sha256": "993c80edbc234a97",
+      "animations": [],
+      "meshes": 2,
+      "skins": 2,
+      "nodes": 34,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 29,
+      "pmdId": "0029",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/29.glb",
+      "bytes": 53640,
+      "sha256": "e827b57b23b5b9b2",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 33,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 32,
+      "pmdId": "0032",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/32.glb",
+      "bytes": 57716,
+      "sha256": "6063992ebc0c2df2",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 31,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 41,
+      "pmdId": "0041",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/41.glb",
+      "bytes": 159936,
+      "sha256": "cb97d709f685a1ef",
+      "animations": [
+        "Take 001"
+      ],
+      "meshes": 2,
+      "skins": 1,
+      "nodes": 24,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 43,
+      "pmdId": "0043",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/43.glb",
+      "bytes": 36872,
+      "sha256": "cffd5802f946aa02",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 24,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 44,
+      "pmdId": "0044",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/44.glb",
+      "bytes": 44064,
+      "sha256": "c223b1e49e73c560",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 41,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 46,
+      "pmdId": "0046",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/46.glb",
+      "bytes": 43200,
+      "sha256": "a6d3b9a658a83af1",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 27,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 47,
+      "pmdId": "0047",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/47.glb",
+      "bytes": 48164,
+      "sha256": "bf116d7615d7599f",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 28,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 50,
+      "pmdId": "0050",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/50.glb",
+      "bytes": 18208,
+      "sha256": "974857fa0a45cb6d",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 7,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 52,
+      "pmdId": "0052",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/52.glb",
+      "bytes": 63108,
+      "sha256": "7130143825e89bea",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 59,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 54,
+      "pmdId": "0054",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/54.glb",
+      "bytes": 49680,
+      "sha256": "6dafc814712170c4",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 34,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 60,
+      "pmdId": "0060",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/60.glb",
+      "bytes": 16140,
+      "sha256": "4074a33e232d69da",
+      "animations": [],
+      "meshes": 3,
+      "skins": 0,
+      "nodes": 3,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 69,
+      "pmdId": "0069",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/69.glb",
+      "bytes": 45844,
+      "sha256": "c1f38166b8313fd1",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 53,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 74,
+      "pmdId": "0074",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/74.glb",
+      "bytes": 48056,
+      "sha256": "6a3dd1e93824aec5",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 38,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 92,
+      "pmdId": "0092",
+      "form": "regular",
+      "runtimeUrl": "/assets/3d/pokemon/regular/92.glb",
+      "bytes": 117288,
+      "sha256": "2b46e05eac5f85a2",
+      "animations": [],
+      "meshes": 6,
+      "skins": 0,
+      "nodes": 6,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 1,
+      "pmdId": "0001",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/1.glb",
+      "bytes": 73484,
+      "sha256": "a034330c10c48c83",
+      "animations": [],
+      "meshes": 3,
+      "skins": 1,
+      "nodes": 51,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 2,
+      "pmdId": "0002",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/2.glb",
+      "bytes": 77856,
+      "sha256": "ce48a2de3d513cc1",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 40,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 3,
+      "pmdId": "0003",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/3.glb",
+      "bytes": 85316,
+      "sha256": "77115d969279b9ac",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 56,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 4,
+      "pmdId": "0004",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/4.glb",
+      "bytes": 66576,
+      "sha256": "6ad7219b9069f667",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 46,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 5,
+      "pmdId": "0005",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/5.glb",
+      "bytes": 69548,
+      "sha256": "615a0bc96c3b7e2a",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 31,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 6,
+      "pmdId": "0006",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/6.glb",
+      "bytes": 11908868,
+      "sha256": "2cb3d0853efeb38b",
+      "animations": [
+        "pm0006_00_00_00000_defaultwait01_loop",
+        "pm0006_00_00_00001_battlewait01_loop",
+        "pm0006_00_00_00010_defaultidle01",
+        "pm0006_00_00_00011_defaultidle02",
+        "pm0006_00_00_00021_turn_l090",
+        "pm0006_00_00_00021_turn_r090",
+        "pm0006_00_00_00024_turn_l090",
+        "pm0006_00_00_00030_walk01_loop",
+        "pm0006_00_00_00100_run01_loop",
+        "pm0006_00_00_00145_stepout01_start",
+        "pm0006_00_00_00146_stepout01",
+        "pm0006_00_00_00147_stepout01_end",
+        "pm0006_00_00_00150_jumpup01_start",
+        "pm0006_00_00_00151_jumpup01_loop",
+        "pm0006_00_00_00152_jumpdown01_start",
+        "pm0006_00_00_00153_jumpdown01_loop",
+        "pm0006_00_00_00155_land02",
+        "pm0006_00_00_00280_sleep01_start",
+        "pm0006_00_00_00281_sleep01_loop",
+        "pm0006_00_00_00282_sleep01_end",
+        "pm0006_00_00_00290_eat01_start",
+        "pm0006_00_00_00291_eat01_loop",
+        "pm0006_00_00_00292_eat01_end",
+        "pm0006_00_00_00293_eat02_start",
+        "pm0006_00_00_00294_eat02_loop",
+        "pm0006_00_00_00295_eat02_end",
+        "pm0006_00_00_00300_roar01",
+        "pm0006_00_00_00320_refresh01",
+        "pm0006_00_00_00400_attack01",
+        "pm0006_00_00_00410_attack02",
+        "pm0006_00_00_00450_rangeattack01",
+        "pm0006_00_00_00460_rangeattack02_start",
+        "pm0006_00_00_00461_rangeattack02_loop",
+        "pm0006_00_00_00462_rangeattack02_end",
+        "pm0006_00_00_00500_damage01",
+        "pm0006_00_00_00501_damage02",
+        "pm0006_00_00_00510_stun01_start",
+        "pm0006_00_00_00511_stun01_loop",
+        "pm0006_00_00_00512_stun01_end",
+        "pm0006_00_00_00520_down01_start",
+        "pm0006_00_00_00521_down01_loop",
+        "pm0006_00_00_00522_down01_end",
+        "pm0006_00_00_00550_glad01",
+        "pm0006_00_00_00560_notice01",
+        "pm0006_00_00_00563_hate01",
+        "pm0006_00_00_08000_eye01",
+        "pm0006_00_00_08100_mouth01",
+        "pm0006_00_00_08201_loop01_loop",
+        "pm0006_00_00_20000_defaultwait01_loop",
+        "pm0006_00_00_20001_battlewait01_loop",
+        "pm0006_00_00_20010_defaultidle01",
+        "pm0006_00_00_20011_defaultidle02",
+        "pm0006_00_00_20021_turn_r090",
+        "pm0006_00_00_20024_turn_l090",
+        "pm0006_00_00_20030_walk01_loop",
+        "pm0006_00_00_20100_run01_loop",
+        "pm0006_00_00_20145_stepout01_start",
+        "pm0006_00_00_20146_stepout01",
+        "pm0006_00_00_20147_stepout01_end",
+        "pm0006_00_00_20150_jumpup01_start",
+        "pm0006_00_00_20151_jumpup01_loop",
+        "pm0006_00_00_20152_jumpdown01_start",
+        "pm0006_00_00_20153_jumpdown01_loop",
+        "pm0006_00_00_20155_land02",
+        "pm0006_00_00_20300_roar01",
+        "pm0006_00_00_20400_attack01",
+        "pm0006_00_00_20410_attack02",
+        "pm0006_00_00_20450_rangeattack01",
+        "pm0006_00_00_20460_rangeattack02_start",
+        "pm0006_00_00_20461_rangeattack02_loop",
+        "pm0006_00_00_20462_rangeattack02_end",
+        "pm0006_00_00_20500_damage01",
+        "pm0006_00_00_20501_damage02",
+        "pm0006_00_00_20510_stun01_start",
+        "pm0006_00_00_20511_stun01_loop",
+        "pm0006_00_00_20512_stun01_end",
+        "pm0006_00_00_20520_down01_start",
+        "pm0006_00_00_20521_down01_loop",
+        "pm0006_00_00_20522_down01_end",
+        "pm0006_00_00_20560_notice01",
+        "pm0006_00_00_28000_eye01",
+        "pm0006_00_00_28100_mouth01",
+        "pm0006_00_00_28201_loop01_loop"
+      ],
+      "meshes": 6,
+      "skins": 1,
+      "nodes": 134,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 7,
+      "pmdId": "0007",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/7.glb",
+      "bytes": 53700,
+      "sha256": "88c08b02c3d539f1",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 27,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 8,
+      "pmdId": "0008",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/8.glb",
+      "bytes": 60896,
+      "sha256": "51746dd2a4809493",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 32,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 9,
+      "pmdId": "0009",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/9.glb",
+      "bytes": 84096,
+      "sha256": "9912e783e0d29aed",
+      "animations": [],
+      "meshes": 3,
+      "skins": 1,
+      "nodes": 45,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 25,
+      "pmdId": "0025",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/25.glb",
+      "bytes": 145468,
+      "sha256": "9e935f9a54599df2",
+      "animations": [
+        "Impactrueno"
+      ],
+      "meshes": 5,
+      "skins": 1,
+      "nodes": 51,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 26,
+      "pmdId": "0026",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/26.glb",
+      "bytes": 71984,
+      "sha256": "61f757795e90b683",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 34,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 134,
+      "pmdId": "0134",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/134.glb",
+      "bytes": 74052,
+      "sha256": "8ba5fda0322a3454",
+      "animations": [],
+      "meshes": 3,
+      "skins": 1,
+      "nodes": 60,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 135,
+      "pmdId": "0135",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/135.glb",
+      "bytes": 33404,
+      "sha256": "25512ecc8db7dff8",
+      "animations": [],
+      "meshes": 3,
+      "skins": 0,
+      "nodes": 3,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 196,
+      "pmdId": "0196",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/196.glb",
+      "bytes": 28908,
+      "sha256": "00165ffede2bf92d",
+      "animations": [],
+      "meshes": 4,
+      "skins": 0,
+      "nodes": 4,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 197,
+      "pmdId": "0197",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/197.glb",
+      "bytes": 29040,
+      "sha256": "584603df814b9afa",
+      "animations": [],
+      "meshes": 1,
+      "skins": 0,
+      "nodes": 1,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 700,
+      "pmdId": "0700",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/700.glb",
+      "bytes": 75948,
+      "sha256": "e6d2b24abf14561e",
+      "animations": [],
+      "meshes": 4,
+      "skins": 1,
+      "nodes": 98,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 10,
+      "pmdId": "0010",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/10.glb",
+      "bytes": 40444,
+      "sha256": "9a1676d38372dfd8",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 17,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 11,
+      "pmdId": "0011",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/11.glb",
+      "bytes": 44424,
+      "sha256": "b4a6d579a797085d",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 7,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 12,
+      "pmdId": "0012",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/12.glb",
+      "bytes": 53588,
+      "sha256": "d0c16035b7539616",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 40,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 13,
+      "pmdId": "0013",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/13.glb",
+      "bytes": 37948,
+      "sha256": "43a5c468a5e09fb4",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 26,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 14,
+      "pmdId": "0014",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/14.glb",
+      "bytes": 55920,
+      "sha256": "cfb22a97ba20a525",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 3,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 15,
+      "pmdId": "0015",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/15.glb",
+      "bytes": 132200,
+      "sha256": "415e8c53e23a35ef",
+      "animations": [
+        "ArmatureAction.001"
+      ],
+      "meshes": 5,
+      "skins": 1,
+      "nodes": 55,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "AnimationReady"
+    },
+    {
+      "speciesId": 19,
+      "pmdId": "0019",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/19.glb",
+      "bytes": 52696,
+      "sha256": "b96095a5c5e6b0eb",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 41,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 20,
+      "pmdId": "0020",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/20.glb",
+      "bytes": 60272,
+      "sha256": "d7b3f686dce1ac4a",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 51,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 21,
+      "pmdId": "0021",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/21.glb",
+      "bytes": 64712,
+      "sha256": "59b70f5483ceccf1",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 40,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 29,
+      "pmdId": "0029",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/29.glb",
+      "bytes": 53804,
+      "sha256": "2016ad66cc779a60",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 33,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 43,
+      "pmdId": "0043",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/43.glb",
+      "bytes": 38396,
+      "sha256": "e0cfa72814fedfc4",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 24,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 44,
+      "pmdId": "0044",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/44.glb",
+      "bytes": 46292,
+      "sha256": "e2b5c394e78a48e5",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 41,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 46,
+      "pmdId": "0046",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/46.glb",
+      "bytes": 44664,
+      "sha256": "2f4b464ffc3bfb33",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 27,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 47,
+      "pmdId": "0047",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/47.glb",
+      "bytes": 49088,
+      "sha256": "0d391182bea020a5",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 28,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 50,
+      "pmdId": "0050",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/50.glb",
+      "bytes": 19248,
+      "sha256": "55ddb9b1c64a4dc8",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 7,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 52,
+      "pmdId": "0052",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/52.glb",
+      "bytes": 20784,
+      "sha256": "39dc7a3751b2d06d",
+      "animations": [],
+      "meshes": 2,
+      "skins": 0,
+      "nodes": 2,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 54,
+      "pmdId": "0054",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/54.glb",
+      "bytes": 53868,
+      "sha256": "eff177fdc0674c6a",
+      "animations": [],
+      "meshes": 1,
+      "skins": 1,
+      "nodes": 34,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    },
+    {
+      "speciesId": 60,
+      "pmdId": "0060",
+      "form": "shiny",
+      "runtimeUrl": "/assets/3d/pokemon/shiny/60.glb",
+      "bytes": 16604,
+      "sha256": "54ee10c80456f3d3",
+      "animations": [],
+      "meshes": 3,
+      "skins": 0,
+      "nodes": 3,
+      "sourceId": "pokemon-3d-api-assets",
+      "status": "ModelAvailable"
+    }
+  ],
+  "unavailable": [
+    {
+      "id": 133,
+      "form": "shiny",
+      "ok": false,
+      "status": 404
+    },
+    {
+      "id": 136,
+      "form": "shiny",
+      "ok": false,
+      "status": 404
+    },
+    {
+      "id": 470,
+      "form": "shiny",
+      "ok": false,
+      "status": 404
+    },
+    {
+      "id": 471,
+      "form": "shiny",
+      "ok": false,
+      "status": 404
+    },
+    {
+      "id": 16,
+      "form": "shiny",
+      "ok": false,
+      "status": 404
+    },
+    {
+      "id": 17,
+      "form": "shiny",
+      "ok": false,
+      "status": 404
+    },
+    {
+      "id": 27,
+      "form": "shiny",
+      "ok": false,
+      "status": 404
+    },
+    {
+      "id": 32,
+      "form": "shiny",
+      "ok": false,
+      "status": 404
+    },
+    {
+      "id": 41,
+      "form": "shiny",
+      "ok": false,
+      "status": 404
+    },
+    {
+      "id": 69,
+      "form": "shiny",
+      "ok": false,
+      "status": 404
+    },
+    {
+      "id": 74,
+      "form": "shiny",
+      "ok": false,
+      "status": 404
+    },
+    {
+      "id": 92,
+      "form": "shiny",
+      "ok": false,
+      "status": 404
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "pokemotion-stylized-3d-rigs",
+      "name": "PokéMotion Articulated 3D Creature & Biome Rigs",
+      "license": "MIT (Original Project)",
+      "status": "LicenseVerified",
+      "notes": "Articulated multi-part 3D Three.js rigs with AnimationClip/AnimationMixer keyframes and bone/attachment nodes; zero external IP redistribution."
+    },
+    {
+      "id": "three-quarks-vfx",
+      "name": "Three.Quarks 3D Particle Engine",
+      "license": "MIT",
+      "version": "0.18.0",
+      "status": "LicenseVerified"
+    },
+    {
+      "id": "pokemon-3d-api-assets",
+      "name": "Pokemon-3D-api/assets",
+      "url": "https://github.com/Pokemon-3D-api/assets",
+      "license": "MIT code only; Pokemon IP assets Restricted",
+      "status": "Restricted",
+      "notes": "Repo code is MIT, but Pokemon character models remain third-party IP; excluded from Git/public distribution. Local user-supplied GLBs supported via tools/assets-3d-importer.mjs."
+    },
+    {
+      "id": "quaternius-nature-village",
+      "name": "Quaternius Stylized Nature / Medieval Village / Fantasy Props",
+      "url": "https://quaternius.com/",
+      "license": "CC0 1.0 Public Domain",
+      "status": "PendingDownload"
+    },
+    {
+      "id": "kaykit-forest-dungeon",
+      "name": "KayKit Forest Nature & Dungeon Pack",
+      "url": "https://kaylousberg.itch.io/",
+      "license": "CC0 1.0 Public Domain",
+      "status": "PendingDownload"
+    },
+    {
+      "id": "kenney-nature-kit",
+      "name": "Kenney Nature Kit",
+      "url": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0 1.0 Public Domain",
+      "status": "PendingDownload"
+    }
+  ]
+}

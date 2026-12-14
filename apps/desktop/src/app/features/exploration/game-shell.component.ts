@@ -19,10 +19,17 @@ import { SpritePreviewComponent } from '../../shared/ui/sprite-preview/sprite-pr
 import { WebcamOverlayComponent } from '../../shared/ui/webcam-overlay/webcam-overlay.component';
 import { PhaserHostComponent } from './phaser-host.component';
 import { type ExplorationHudState } from './phaser-host.model';
+import { ThreeHostComponent } from './three-host.component';
 
 @Component({
   selector: 'pm-game-shell',
-  imports: [TranslocoPipe, PhaserHostComponent, WebcamOverlayComponent, SpritePreviewComponent],
+  imports: [
+    TranslocoPipe,
+    PhaserHostComponent,
+    ThreeHostComponent,
+    WebcamOverlayComponent,
+    SpritePreviewComponent,
+  ],
   templateUrl: './game-shell.component.html',
   styleUrl: './game-shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,6 +53,12 @@ export class GameShellComponent {
   readonly inspectorOpen = signal(false);
   readonly profileOpen = signal(false);
   readonly evolutionStatus = signal<string | null>(null);
+  readonly rendererMode = signal<'2d' | '3d'>(
+    typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('engine') === '3d'
+      ? '3d'
+      : '2d',
+  );
   readonly regions = REGION_CATALOG;
   readonly currentRegionId = signal<RegionMapId>('floresta-verdejante');
   readonly currentRegionName = computed(() => {
@@ -117,6 +130,13 @@ export class GameShellComponent {
 
   onHudChanged(state: ExplorationHudState): void {
     this.hud.set(state);
+  }
+
+  toggleRendererMode(): void {
+    this.rendererMode.update((m) => (m === '2d' ? '3d' : '2d'));
+    if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
   }
 
   onRegionChanged(regionId: RegionMapId): void {

@@ -1,12 +1,26 @@
 <div class="game-shell">
   <div class="stage-area">
-    <pm-phaser-host
-      [paused]="paused()"
-      [regionId]="currentRegionId()"
-      (hudChanged)="onHudChanged($event)"
-      (pauseRequested)="togglePause()"
-      (regionChange)="onRegionChanged($event)"
-    />
+    @if (rendererMode() === '3d') {
+      @defer (when rendererMode() === '3d') {
+        <pm-three-host
+          [paused]="paused()"
+          [regionId]="currentRegionId()"
+          (hudChanged)="onHudChanged($event)"
+          (pauseRequested)="togglePause()"
+          (regionChange)="onRegionChanged($event)"
+        />
+      } @placeholder {
+        <div class="loading-3d">Carregando engine 3D...</div>
+      }
+    } @else {
+      <pm-phaser-host
+        [paused]="paused()"
+        [regionId]="currentRegionId()"
+        (hudChanged)="onHudChanged($event)"
+        (pauseRequested)="togglePause()"
+        (regionChange)="onRegionChanged($event)"
+      />
+    }
 
     <!-- Top-Left: Game Party Card -->
     <aside class="hud-top-left" aria-label="Party Status">
@@ -57,6 +71,16 @@
         </select>
         <span>{{ 'exploration.objectiveExplore' | transloco }}</span>
       </div>
+
+      <button
+        type="button"
+        class="hud-btn"
+        [attr.aria-pressed]="rendererMode() === '3d'"
+        data-testid="engine-mode-toggle"
+        (click)="toggleRendererMode()"
+      >
+        {{ rendererMode() === '3d' ? '3D Exp.' : '2D Phaser' }}
+      </button>
 
       <div class="mode-pills" role="group" aria-label="Input Mode">
         @for (m of ['keyboard', 'webcam', 'hybrid']; track m) {

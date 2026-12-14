@@ -13,7 +13,11 @@ apps/desktop/src/assets/models/
 apps/desktop/src/assets/world/
 apps/desktop/src/assets/environment/
 apps/desktop/src/assets/vfx/
+apps/desktop/src/assets/3d/
+apps/desktop/src/assets/draco/
 assets/environment/sources/
+assets/3d/pokemon/
+assets/3d/environments/*.glb
 assets/models/
 saves/
 *.db

@@ -37,3 +37,5 @@
 - `docs/reports/AUX-12.01-perspective-inventory.md`, `AUX-12.01-report.md`, `AUX-12.01-handoff.md`
 - `docs/reports/AUX-12-final-report.md`, `AUX-12-visual-validation-matrix.md`, `AUX-12-performance-comparison.md`, `AUX-12-regression-report.md`, `AUX-12-manual-webcam-validation.md`, `AUX-12-runtime-asset-coverage.md`, `AUX-12-cleanup-report.md`, `AUX-12-remaining-backlog.md`
 - `docs/specifications/SPEC-AUX-12-25d-visual-direction.md`, `docs/adr/ADR-0004-25d-simulated-depth-in-phaser.md`
+- `docs/reports/AUX-13-git-isolation-report.md`, `AUX-13-final-report.md`
+- `docs/specifications/SPEC-AUX-13-3d-engine-experiment.md`, `docs/adr/ADR-0005-3d-engine-experiment-branch.md`

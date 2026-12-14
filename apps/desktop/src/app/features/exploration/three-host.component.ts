@@ -1,0 +1,639 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  type ElementRef,
+  afterNextRender,
+  effect,
+  inject,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
+import * as THREE from 'three';
+import {
+  type ActiveProjectile,
+  applyMoveHit,
+  createProjectile,
+  selectNearestValidTarget,
+  stepProjectile,
+} from '@pokemotion/battle-engine';
+import {
+  type ObstacleBox,
+  type ProgressionState,
+  type WildPokemonInstance,
+  createAttackDirectionSnapshot,
+  grantExperience,
+  resolveSpeciesMovementDomain,
+  spawnWildEcosystem,
+  stepWildPokemonAi,
+} from '@pokemotion/game-domain';
+import { FixedStepExplorerSimulation } from '@pokemotion/game-engine';
+import { InputRouter, KeyboardInputAdapter } from '@pokemotion/input-engine';
+import { RapierPhysicsWorld3D, ensureRapierInitialized, world2dTo3d } from '@pokemotion/physics-3d';
+import { computeLevelStats, findMoveById } from '@pokemotion/pokemon-domain';
+import {
+  CameraController3D,
+  type PokemonRigInstance3D,
+  VfxEngine3D,
+  buildWorld3D,
+  instantiatePokemonModel3D,
+  unloadUnusedPokemonGlbs,
+} from '@pokemotion/renderer-3d';
+import { REGION_CATALOG, type RegionMapId, createRegionMap } from '@pokemotion/world-engine';
+import { AudioMixerService } from '../../core/audio/audio-mixer.service';
+import { CalibrationService } from '../../core/calibration/calibration.service';
+import { AdventureStateService } from '../../core/progression/adventure-state.service';
+import { GameSessionService } from '../../core/session/game-session.service';
+import { SettingsService } from '../../core/settings/settings.service';
+import { VisionRuntimeService } from '../../core/vision/vision-runtime.service';
+import { type ExplorationHudState } from './phaser-host.model';
+
+const SAVE_3D_KEY = 'pokemotion_save_3d_exp_v1';
+
+@Component({
+  selector: 'pm-three-host',
+  templateUrl: './three-host.component.html',
+  styleUrl: './three-host.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ThreeHostComponent {
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly session = inject(GameSessionService);
+  private readonly settingsService = inject(SettingsService);
+  private readonly calibrationService = inject(CalibrationService);
+  private readonly visionRuntime = inject(VisionRuntimeService);
+  private readonly audio = inject(AudioMixerService);
+  private readonly adventure = inject(AdventureStateService);
+  private readonly hostRef = viewChild.required<ElementRef<HTMLDivElement>>('threeContainer');
+
+  readonly paused = input<boolean>(false);
+  readonly regionId = input<RegionMapId>('floresta-verdejante');
+  readonly hudChanged = output<ExplorationHudState>();
+  readonly pauseRequested = output<void>();
+  readonly regionChange = output<RegionMapId>();
+
+  private activeCleanup: (() => void) | null = null;
+  private bootSeq = 0;
+
+  constructor() {
+    let viewReady = false;
+    afterNextRender(() => {
+      viewReady = true;
+      void this.bootThreeRegion(this.regionId());
+    });
+    effect(() => {
+      const next = this.regionId();
+      if (viewReady) {
+        void this.bootThreeRegion(next);
+      }
+    });
+    this.destroyRef.onDestroy(() => {
+      this.activeCleanup?.();
+      this.activeCleanup = null;
+    });
+  }
+
+  private async bootThreeRegion(regionId: RegionMapId): Promise<void> {
+    const seq = ++this.bootSeq;
+    this.activeCleanup?.();
+    this.activeCleanup = null;
+
+    await ensureRapierInitialized();
+    if (seq !== this.bootSeq) return;
+
+    const container = this.hostRef().nativeElement;
+    const starter = this.session.state().selectedStarter;
+    const map = createRegionMap(regionId, this.session.state().seed);
+    const regionMeta = REGION_CATALOG.find((r) => r.id === regionId) ?? REGION_CATALOG[1]!;
+
+    const obstacles: ObstacleBox[] = [];
+    for (let gy = 0; gy < map.heightTiles; gy++) {
+      for (let gx = 0; gx < map.widthTiles; gx++) {
+        if (map.solidGrid[gy]?.[gx]) {
+          obstacles.push({
+            x: gx * map.tileSize,
+            y: gy * map.tileSize,
+            width: map.tileSize,
+            height: map.tileSize,
+          });
+        }
+      }
+    }
+
+    const startX = map.spawn.x * map.tileSize + 16;
+    const startY = map.spawn.y * map.tileSize + 16;
+
+    const keyboard = new KeyboardInputAdapter();
+    const inputRouter = new InputRouter();
+    const simulation = new FixedStepExplorerSimulation(
+      {
+        x: startX,
+        y: startY,
+        facing: 's',
+        speedPxPerSec: starter.balancedStats.speedPxPerSec,
+        tick: 0,
+      },
+      { width: map.widthTiles * map.tileSize, height: map.heightTiles * map.tileSize, margin: 16 },
+      obstacles,
+    );
+
+    const rapierWorld = new RapierPhysicsWorld3D(map);
+    const pStart3d = world2dTo3d(startX, startY, map.tileSize);
+    rapierWorld.addCharacter({
+      id: 'player',
+      x: pStart3d.x,
+      y: 0,
+      z: pStart3d.z,
+      radius: 0.35,
+      halfHeight: 0.25,
+    });
+
+    const isSafeZone = regionId === 'vila-inicial' || regionMeta.category === 'interior';
+    let wilds: WildPokemonInstance[] = isSafeZone
+      ? []
+      : spawnWildEcosystem(
+          this.session.state().seed,
+          map,
+          ['forest', 'clearing', 'riverbank'],
+          8,
+          startX,
+          startY,
+          128,
+        );
+
+    // Three.js Scene & Renderer
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(regionMeta.category === 'dungeon' ? 0x0f172a : 0x87ceeb);
+    scene.fog = new THREE.Fog(scene.background.getHex(), 16, 42);
+
+    const width = Math.max(container.clientWidth, 800);
+    const height = Math.max(container.clientHeight, 450);
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(width, height);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.innerHTML = '';
+    container.appendChild(renderer.domElement);
+
+    const camCtrl = new CameraController3D(width / height);
+    const hemi = new THREE.HemisphereLight(0xfef9c3, 0x1e3a2f, 0.85);
+    scene.add(hemi);
+    const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
+    dirLight.position.set(-10, 22, -8);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    scene.add(dirLight);
+
+    const world3d = buildWorld3D(map, regionMeta);
+    scene.add(world3d.group);
+
+    const vfx3d = new VfxEngine3D(scene);
+
+    // Player & Wild 3D GLB Models (Pokemon-3D-api local cache with articulated fallback)
+    const pDomain = resolveSpeciesMovementDomain(starter.pmdId);
+    const pElev = pDomain === 'flying' ? 0.42 : pDomain === 'floating' ? 0.25 : 0;
+    const playerRig = await instantiatePokemonModel3D(starter.nationalId, starter.pmdId, {
+      targetHeight: 0.95,
+      elevationY: pElev,
+    });
+    if (seq !== this.bootSeq) {
+      playerRig.dispose();
+      rapierWorld.dispose();
+      renderer.dispose();
+      return;
+    }
+    playerRig.root.position.set(pStart3d.x, 0, pStart3d.z);
+    scene.add(playerRig.root);
+
+    const wildRigs = new Map<string, PokemonRigInstance3D>();
+    await Promise.all(
+      wilds.map(async (w) => {
+        const wDomain = resolveSpeciesMovementDomain(w.pmdId);
+        const wElev = wDomain === 'flying' ? 0.42 : wDomain === 'floating' ? 0.25 : 0;
+        const rig = await instantiatePokemonModel3D(Number(w.pmdId), w.pmdId, {
+          targetHeight: 0.88,
+          elevationY: wElev,
+        });
+        if (seq !== this.bootSeq) {
+          rig.dispose();
+          return;
+        }
+        const p3 = world2dTo3d(w.x, w.y, map.tileSize);
+        rig.root.position.set(p3.x, 0, p3.z);
+        scene.add(rig.root);
+        wildRigs.set(w.instanceId, rig);
+      }),
+    );
+    if (seq !== this.bootSeq) return;
+
+    const projectileMeshes = new Map<string, THREE.Mesh>();
+    const projGeo = new THREE.SphereGeometry(0.16, 10, 10);
+
+    let playerProgression: ProgressionState = { level: 1, xp: 0, nextLevelXp: 80 };
+    let playerHp = starter.balancedStats.hp;
+    let playerMaxHp = starter.balancedStats.hp;
+    let playerInvulnUntilMs = 0;
+    let basicCooldownUntilMs = 0;
+    let specialCooldownUntilMs = 0;
+    let dodgeCooldownUntilMs = 0;
+    let selectedTargetId: string | null = null;
+    let defeatedCount = 0;
+    let attackSeq = 0;
+    let projectiles: ActiveProjectile[] = [];
+    const openedChests = new Set<string>();
+    let mouseWorldX: number | undefined;
+    let mouseWorldY: number | undefined;
+
+    const basicMove = findMoveById(starter.moves[0] ?? 'tackle')!;
+    const specialMove = findMoveById(starter.moves[1] ?? 'vine_whip')!;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code === 'Escape' && !e.repeat) this.pauseRequested.emit();
+      keyboard.setKey(e.code, true);
+    };
+    const onKeyUp = (e: KeyboardEvent) => keyboard.setKey(e.code, false);
+    const onBlur = () => keyboard.clear();
+    const onPointerMove = (e: PointerEvent) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const ndcX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const ndcY = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      const hit = camCtrl.screenToWorldXZ(ndcX, ndcY);
+      if (hit) {
+        mouseWorldX = hit.x * map.tileSize;
+        mouseWorldY = hit.z * map.tileSize;
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    renderer.domElement.addEventListener('pointermove', onPointerMove);
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            if (w > 0 && h > 0) {
+              renderer.setSize(w, h);
+              camCtrl.resize(w, h);
+            }
+          })
+        : null;
+    resizeObserver?.observe(container);
+
+    let rafId = 0;
+    let lastTimeMs = performance.now();
+    let lastHudEmitMs = 0;
+    let lastSource: ExplorationHudState['activeSource'] = 'neutral';
+    let lastSaveMs = 0;
+
+    const loop = (nowMs: number) => {
+      rafId = requestAnimationFrame(loop);
+      const deltaMs = Math.min(50, Math.max(1, nowMs - lastTimeMs));
+      lastTimeMs = nowMs;
+
+      if (this.paused()) {
+        renderer.render(scene, camCtrl.camera);
+        return;
+      }
+
+      const settings = this.settingsService.settings();
+      const captured = {
+        attack: false,
+        special: false,
+        dash: false,
+        targetNext: false,
+        interact: false,
+      };
+      const result = simulation.advance(deltaMs, (tick) => {
+        const kb = keyboard.sample(tick, nowMs);
+        const intent = inputRouter.arbitrate({
+          mode: settings.preferredInputMode,
+          tick,
+          nowMs,
+          paused: false,
+          trackingTtlMs: this.calibrationService.profile().trackingTimeoutMs,
+          keyboardIntent: kb,
+          keyboardActive: keyboard.hasActiveInput(),
+          visionIntent: this.visionRuntime.getLatestVisionIntent(),
+        });
+        lastSource = intent.source;
+        if (intent.actions.attack) captured.attack = true;
+        if (intent.actions.special) captured.special = true;
+        if (intent.actions.dash) captured.dash = true;
+        if (intent.actions.targetNext) captured.targetNext = true;
+        if (intent.actions.interact) captured.interact = true;
+        return intent;
+      });
+
+      const dtSec = deltaMs / 1000;
+      const px = result.current.x;
+      const py = result.current.y;
+      const p3 = world2dTo3d(px, py, map.tileSize);
+
+      // Sync Rapier kinematic ground query & character step
+      const currP3 = rapierWorld.moveCharacter(
+        'player',
+        p3.x - playerRig.root.position.x,
+        0,
+        p3.z - playerRig.root.position.z,
+      );
+      rapierWorld.step(dtSec);
+      const surfaceY = rapierWorld.raycastSurfaceY(currP3.x, currP3.z);
+      playerRig.root.position.set(p3.x, surfaceY, p3.z);
+      const facingRad = Math.atan2(
+        result.current.facing.includes('e') ? 1 : result.current.facing.includes('w') ? -1 : 0,
+        result.current.facing.includes('s') ? 1 : result.current.facing.includes('n') ? -1 : 0,
+      );
+      if (result.current.animState === 'walk') {
+        playerRig.visualPivot.rotation.y = facingRad;
+      }
+      playerRig.playState(result.current.animState === 'walk' ? 'walk' : 'idle');
+      playerRig.update(dtSec);
+
+      if (captured.targetNext) {
+        const alive = wilds.filter((w) => w.hp > 0);
+        if (alive.length > 0) {
+          const idx = alive.findIndex((w) => w.instanceId === selectedTargetId);
+          selectedTargetId = alive[(idx + 1) % alive.length]?.instanceId ?? null;
+        }
+      }
+      const activeTarget = selectNearestValidTarget(px, py, wilds, selectedTargetId, 240);
+      selectedTargetId = activeTarget?.instanceId ?? null;
+
+      if (captured.interact) {
+        const gx = Math.floor(px / map.tileSize);
+        const gy = Math.floor(py / map.tileSize);
+        for (const portal of map.portals) {
+          if (Math.abs(portal.tile.x - gx) <= 1 && Math.abs(portal.tile.y - gy) <= 1) {
+            this.regionChange.emit(portal.targetMapId as RegionMapId);
+            break;
+          }
+        }
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const key = `${gx + dx},${gy + dy}`;
+            if (map.tiles[gy + dy]?.[gx + dx] === 'chest' && !openedChests.has(key)) {
+              openedChests.add(key);
+              const mesh = world3d.chestMeshes.get(key);
+              if (mesh) mesh.scale.y = 0.65;
+              playerProgression = grantExperience(playerProgression, 25);
+              this.adventure.grantPokemonXp(25);
+              vfx3d.spawnBurst(gx + dx + 0.5, 0.5, gy + dy + 0.5, 'normal', 12);
+            }
+          }
+        }
+      }
+
+      const fireMove = (move: typeof basicMove) => {
+        const snap = createAttackDirectionSnapshot(`atk3d-${++attackSeq}`, move.id, {
+          attackerX: px,
+          attackerY: py,
+          facing: result.current.facing,
+          preferredMode: mouseWorldX !== undefined ? 'mouse' : activeTarget ? 'target' : 'facing',
+          mouseWorldX,
+          mouseWorldY,
+          targetX: activeTarget?.x,
+          targetY: activeTarget?.y,
+        });
+        playerRig.visualPivot.rotation.y = Math.atan2(snap.dirX, snap.dirY);
+        playerRig.playState('attack');
+        vfx3d.spawnBurst(p3.x + snap.dirX * 0.6, 0.5, p3.z + snap.dirY * 0.6, move.type, 16);
+        this.audio.playSfxTone(move.id === basicMove.id ? 420 : 560, 80);
+        projectiles.push(
+          createProjectile(
+            snap.attackId,
+            'player',
+            true,
+            move,
+            snap.emissionX,
+            snap.emissionY,
+            snap.dirX,
+            snap.dirY,
+          ),
+        );
+      };
+
+      if (captured.dash && nowMs >= dodgeCooldownUntilMs) {
+        dodgeCooldownUntilMs = nowMs + 900;
+        playerInvulnUntilMs = nowMs + 380;
+        vfx3d.spawnBurst(p3.x, 0.4, p3.z, 'normal', 10);
+      }
+      playerRig.visualPivot.position.y = pElev + (nowMs < playerInvulnUntilMs ? 0.12 : 0);
+      if (captured.attack && nowMs >= basicCooldownUntilMs) {
+        basicCooldownUntilMs = nowMs + basicMove.cooldownMs;
+        fireMove(basicMove);
+      }
+      if (captured.special && nowMs >= specialCooldownUntilMs) {
+        specialCooldownUntilMs = nowMs + specialMove.cooldownMs;
+        fireMove(specialMove);
+      }
+
+      // Step projectiles & hits
+      const nextProj: ActiveProjectile[] = [];
+      for (const p of projectiles) {
+        const next = stepProjectile(p, dtSec);
+        let mesh = projectileMeshes.get(p.attackId);
+        if (!mesh) {
+          mesh = new THREE.Mesh(projGeo, new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+          scene.add(mesh);
+          projectileMeshes.set(p.attackId, mesh);
+        }
+        const pp3 = world2dTo3d(next.x, next.y, map.tileSize);
+        mesh.position.set(pp3.x, 0.45, pp3.z);
+
+        let hitEnemy = next.remainingRangePx <= 0;
+        if (!hitEnemy) {
+          for (let i = 0; i < wilds.length; i++) {
+            const w = wilds[i]!;
+            if (w.hp <= 0) continue;
+            if (Math.hypot(w.x - next.x, w.y - next.y) <= 24) {
+              const hit = applyMoveHit(
+                {
+                  id: 'player',
+                  level: playerProgression.level,
+                  hp: playerHp,
+                  maxHp: playerMaxHp,
+                  attack: starter.balancedStats.attack,
+                  spAttack: starter.balancedStats.spAttack,
+                  defense: starter.balancedStats.defense,
+                  types: starter.types,
+                  x: px,
+                  y: py,
+                  invulnerableUntilMs: 0,
+                },
+                {
+                  id: w.instanceId,
+                  level: w.level,
+                  hp: w.hp,
+                  maxHp: w.maxHp,
+                  attack: w.attack,
+                  defense: w.defense,
+                  spDefense: w.spDefense,
+                  types: w.types,
+                  x: w.x,
+                  y: w.y,
+                  invulnerableUntilMs: 0,
+                },
+                p.move,
+                nowMs,
+                1,
+                true,
+              );
+              if (hit.hit) {
+                const fainted = hit.defenderHpAfter <= 0;
+                wilds[i] = {
+                  ...w,
+                  hp: hit.defenderHpAfter,
+                  provoked: true,
+                  combatState: fainted ? 'fainted' : 'recovering',
+                  respawnAtMs: fainted ? nowMs + 8000 : null,
+                };
+                const wp3 = world2dTo3d(w.x, w.y, map.tileSize);
+                vfx3d.spawnBurst(wp3.x, 0.5, wp3.z, p.move.type, 18);
+                if (fainted) {
+                  defeatedCount += 1;
+                  const xpAwarded = 24 + w.level * 12;
+                  const prevLv = playerProgression.level;
+                  playerProgression = grantExperience(playerProgression, xpAwarded);
+                  this.adventure.grantPokemonXp(xpAwarded);
+                  if (playerProgression.level > prevLv) {
+                    const ns = computeLevelStats(starter.balancedStats, playerProgression.level);
+                    playerMaxHp = ns.hp;
+                    playerHp = ns.hp;
+                  }
+                }
+              }
+              hitEnemy = true;
+              break;
+            }
+          }
+        }
+        if (!hitEnemy) {
+          nextProj.push(next);
+        } else {
+          scene.remove(mesh);
+          if (mesh.material instanceof THREE.Material) {
+            mesh.material.dispose();
+          }
+          projectileMeshes.delete(p.attackId);
+        }
+      }
+      projectiles = nextProj;
+
+      // Step wild AI & rigs
+      wilds = wilds.map((w) => {
+        if (w.hp <= 0) {
+          if (w.respawnAtMs !== null && nowMs >= w.respawnAtMs) {
+            return {
+              ...w,
+              hp: w.maxHp,
+              x: w.homeX,
+              y: w.homeY,
+              aiState: 'idle',
+              combatState: 'idle',
+              provoked: false,
+              respawnAtMs: null,
+            };
+          }
+          return w;
+        }
+        return stepWildPokemonAi(w, px, py, map, dtSec, nowMs).entity;
+      });
+      for (const w of wilds) {
+        const rig = wildRigs.get(w.instanceId);
+        if (!rig) continue;
+        rig.root.visible = w.hp > 0;
+        if (w.hp <= 0) continue;
+        const wp3 = world2dTo3d(w.x, w.y, map.tileSize);
+        rig.root.position.set(wp3.x, 0, wp3.z);
+        rig.playState(w.isMoving ? 'walk' : 'idle');
+        rig.update(dtSec);
+      }
+
+      vfx3d.update(dtSec, nowMs);
+      camCtrl.follow(p3.x, p3.z, settings.cameraZoom, 0.14);
+      renderer.render(scene, camCtrl.camera);
+
+      if (nowMs - lastHudEmitMs >= 50) {
+        lastHudEmitMs = nowMs;
+        this.hudChanged.emit({
+          x: Math.round(px),
+          y: Math.round(py),
+          facing: result.current.facing,
+          tick: result.current.tick,
+          activeSource: lastSource,
+          playerLevel: playerProgression.level,
+          playerHp,
+          playerMaxHp,
+          playerXp: playerProgression.xp,
+          playerNextXp: playerProgression.nextLevelXp,
+          defeatedCount,
+          basicCooldownPct: Math.max(
+            0,
+            Math.min(1, (basicCooldownUntilMs - nowMs) / basicMove.cooldownMs),
+          ),
+          specialCooldownPct: Math.max(
+            0,
+            Math.min(1, (specialCooldownUntilMs - nowMs) / specialMove.cooldownMs),
+          ),
+          target: activeTarget
+            ? {
+                instanceId: activeTarget.instanceId,
+                displayName: activeTarget.displayName,
+                level: activeTarget.level,
+                hp: activeTarget.hp,
+                maxHp: activeTarget.maxHp,
+              }
+            : null,
+          paused: this.paused(),
+        });
+      }
+
+      if (nowMs - lastSaveMs >= 3000) {
+        lastSaveMs = nowMs;
+        try {
+          localStorage.setItem(
+            SAVE_3D_KEY,
+            JSON.stringify({
+              regionId,
+              species: starter.pmdId,
+              x: Math.round(px),
+              y: Math.round(py),
+              level: playerProgression.level,
+              defeatedCount,
+            }),
+          );
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+    };
+
+    rafId = requestAnimationFrame(loop);
+
+    this.activeCleanup = () => {
+      cancelAnimationFrame(rafId);
+      resizeObserver?.disconnect();
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+      renderer.domElement.removeEventListener('pointermove', onPointerMove);
+      playerRig.dispose();
+      wildRigs.forEach((r) => r.dispose());
+      world3d.dispose();
+      vfx3d.dispose();
+      projGeo.dispose();
+      rapierWorld.dispose();
+      renderer.dispose();
+      unloadUnusedPokemonGlbs(30000);
+      container.innerHTML = '';
+    };
+  }
+}

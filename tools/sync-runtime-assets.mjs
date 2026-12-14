@@ -54,4 +54,18 @@ if (existsSync(vfxSrc)) {
   cpSync(vfxSrc, vfxDst, { recursive: true, force: true });
 }
 
+const assets3dSrc = resolve(repoRoot, 'assets/3d');
+const assets3dDst = resolve(repoRoot, 'apps/desktop/src/assets/3d');
+if (existsSync(assets3dSrc)) {
+  mkdirSync(assets3dDst, { recursive: true });
+  cpSync(assets3dSrc, assets3dDst, { recursive: true, force: true });
+}
+
+const dracoSrc = resolve(repoRoot, 'node_modules/three/examples/jsm/libs/draco/gltf');
+const dracoDst = resolve(repoRoot, 'apps/desktop/src/assets/draco');
+if (existsSync(dracoSrc)) {
+  mkdirSync(dracoDst, { recursive: true });
+  cpSync(dracoSrc, dracoDst, { recursive: true, force: true });
+}
+
 console.log('[sync-runtime-assets] Synced WASM, models, world tiles, SpriteCollab sprites, manifests, content, environment, and vfx.');

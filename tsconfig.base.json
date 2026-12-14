@@ -25,7 +25,9 @@
       "@pokemotion/asset-engine": ["./packages/asset-engine/src/index.ts"],
       "@pokemotion/world-engine": ["./packages/world-engine/src/index.ts"],
       "@pokemotion/battle-engine": ["./packages/battle-engine/src/index.ts"],
-      "@pokemotion/content-engine": ["./packages/content-engine/src/index.ts"]
+      "@pokemotion/content-engine": ["./packages/content-engine/src/index.ts"],
+      "@pokemotion/physics-3d": ["./packages/physics-3d/src/index.ts"],
+      "@pokemotion/renderer-3d": ["./packages/renderer-3d/src/index.ts"]
     }
   }
 }
