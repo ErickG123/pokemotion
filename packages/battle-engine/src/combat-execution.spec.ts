@@ -6,8 +6,10 @@ import {
   CombatExecutionController,
   evaluateBossPhaseTransition,
   isSegmentBlockedByWall,
+  resolveMoveEmissionSocket,
   resolveSpatialTargets,
 } from './combat-execution';
+import { applyMoveHit } from './index';
 
 describe('combat-execution (AUX-19)', () => {
   it('deduplicates commands and runs windup/active/recovery/completed + cancel/interrupt', () => {
@@ -123,5 +125,69 @@ describe('combat-execution (AUX-19)', () => {
     log.push({ timestampMs: 3, kind: 'fainted', actorId: 'player', targetId: 'w1' });
     expect(log.list().length).toBe(2);
     expect(log.list()[0]!.kind).toBe('hit');
+  });
+
+  it('resolves emission sockets, damage, immunity, dodge invulnerability and range checks (AUX-19.1)', () => {
+    const waterGun = findMoveById('water_gun')!;
+    const vineWhip = findMoveById('vine_whip')!;
+    const tackle = findMoveById('tackle')!;
+
+    expect(resolveMoveEmissionSocket(waterGun)).toBe('mouth');
+    expect(resolveMoveEmissionSocket(vineWhip)).toBe('bulb');
+    expect(resolveMoveEmissionSocket(tackle)).toBe('body');
+
+    const squirtle = {
+      id: 'player',
+      level: 5,
+      hp: 60,
+      maxHp: 60,
+      attack: 14,
+      defense: 14,
+      spAttack: 16,
+      spDefense: 14,
+      types: ['water'] as const,
+      x: 100,
+      y: 100,
+      invulnerableUntilMs: 0,
+    };
+    const caterpie = {
+      id: 'wild-1',
+      level: 3,
+      hp: 30,
+      maxHp: 30,
+      attack: 9,
+      defense: 9,
+      spDefense: 8,
+      types: ['bug'] as const,
+      x: 128,
+      y: 100,
+      invulnerableUntilMs: 0,
+    };
+    const ghostTarget = { ...caterpie, id: 'wild-ghost', types: ['ghost'] as const };
+
+    // Valid hit reduces HP cleanly and never goes negative
+    const hit = applyMoveHit(squirtle, caterpie, tackle, 1000, 0.5, false);
+    expect(hit.hit).toBe(true);
+    expect(hit.damage).toBeGreaterThan(0);
+    expect(hit.defenderHpAfter).toBe(caterpie.hp - hit.damage);
+
+    // Out-of-range melee tackle does not reduce HP
+    const farTarget = { ...caterpie, x: 400, y: 400 };
+    const outOfRange = applyMoveHit(squirtle, farTarget, tackle, 1000, 0.5, false);
+    expect(outOfRange.hit).toBe(false);
+    expect(outOfRange.defenderHpAfter).toBe(caterpie.hp);
+
+    // Normal move vs Ghost type deals 0 damage (immunity)
+    const immune = applyMoveHit(squirtle, ghostTarget, tackle, 1000, 0.5, false);
+    expect(immune.hit).toBe(true);
+    expect(immune.effectiveness).toBe(0);
+    expect(immune.damage).toBe(0);
+    expect(immune.defenderHpAfter).toBe(ghostTarget.hp);
+
+    // Invulnerable dodge prevents hit
+    const dodging = { ...caterpie, invulnerableUntilMs: 1500 };
+    const dodged = applyMoveHit(squirtle, dodging, waterGun, 1000, 0.5, false);
+    expect(dodged.hit).toBe(false);
+    expect(dodged.defenderHpAfter).toBe(dodging.hp);
   });
 });

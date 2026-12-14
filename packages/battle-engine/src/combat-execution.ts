@@ -209,6 +209,37 @@ export function evaluateBossPhaseTransition(
   return { nextPhase: currentPhase, transitioned: false };
 }
 
+export type RigEmissionSocket3D = 'mouth' | 'bulb' | 'tail' | 'body';
+
+export function resolveMoveEmissionSocket(
+  move: Pick<MoveDefinition, 'id' | 'type' | 'category'>,
+): RigEmissionSocket3D {
+  const id = move.id.toLowerCase();
+  if (
+    id.includes('water') ||
+    id.includes('ember') ||
+    id.includes('flame') ||
+    id.includes('fire_spin') ||
+    id.includes('bubble') ||
+    id.includes('bite') ||
+    id.includes('hyper_beam')
+  ) {
+    return 'mouth';
+  }
+  if (
+    id.includes('vine') ||
+    id.includes('razor_leaf') ||
+    id.includes('leech') ||
+    id.includes('solar')
+  ) {
+    return 'bulb';
+  }
+  if (id.includes('tail')) {
+    return 'tail';
+  }
+  return 'body';
+}
+
 export class CombatEventLog {
   private readonly entries: CombatLogEntry[] = [];
 

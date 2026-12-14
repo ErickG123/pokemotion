@@ -22,6 +22,44 @@
       />
     }
 
+    @if (hud().enemyBars?.length) {
+      <div class="enemy-bars-layer" aria-hidden="true">
+        @for (bar of hud().enemyBars!; track bar.instanceId) {
+          <div
+            class="enemy-float-bar"
+            [class.is-target]="bar.isTarget"
+            [style.left.px]="bar.screenX"
+            [style.top.px]="bar.screenY"
+            [attr.data-testid]="'enemy-bar-' + bar.instanceId"
+          >
+            <div class="enemy-bar-label">
+              <span>{{ bar.displayName }}</span>
+              <span>Nv.{{ bar.level }}</span>
+            </div>
+            <div class="bar-track enemy">
+              <div class="bar-fill enemy-hp" [style.width.%]="pct(bar.hp, bar.maxHp)"></div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @if (hud().combatFeedback?.length) {
+      <div class="combat-feedback-layer" aria-hidden="true">
+        @for (fb of hud().combatFeedback!; track fb.id) {
+          <div
+            class="combat-float-msg"
+            [class]="'combat-float-msg kind-' + fb.kind"
+            [style.left.px]="fb.screenX"
+            [style.top.px]="fb.screenY"
+            data-testid="combat-float-msg"
+          >
+            {{ fb.text }}
+          </div>
+        }
+      </div>
+    }
+
     <!-- Top-Left: Compact Party Card + Contextual Mission & Target -->
     <div class="hud-top-left-stack">
       <aside class="hud-top-left" aria-label="Party Status">
@@ -271,6 +309,25 @@
         <div>VFX Atlas: {{ insp.vfxTextureKey }} ({{ insp.vfxLoadState }})</div>
         <div>Tiles: {{ insp.renderedTiles }} · Fallbacks: {{ insp.fallbackCount }}</div>
         <div>Last Move: {{ insp.lastMoveId }} → VFX: {{ insp.lastVfxId }}</div>
+      </aside>
+    }
+
+    @if (inspectorOpen() && hud().combatInspector; as cinsp) {
+      <aside class="asset-inspector-panel combat-inspector-panel" data-testid="combat-inspector">
+        <strong>Combat Inspector (F8)</strong>
+        <div>Move: {{ cinsp.moveId }} ({{ cinsp.hitboxKind }}) · ID: {{ cinsp.attackId }}</div>
+        <div>Target: {{ cinsp.targetId ?? 'none' }} · Dist: {{ cinsp.distancePx }}px</div>
+        <div>Origin: {{ cinsp.origin }} · Dir: {{ cinsp.direction }}</div>
+        <div>
+          Hits: {{ cinsp.collisionsDetected }} · Dmg: {{ cinsp.appliedDamage }} ({{
+            cinsp.hpBefore ?? '-'
+          }}
+          → {{ cinsp.hpAfter ?? '-' }})
+        </div>
+        <div>VFX: {{ cinsp.vfxRequested }}</div>
+        @if (cinsp.failureReason) {
+          <div>Fail: {{ cinsp.failureReason }}</div>
+        }
       </aside>
     }
 

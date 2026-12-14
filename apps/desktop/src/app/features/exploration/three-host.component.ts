@@ -18,6 +18,8 @@ import {
   applyMoveHit,
   createProjectile,
   isSegmentBlockedByWall,
+  resolveMoveEmissionSocket,
+  resolveSpatialTargets,
   selectNearestValidTarget,
   stepProjectile,
 } from '@pokemotion/battle-engine';
@@ -78,7 +80,18 @@ import { AdventureStateService } from '../../core/progression/adventure-state.se
 import { GameSessionService } from '../../core/session/game-session.service';
 import { SettingsService } from '../../core/settings/settings.service';
 import { VisionRuntimeService } from '../../core/vision/vision-runtime.service';
-import { type ExplorationHudState } from './phaser-host.model';
+import {
+  type CombatFloatingFeedback,
+  type CombatInspectorSnapshot,
+  type EnemyScreenBar,
+  type ExplorationHudState,
+} from './phaser-host.model';
+import {
+  buildHitFeedbackEntries,
+  pointToSegmentDistance,
+  projectWorldToCss,
+  resolveElementColorHex,
+} from './three-combat.utils';
 import { SAVE_3D_STORAGE_KEY, buildObstaclesFromMap } from './three-host.utils';
 
 @Component({
@@ -280,17 +293,97 @@ export class ThreeHostComponent {
     const openedChests = new Set<string>();
     let mouseWorldX: number | undefined;
     let mouseWorldY: number | undefined;
+    let pointerAimActive = false;
+    let pointerAimExpiresMs = 0;
+    const wildAttackCooldowns = new Map<string, number>();
+    const activeImpactRings: Array<{
+      mesh: THREE.Mesh;
+      expiresAtMs: number;
+      maxScale: number;
+    }> = [];
+    const impactRingGeo = new THREE.RingGeometry(0.18, 0.38, 20);
+    impactRingGeo.rotateX(-Math.PI / 2);
+    const activeBeams: Array<{ mesh: THREE.Mesh; expiresAtMs: number }> = [];
+    const floatingFeedback: Array<CombatFloatingFeedback & { expiresAtMs: number }> = [];
+    let feedbackSeq = 0;
+    let lastCombatInspector: CombatInspectorSnapshot | null = null;
+    const tmpSocketPos = new THREE.Vector3();
+
+    const pushFeedback = (
+      entry: Omit<CombatFloatingFeedback, 'id'>,
+      durationMs = 950,
+      now = performance.now(),
+    ) => {
+      floatingFeedback.push({
+        ...entry,
+        id: `fb-${++feedbackSeq}`,
+        expiresAtMs: now + durationMs,
+      });
+      if (floatingFeedback.length > 14) {
+        floatingFeedback.shift();
+      }
+    };
+
+    const spawnVisualRing = (
+      wx: number,
+      wy: number,
+      wz: number,
+      elementType: string,
+      maxScale = 2.4,
+      now = performance.now(),
+    ) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: resolveElementColorHex(elementType),
+        transparent: true,
+        opacity: 0.9,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const ring = new THREE.Mesh(impactRingGeo, mat);
+      ring.position.set(wx, wy + 0.08, wz);
+      scene.add(ring);
+      activeImpactRings.push({ mesh: ring, expiresAtMs: now + 320, maxScale });
+    };
+
+    const spawnVisualBeam = (
+      sx: number,
+      sy: number,
+      sz: number,
+      dx: number,
+      dz: number,
+      lengthWorld: number,
+      elementType: string,
+      now = performance.now(),
+    ) => {
+      const len = Math.max(0.7, lengthWorld);
+      const geo = new THREE.CylinderGeometry(0.11, 0.22, len, 10);
+      geo.rotateX(Math.PI / 2);
+      const mat = new THREE.MeshBasicMaterial({
+        color: resolveElementColorHex(elementType),
+        transparent: true,
+        opacity: 0.82,
+        depthWrite: false,
+      });
+      const beam = new THREE.Mesh(geo, mat);
+      beam.position.set(sx + dx * (len * 0.5), sy, sz + dz * (len * 0.5));
+      beam.rotation.y = Math.atan2(dx, dz);
+      scene.add(beam);
+      activeBeams.push({ mesh: beam, expiresAtMs: now + 220 });
+    };
 
     const basicMove = findMoveById(starter.moves[0] ?? 'tackle')!;
     const specialMove = findMoveById(starter.moves[1] ?? 'vine_whip')!;
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.code === 'Escape' && !e.repeat) this.pauseRequested.emit();
+      if (e.code === 'Space' || e.code === 'KeyQ' || e.code === 'KeyE') {
+        pointerAimActive = false;
+      }
       keyboard.setKey(e.code, true);
     };
     const onKeyUp = (e: KeyboardEvent) => keyboard.setKey(e.code, false);
     const onBlur = () => keyboard.clear();
-    const onPointerMove = (e: PointerEvent) => {
+    const updatePointerWorld = (e: PointerEvent) => {
       const rect = renderer.domElement.getBoundingClientRect();
       const ndc = camCtrl.clientToNdc(e.clientX, e.clientY, rect);
       if (!ndc) return;
@@ -300,10 +393,22 @@ export class ThreeHostComponent {
         mouseWorldY = hit.z * map.tileSize;
       }
     };
+    const onPointerMove = (e: PointerEvent) => {
+      if (pointerAimActive) updatePointerWorld(e);
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      pointerAimActive = true;
+      pointerAimExpiresMs = performance.now() + 900;
+      updatePointerWorld(e);
+      keyboard.setKey('Space', true);
+      setTimeout(() => keyboard.setKey('Space', false), 60);
+    };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('blur', onBlur);
     renderer.domElement.addEventListener('pointermove', onPointerMove);
+    renderer.domElement.addEventListener('pointerdown', onPointerDown);
 
     const resizeObserver =
       typeof ResizeObserver !== 'undefined'
@@ -545,33 +650,214 @@ export class ThreeHostComponent {
         }
       }
 
-      const fireMove = (move: typeof basicMove) => {
+      const applyWildHitByPlayer = (
+        wIndex: number,
+        move: typeof basicMove,
+        attackId: string,
+        dirX: number,
+        dirY: number,
+        originX: number,
+        originY: number,
+      ) => {
+        const w = wilds[wIndex]!;
+        if (w.hp <= 0) return false;
+        const hpBefore = w.hp;
+        const rng = ((attackSeq * 37 + wIndex * 13) % 97) / 100;
+        const hit = applyMoveHit(
+          {
+            id: 'player',
+            level: playerProgression.level,
+            hp: playerHp,
+            maxHp: playerMaxHp,
+            attack: starter.balancedStats.attack,
+            spAttack: starter.balancedStats.spAttack,
+            defense: starter.balancedStats.defense,
+            types: starter.types,
+            x: originX,
+            y: originY,
+            invulnerableUntilMs: 0,
+          },
+          {
+            id: w.instanceId,
+            level: w.level,
+            hp: w.hp,
+            maxHp: w.maxHp,
+            attack: w.attack,
+            defense: w.defense,
+            spDefense: w.spDefense,
+            types: w.types,
+            x: w.x,
+            y: w.y,
+            invulnerableUntilMs: 0,
+          },
+          move,
+          nowMs,
+          rng,
+          true,
+        );
+        const wp3 = world2dTo3d(w.x, w.y, map.tileSize);
+        const wGroundY =
+          rapierWorld.getCharacterState(w.instanceId)?.groundAnchorY ??
+          sampleTerrain3D(map, wp3.x, wp3.z, regionSeed).height;
+        const proj = projectWorldToCss(
+          wp3.x,
+          wGroundY + 0.9,
+          wp3.z,
+          camCtrl.camera,
+          renderer.domElement.clientWidth || 1280,
+          renderer.domElement.clientHeight || 720,
+        );
+        if (proj.visible) {
+          for (const entry of buildHitFeedbackEntries(
+            hit,
+            proj.x,
+            proj.y,
+            `${attackId}-${wIndex}`,
+          )) {
+            pushFeedback(entry, 1000, nowMs);
+          }
+        }
+        if (hit.hit) {
+          const fainted = hit.defenderHpAfter <= 0;
+          combatLog.push({
+            timestampMs: nowMs,
+            kind: fainted ? 'fainted' : 'hit',
+            actorId: 'player',
+            targetId: w.instanceId,
+            moveId: move.id,
+            damage: hit.damage,
+          });
+          wilds[wIndex] = {
+            ...w,
+            hp: hit.defenderHpAfter,
+            provoked: true,
+            combatState: fainted ? 'fainted' : 'recovering',
+            respawnAtMs: fainted ? nowMs + 8000 : null,
+          };
+          const kbLen = Math.hypot(dirX, dirY) || 1;
+          rapierWorld.applyKnockback(
+            w.instanceId,
+            (dirX / kbLen) * 4.2,
+            (dirY / kbLen) * 4.2,
+            0.16,
+          );
+          const wildRig = wildRigs.get(w.instanceId);
+          if (wildRig) {
+            wildRig.playState(fainted ? 'faint' : 'hurt');
+          }
+          const mix = spatialAudio.computeSpatialMix(wp3.x, wGroundY + 0.4, wp3.z);
+          if (mix.audible) {
+            this.audio.playSpatialSfx(320, 75, mix.pan, mix.gain, 'sawtooth');
+          }
+          vfx3d.spawnMoveEffect(move.id, move.type, 'impact', wp3.x, wGroundY + 0.45, wp3.z);
+          spawnVisualRing(wp3.x, wGroundY, wp3.z, move.type, fainted ? 3.2 : 2.2, nowMs);
+          if (fainted) {
+            defeatedCount += 1;
+            const xpAwarded = 24 + w.level * 12;
+            const prevLv = playerProgression.level;
+            playerProgression = grantExperience(playerProgression, xpAwarded);
+            this.adventure.grantPokemonXp(xpAwarded);
+            if (proj.visible) {
+              pushFeedback(
+                { text: `+${xpAwarded} XP`, kind: 'xp', screenX: proj.x, screenY: proj.y - 40 },
+                1200,
+                nowMs,
+              );
+            }
+            if (playerProgression.level > prevLv) {
+              const ns = computeLevelStats(starter.balancedStats, playerProgression.level);
+              playerMaxHp = ns.hp;
+              playerHp = ns.hp;
+            }
+          }
+          lastCombatInspector = {
+            attackerId: 'player',
+            targetId: w.instanceId,
+            attackId,
+            moveId: move.id,
+            origin: `${originX.toFixed(0)},${originY.toFixed(0)}`,
+            direction: `${dirX.toFixed(2)},${dirY.toFixed(2)}`,
+            distancePx: Math.round(Math.hypot(w.x - originX, w.y - originY)),
+            hitboxKind: move.strategy,
+            hurtboxRadiusPx: Math.max(24, move.areaRadiusPx),
+            collisionsDetected: 1,
+            calculatedDamage: hit.damage,
+            appliedDamage: hpBefore - hit.defenderHpAfter,
+            hpBefore,
+            hpAfter: hit.defenderHpAfter,
+            vfxRequested: `${move.id}:${move.type}:impact`,
+            events: combatLog
+              .list()
+              .slice(-4)
+              .map((e) => `${e.kind}:${e.moveId ?? ''}${e.damage ? `(${e.damage})` : ''}`),
+            failureReason: null,
+          };
+          return true;
+        }
+        return false;
+      };
+
+      const fireMove = (move: typeof basicMove): boolean => {
         const ctxMode =
           camCtrl.inputPolicy === 'blocked' ? 'cutscene' : activeTarget ? 'combat' : 'exploration';
-        if (!gestureGate.evaluate(ctxMode, 'attack', nowMs, 90).allowed) return;
+        const gate = gestureGate.evaluate(ctxMode, 'attack', nowMs, 90);
+        if (!gate.allowed) {
+          lastCombatInspector = {
+            attackerId: 'player',
+            targetId: activeTarget?.instanceId ?? null,
+            attackId: 'rejected',
+            moveId: move.id,
+            origin: `${px.toFixed(0)},${py.toFixed(0)}`,
+            direction: '0,0',
+            distancePx: 0,
+            hitboxKind: move.strategy,
+            hurtboxRadiusPx: move.areaRadiusPx,
+            collisionsDetected: 0,
+            calculatedDamage: 0,
+            appliedDamage: 0,
+            hpBefore: activeTarget?.hp ?? null,
+            hpAfter: activeTarget?.hp ?? null,
+            vfxRequested: 'none',
+            events: [],
+            failureReason: gate.reason,
+          };
+          return false;
+        }
         const cmdId = `${move.id}-${Math.floor(nowMs / 80)}`;
-        if (!combatDeduper.tryAccept(cmdId)) return;
-        const snap = createAttackDirectionSnapshot(`atk3d-${++attackSeq}`, move.id, {
-          attackerX: px,
-          attackerY: py,
-          facing: result.current.facing,
-          preferredMode: mouseWorldX !== undefined ? 'mouse' : activeTarget ? 'target' : 'facing',
-          mouseWorldX,
-          mouseWorldY,
-          targetX: activeTarget?.x,
-          targetY: activeTarget?.y,
-        });
+        if (!combatDeduper.tryAccept(cmdId)) return false;
+
+        if (nowMs > pointerAimExpiresMs) pointerAimActive = false;
+        const snap = createAttackDirectionSnapshot(
+          `atk3d-${++attackSeq}`,
+          move.id,
+          {
+            attackerX: px,
+            attackerY: py,
+            facing: result.current.facing,
+            preferredMode:
+              pointerAimActive && mouseWorldX !== undefined
+                ? 'mouse'
+                : activeTarget
+                  ? 'target'
+                  : 'facing',
+            mouseWorldX,
+            mouseWorldY,
+            targetX: activeTarget?.x,
+            targetY: activeTarget?.y,
+          },
+          6,
+        );
         playerRig.visualPivot.rotation.y = Math.atan2(snap.dirX, snap.dirY);
+        playerRig.root.updateMatrixWorld(true);
+        const socketKey = resolveMoveEmissionSocket(move);
+        playerRig.attachments[socketKey].getWorldPosition(tmpSocketPos);
+        const emitX = tmpSocketPos.x || p3.x + snap.dirX * 0.4;
+        const emitY = tmpSocketPos.y || playerPhysState.groundAnchorY + 0.45;
+        const emitZ = tmpSocketPos.z || p3.z + snap.dirY * 0.4;
+
         playerAnimCtrl.triggerAttack(nowMs, 340);
         playerRig.playState('attack');
-        vfx3d.spawnMoveEffect(
-          move.id,
-          move.type,
-          'cast',
-          p3.x + snap.dirX * 0.6,
-          playerPhysState.groundAnchorY + 0.5,
-          p3.z + snap.dirY * 0.6,
-        );
+        vfx3d.spawnMoveEffect(move.id, move.type, 'cast', emitX, emitY, emitZ);
         combatLog.push({
           timestampMs: nowMs,
           kind: 'attack_started',
@@ -579,127 +865,147 @@ export class ThreeHostComponent {
           moveId: move.id,
         });
         this.audio.playSfxTone(move.id === basicMove.id ? 420 : 560, 80);
-        projectiles.push(
-          createProjectile(
-            snap.attackId,
-            'player',
-            true,
-            move,
-            snap.emissionX,
-            snap.emissionY,
-            snap.dirX,
-            snap.dirY,
-          ),
+
+        if (move.strategy === 'projectile') {
+          projectiles.push(
+            createProjectile(
+              snap.attackId,
+              'player',
+              true,
+              move,
+              snap.emissionX,
+              snap.emissionY,
+              snap.dirX,
+              snap.dirY,
+            ),
+          );
+          return true;
+        }
+
+        // Immediate 3D spatial hitbox for melee, directional beams/cones, and area moves
+        const lengthWorld = Math.max(1.2, move.rangePx / map.tileSize);
+        spawnVisualBeam(emitX, emitY, emitZ, snap.dirX, snap.dirY, lengthWorld, move.type, nowMs);
+
+        const candidates = wilds.map((w) => ({
+          id: w.instanceId,
+          teamId: 'wild' as const,
+          level: w.level,
+          hp: w.hp,
+          maxHp: w.maxHp,
+          attack: w.attack,
+          defense: w.defense,
+          spDefense: w.spDefense,
+          types: w.types,
+          x: w.x,
+          y: w.y,
+          invulnerableUntilMs: 0,
+        }));
+        const matched = resolveSpatialTargets(
+          {
+            id: 'player',
+            teamId: 'player',
+            level: playerProgression.level,
+            hp: playerHp,
+            maxHp: playerMaxHp,
+            attack: starter.balancedStats.attack,
+            spAttack: starter.balancedStats.spAttack,
+            defense: starter.balancedStats.defense,
+            types: starter.types,
+            x: px,
+            y: py,
+            invulnerableUntilMs: 0,
+          },
+          move,
+          snap.dirX,
+          snap.dirY,
+          candidates,
+          map,
         );
+
+        let hitCount = 0;
+        const hitSet = new Set(matched.map((m) => m.id));
+        for (let i = 0; i < wilds.length; i++) {
+          if (hitSet.has(wilds[i]!.instanceId)) {
+            if (applyWildHitByPlayer(i, move, snap.attackId, snap.dirX, snap.dirY, px, py)) {
+              hitCount += 1;
+            }
+          }
+        }
+        if (hitCount === 0) {
+          combatLog.push({
+            timestampMs: nowMs,
+            kind: 'missed',
+            actorId: 'player',
+            moveId: move.id,
+          });
+          lastCombatInspector = {
+            attackerId: 'player',
+            targetId: activeTarget?.instanceId ?? null,
+            attackId: snap.attackId,
+            moveId: move.id,
+            origin: `${px.toFixed(0)},${py.toFixed(0)}`,
+            direction: `${snap.dirX.toFixed(2)},${snap.dirY.toFixed(2)}`,
+            distancePx: activeTarget
+              ? Math.round(Math.hypot(activeTarget.x - px, activeTarget.y - py))
+              : 0,
+            hitboxKind: move.strategy,
+            hurtboxRadiusPx: Math.max(24, move.areaRadiusPx),
+            collisionsDetected: 0,
+            calculatedDamage: 0,
+            appliedDamage: 0,
+            hpBefore: activeTarget?.hp ?? null,
+            hpAfter: activeTarget?.hp ?? null,
+            vfxRequested: `${move.id}:${move.type}:cast`,
+            events: combatLog
+              .list()
+              .slice(-4)
+              .map((e) => `${e.kind}:${e.moveId ?? ''}`),
+            failureReason: activeTarget ? 'out_of_range_or_blocked' : 'no_target_in_hitbox',
+          };
+        }
+        return true;
       };
 
       playerRig.visualPivot.position.y =
         Math.max(pElev, playerPhysState.visualPivotY - playerPhysState.groundAnchorY) +
         (nowMs < playerInvulnUntilMs ? 0.12 : 0);
       if (captured.attack && nowMs >= basicCooldownUntilMs) {
-        basicCooldownUntilMs = nowMs + basicMove.cooldownMs;
-        fireMove(basicMove);
+        if (fireMove(basicMove)) {
+          basicCooldownUntilMs = nowMs + basicMove.cooldownMs;
+        }
       }
       if (captured.special && nowMs >= specialCooldownUntilMs) {
-        specialCooldownUntilMs = nowMs + specialMove.cooldownMs;
-        fireMove(specialMove);
+        if (fireMove(specialMove)) {
+          specialCooldownUntilMs = nowMs + specialMove.cooldownMs;
+        }
       }
 
-      // Step projectiles & hits
+      // Step projectiles & hits (continuous segment check prevents tunneling)
       const nextProj: ActiveProjectile[] = [];
       for (const p of projectiles) {
         const next = stepProjectile(p, dtSec);
         let mesh = projectileMeshes.get(p.attackId);
         if (!mesh) {
-          mesh = new THREE.Mesh(projGeo, new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+          mesh = new THREE.Mesh(
+            projGeo,
+            new THREE.MeshBasicMaterial({ color: resolveElementColorHex(p.move.type) }),
+          );
           scene.add(mesh);
           projectileMeshes.set(p.attackId, mesh);
         }
         const pp3 = world2dTo3d(next.x, next.y, map.tileSize);
-        mesh.position.set(pp3.x, 0.45, pp3.z);
+        const py3 = sampleTerrain3D(map, pp3.x, pp3.z, regionSeed).height + 0.45;
+        mesh.position.set(pp3.x, py3, pp3.z);
 
         let hitEnemy =
           next.remainingRangePx <= 0 || isSegmentBlockedByWall(map, p.x, p.y, next.x, next.y);
         if (!hitEnemy) {
+          const hitRadiusPx = Math.max(26, p.move.areaRadiusPx + 10);
           for (let i = 0; i < wilds.length; i++) {
             const w = wilds[i]!;
-            if (w.hp <= 0) continue;
-            if (Math.hypot(w.x - next.x, w.y - next.y) <= 24) {
-              const hit = applyMoveHit(
-                {
-                  id: 'player',
-                  level: playerProgression.level,
-                  hp: playerHp,
-                  maxHp: playerMaxHp,
-                  attack: starter.balancedStats.attack,
-                  spAttack: starter.balancedStats.spAttack,
-                  defense: starter.balancedStats.defense,
-                  types: starter.types,
-                  x: px,
-                  y: py,
-                  invulnerableUntilMs: 0,
-                },
-                {
-                  id: w.instanceId,
-                  level: w.level,
-                  hp: w.hp,
-                  maxHp: w.maxHp,
-                  attack: w.attack,
-                  defense: w.defense,
-                  spDefense: w.spDefense,
-                  types: w.types,
-                  x: w.x,
-                  y: w.y,
-                  invulnerableUntilMs: 0,
-                },
-                p.move,
-                nowMs,
-                1,
-                true,
-              );
-              if (hit.hit) {
-                const fainted = hit.defenderHpAfter <= 0;
-                combatLog.push({
-                  timestampMs: nowMs,
-                  kind: fainted ? 'fainted' : 'hit',
-                  actorId: 'player',
-                  targetId: w.instanceId,
-                  moveId: p.move.id,
-                  damage: hit.damage,
-                });
-                wilds[i] = {
-                  ...w,
-                  hp: hit.defenderHpAfter,
-                  provoked: true,
-                  combatState: fainted ? 'fainted' : 'recovering',
-                  respawnAtMs: fainted ? nowMs + 8000 : null,
-                };
-                const wp3 = world2dTo3d(w.x, w.y, map.tileSize);
-                const kbLen = Math.hypot(next.vx, next.vy) || 1;
-                rapierWorld.applyKnockback(
-                  w.instanceId,
-                  (next.vx / kbLen) * 4.5,
-                  (next.vy / kbLen) * 4.5,
-                  0.16,
-                );
-                const mix = spatialAudio.computeSpatialMix(wp3.x, 0.5, wp3.z);
-                if (mix.audible) {
-                  this.audio.playSpatialSfx(320, 75, mix.pan, mix.gain, 'sawtooth');
-                }
-                vfx3d.spawnMoveEffect(p.move.id, p.move.type, 'impact', wp3.x, 0.5, wp3.z);
-                if (fainted) {
-                  defeatedCount += 1;
-                  const xpAwarded = 24 + w.level * 12;
-                  const prevLv = playerProgression.level;
-                  playerProgression = grantExperience(playerProgression, xpAwarded);
-                  this.adventure.grantPokemonXp(xpAwarded);
-                  if (playerProgression.level > prevLv) {
-                    const ns = computeLevelStats(starter.balancedStats, playerProgression.level);
-                    playerMaxHp = ns.hp;
-                    playerHp = ns.hp;
-                  }
-                }
-              }
+            if (w.hp <= 0 || p.hitIds.includes(w.instanceId)) continue;
+            if (pointToSegmentDistance(w.x, w.y, p.x, p.y, next.x, next.y) <= hitRadiusPx) {
+              applyWildHitByPlayer(i, p.move, p.attackId, next.vx, next.vy, px, py);
               hitEnemy = true;
               break;
             }
@@ -759,6 +1065,129 @@ export class ThreeHostComponent {
         rig.root.position.set(wp3.x, wy, wp3.z);
         rig.playState(w.isMoving ? 'walk' : 'idle');
         rig.update(dtSec);
+
+        // Hostile wild Pokemon attack player when in melee range
+        const distToPlayerPx = Math.hypot(px - w.x, py - w.y);
+        const nextWildCd = wildAttackCooldowns.get(w.instanceId) ?? 0;
+        if (w.provoked && distToPlayerPx <= 44 && nowMs >= nextWildCd) {
+          wildAttackCooldowns.set(w.instanceId, nowMs + 1650);
+          rig.playState('attack');
+          const wildMove = findMoveById(w.moves[0] ?? 'tackle') ?? basicMove;
+          vfx3d.spawnMoveEffect(wildMove.id, wildMove.type, 'cast', wp3.x, wy + 0.4, wp3.z);
+          if (nowMs < playerInvulnUntilMs) {
+            const pProj = projectWorldToCss(
+              p3.x,
+              playerPhysState.groundAnchorY + 0.9,
+              p3.z,
+              camCtrl.camera,
+              renderer.domElement.clientWidth || 1280,
+              renderer.domElement.clientHeight || 720,
+            );
+            if (pProj.visible) {
+              pushFeedback(
+                { text: 'ESQUIVA!', kind: 'dodge', screenX: pProj.x, screenY: pProj.y },
+                800,
+                nowMs,
+              );
+            }
+          } else {
+            const enemyHit = applyMoveHit(
+              {
+                id: w.instanceId,
+                level: w.level,
+                hp: w.hp,
+                maxHp: w.maxHp,
+                attack: w.attack,
+                defense: w.defense,
+                types: w.types,
+                x: w.x,
+                y: w.y,
+                invulnerableUntilMs: 0,
+              },
+              {
+                id: 'player',
+                level: playerProgression.level,
+                hp: playerHp,
+                maxHp: playerMaxHp,
+                attack: starter.balancedStats.attack,
+                defense: starter.balancedStats.defense,
+                spDefense: starter.balancedStats.spDefense,
+                types: starter.types,
+                x: px,
+                y: py,
+                invulnerableUntilMs: playerInvulnUntilMs,
+              },
+              wildMove,
+              nowMs,
+              0.5,
+              false,
+            );
+            if (enemyHit.hit && enemyHit.damage > 0) {
+              playerHp = enemyHit.defenderHpAfter;
+              playerRig.playState('hurt');
+              spawnVisualRing(p3.x, playerPhysState.groundAnchorY, p3.z, wildMove.type, 1.8, nowMs);
+              const pProj = projectWorldToCss(
+                p3.x,
+                playerPhysState.groundAnchorY + 0.9,
+                p3.z,
+                camCtrl.camera,
+                renderer.domElement.clientWidth || 1280,
+                renderer.domElement.clientHeight || 720,
+              );
+              if (pProj.visible) {
+                pushFeedback(
+                  {
+                    text: `-${enemyHit.damage}`,
+                    kind: 'damage',
+                    screenX: pProj.x,
+                    screenY: pProj.y,
+                  },
+                  900,
+                  nowMs,
+                );
+              }
+              if (playerHp <= 0) {
+                const home3d = world2dTo3d(startX, startY, map.tileSize);
+                rapierWorld.setCharacterPosition('player', home3d.x, home3d.z);
+                playerHp = playerMaxHp;
+              }
+            }
+          }
+        }
+      }
+
+      for (let i = activeImpactRings.length - 1; i >= 0; i--) {
+        const ring = activeImpactRings[i]!;
+        const rem = ring.expiresAtMs - nowMs;
+        if (rem <= 0) {
+          scene.remove(ring.mesh);
+          if (ring.mesh.material instanceof THREE.Material) ring.mesh.material.dispose();
+          activeImpactRings.splice(i, 1);
+        } else {
+          const t = 1 - rem / 320;
+          const s = 0.6 + t * ring.maxScale;
+          ring.mesh.scale.set(s, s, s);
+          if (ring.mesh.material instanceof THREE.MeshBasicMaterial) {
+            ring.mesh.material.opacity = Math.max(0, 0.9 * (1 - t));
+          }
+        }
+      }
+      for (let i = activeBeams.length - 1; i >= 0; i--) {
+        const beam = activeBeams[i]!;
+        const rem = beam.expiresAtMs - nowMs;
+        if (rem <= 0) {
+          scene.remove(beam.mesh);
+          beam.mesh.geometry.dispose();
+          if (beam.mesh.material instanceof THREE.Material) beam.mesh.material.dispose();
+          activeBeams.splice(i, 1);
+        } else if (beam.mesh.material instanceof THREE.MeshBasicMaterial) {
+          beam.mesh.material.opacity = Math.max(0, 0.82 * (rem / 220));
+        }
+      }
+      for (let i = floatingFeedback.length - 1; i >= 0; i--) {
+        if (nowMs >= floatingFeedback[i]!.expiresAtMs) {
+          floatingFeedback.splice(i, 1);
+        }
       }
 
       const nextCamProfile = evolutionPending
@@ -811,6 +1240,38 @@ export class ThreeHostComponent {
 
       if (nowMs - lastHudEmitMs >= 50) {
         lastHudEmitMs = nowMs;
+        const canvasW = renderer.domElement.clientWidth || 1280;
+        const canvasH = renderer.domElement.clientHeight || 720;
+        const enemyBars: EnemyScreenBar[] = [];
+        for (const w of wilds) {
+          if (w.hp <= 0) continue;
+          const dist = Math.hypot(w.x - px, w.y - py);
+          if (dist > 280) continue;
+          const wp3 = world2dTo3d(w.x, w.y, map.tileSize);
+          const wy =
+            rapierWorld.getCharacterState(w.instanceId)?.groundAnchorY ??
+            sampleTerrain3D(map, wp3.x, wp3.z, regionSeed).height;
+          const screen = projectWorldToCss(
+            wp3.x,
+            wy + 1.05,
+            wp3.z,
+            camCtrl.camera,
+            canvasW,
+            canvasH,
+          );
+          if (!screen.visible) continue;
+          enemyBars.push({
+            instanceId: w.instanceId,
+            displayName: w.displayName,
+            level: w.level,
+            hp: w.hp,
+            maxHp: w.maxHp,
+            screenX: Math.round(screen.x),
+            screenY: Math.round(screen.y),
+            isTarget: activeTarget?.instanceId === w.instanceId,
+            statusLabel: w.provoked ? 'Hostil' : null,
+          });
+        }
         this.hudChanged.emit({
           x: Math.round(px),
           y: Math.round(py),
@@ -841,6 +1302,15 @@ export class ThreeHostComponent {
               }
             : null,
           paused: this.paused(),
+          enemyBars,
+          combatFeedback: floatingFeedback.map(({ id, text, kind, screenX, screenY }) => ({
+            id,
+            text,
+            kind,
+            screenX,
+            screenY,
+          })),
+          combatInspector: lastCombatInspector,
         });
       }
 
@@ -873,8 +1343,10 @@ export class ThreeHostComponent {
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
+      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
+      impactRingGeo.dispose();
       camCtrl.dispose();
       playerRig.dispose();
       wildRigs.forEach((r) => r.dispose());

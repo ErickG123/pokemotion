@@ -73,3 +73,4 @@
 
 - `docs/reports/AUX-29-final-report.md`, `AUX-29-handoff.md`, `SPEC-AUX-29-ui-ux-and-hud-overhaul.md`
 - `docs/reports/AUX-30-final-report.md`, `AUX-30-handoff.md`
+- `docs/reports/AUX-19.1-final-report.md`, `AUX-19.1-handoff.md`, `AUX-19.1-root-cause-analysis.md`, `SPEC-AUX-19.1-combat-runtime-3d.md`

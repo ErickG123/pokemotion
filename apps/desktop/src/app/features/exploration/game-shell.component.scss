@@ -500,3 +500,86 @@
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
 }
+
+.enemy-bars-layer,
+.combat-feedback-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 8;
+}
+
+.enemy-float-bar {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  width: 96px;
+  padding: 2px 5px;
+  border-radius: 6px;
+  background: rgba(12, 20, 17, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f8fafc;
+  font-size: 0.64rem;
+}
+
+.enemy-float-bar.is-target {
+  border-color: #facc15;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.45);
+}
+
+.enemy-bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25rem;
+  font-weight: 700;
+}
+
+.bar-track.enemy {
+  height: 5px;
+  margin-top: 2px;
+}
+
+.bar-fill.enemy-hp {
+  background: linear-gradient(90deg, #ef4444, #f97316);
+}
+
+.combat-float-msg {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  font-weight: 800;
+  font-size: 0.88rem;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+  color: #f8fafc;
+}
+
+.combat-float-msg.kind-crit {
+  color: #fde047;
+  font-size: 1rem;
+}
+
+.combat-float-msg.kind-super {
+  color: #4ade80;
+}
+
+.combat-float-msg.kind-resist,
+.combat-float-msg.kind-miss {
+  color: #94a3b8;
+}
+
+.combat-float-msg.kind-immune,
+.combat-float-msg.kind-dodge {
+  color: #38bdf8;
+}
+
+.combat-float-msg.kind-xp {
+  color: #a78bfa;
+}
+
+.combat-float-msg.kind-faint {
+  color: #f87171;
+}
+
+.combat-inspector-panel {
+  top: 11rem;
+  z-index: 15;
+}
