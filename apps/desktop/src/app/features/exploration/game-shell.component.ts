@@ -17,6 +17,12 @@ import { SettingsService } from '../../core/settings/settings.service';
 import { VisionRuntimeService } from '../../core/vision/vision-runtime.service';
 import { SpritePreviewComponent } from '../../shared/ui/sprite-preview/sprite-preview.component';
 import { WebcamOverlayComponent } from '../../shared/ui/webcam-overlay/webcam-overlay.component';
+import {
+  HUD_PROFILE_LABELS,
+  HUD_PROFILE_ORDER,
+  type HudPresentationProfile,
+  resolveHudVisibility,
+} from './hud-presentation.model';
 import { PhaserHostComponent } from './phaser-host.component';
 import { type ExplorationHudState } from './phaser-host.model';
 import { ThreeHostComponent } from './three-host.component';
@@ -53,6 +59,7 @@ export class GameShellComponent {
   readonly inspectorOpen = signal(false);
   readonly profileOpen = signal(false);
   readonly evolutionStatus = signal<string | null>(null);
+  readonly hudProfile = signal<HudPresentationProfile>('contextual');
   readonly rendererMode = signal<'2d' | '3d'>(
     typeof window !== 'undefined' &&
       new URLSearchParams(window.location.search).get('engine') === '3d'
@@ -84,6 +91,13 @@ export class GameShellComponent {
     target: null,
     paused: false,
   });
+  readonly hudVisibility = computed(() =>
+    resolveHudVisibility(this.hudProfile(), this.hud().target !== null),
+  );
+  readonly hudProfileLabel = computed(() => {
+    const entry = HUD_PROFILE_LABELS[this.hudProfile()];
+    return this.settings().language === 'pt-BR' ? entry.pt : entry.en;
+  });
 
   constructor() {
     void this.adventure.initialize().then(() => {
@@ -96,12 +110,25 @@ export class GameShellComponent {
       if (event.code === 'KeyP' && !event.repeat) {
         this.toggleProfile();
       }
+      if (event.code === 'KeyH' && !event.repeat) {
+        this.cycleHudProfile();
+      }
     };
     window.addEventListener('keydown', onShortcut);
     this.destroyRef.onDestroy(() => {
       window.removeEventListener('keydown', onShortcut);
       this.vision.stop();
     });
+  }
+
+  cycleHudProfile(): void {
+    const idx = HUD_PROFILE_ORDER.indexOf(this.hudProfile());
+    const next = HUD_PROFILE_ORDER[(idx + 1) % HUD_PROFILE_ORDER.length]!;
+    this.hudProfile.set(next);
+  }
+
+  setHudProfile(profile: HudPresentationProfile): void {
+    this.hudProfile.set(profile);
   }
 
   moveDisplayName(moveId: string): string {
@@ -113,6 +140,11 @@ export class GameShellComponent {
   toggleProfile(): void {
     this.profileOpen.update((v) => !v);
     this.evolutionStatus.set(null);
+  }
+
+  openProfileFromPause(): void {
+    this.paused.set(false);
+    this.profileOpen.set(true);
   }
 
   triggerEvolution(targetNationalId: number): void {
@@ -173,6 +205,14 @@ export class GameShellComponent {
 
   openCalibration(): void {
     void this.router.navigateByUrl('/calibration');
+  }
+
+  openSettings(): void {
+    void this.router.navigateByUrl('/settings');
+  }
+
+  openMoveDex(): void {
+    void this.router.navigateByUrl('/move-dex');
   }
 
   openGuide(): void {

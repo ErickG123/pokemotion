@@ -22,55 +22,85 @@
       />
     }
 
-    <!-- Top-Left: Game Party Card -->
-    <aside class="hud-top-left" aria-label="Party Status">
-      <img
-        [src]="'/assets/sprites/spritecollab/' + playerPokemon().pmdId + '/Portrait-Normal.png'"
-        [alt]="playerPokemon().displayName"
-        class="hud-portrait pm-pixel-canvas"
-      />
-      <div class="party-meta">
-        <div class="party-title">
-          <strong data-testid="hud-pokemon-name">{{ playerPokemon().displayName }}</strong>
-          <span data-testid="hud-pokemon-level">Nv. {{ playerPokemon().level }}</span>
-        </div>
-        <div class="bar-track">
-          <div class="bar-fill hp" [style.width.%]="pct(hud().playerHp, hud().playerMaxHp)"></div>
-        </div>
-        <div class="bar-track thin">
-          <div class="bar-fill xp" [style.width.%]="pct(hud().playerXp, hud().playerNextXp)"></div>
-        </div>
-      </div>
-    </aside>
-
-    @if (hud().target; as tgt) {
-      <aside class="hud-target-card" data-testid="hud-target-card">
-        <strong>{{ tgt.displayName }} (Nv. {{ tgt.level }})</strong>
-        <div class="bar-track">
-          <div class="bar-fill enemy" [style.width.%]="pct(tgt.hp, tgt.maxHp)"></div>
+    <!-- Top-Left: Compact Party Card + Contextual Mission & Target -->
+    <div class="hud-top-left-stack">
+      <aside class="hud-top-left" aria-label="Party Status">
+        <img
+          [src]="'/assets/sprites/spritecollab/' + playerPokemon().pmdId + '/Portrait-Normal.png'"
+          [alt]="playerPokemon().displayName"
+          class="hud-portrait pm-pixel-canvas"
+        />
+        <div class="party-meta">
+          <div class="party-title">
+            <strong data-testid="hud-pokemon-name">{{ playerPokemon().displayName }}</strong>
+            <span data-testid="hud-pokemon-level">Nv. {{ playerPokemon().level }}</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill hp" [style.width.%]="pct(hud().playerHp, hud().playerMaxHp)"></div>
+          </div>
+          <div class="hp-caption">
+            <span>HP {{ hud().playerHp }} / {{ hud().playerMaxHp }}</span>
+          </div>
+          <div class="bar-track thin">
+            <div
+              class="bar-fill xp"
+              [style.width.%]="pct(hud().playerXp, hud().playerNextXp)"
+            ></div>
+          </div>
         </div>
       </aside>
-    }
 
-    <!-- Top-Right: Region, Input Switcher & Pause -->
-    <aside class="hud-top-right" aria-label="Region and Controls">
-      <div class="region-box">
+      @if (hudVisibility().showMissionCard) {
+        <aside class="hud-mission-card" data-testid="hud-mission-card">
+          <span class="mission-kicker">MISSÃO ATUAL</span>
+          <strong>{{ 'exploration.objectiveExplore' | transloco }}</strong>
+        </aside>
+      }
+
+      @if (hud().target; as tgt) {
+        <aside class="hud-target-card" data-testid="hud-target-card">
+          <strong>{{ tgt.displayName }} (Nv. {{ tgt.level }})</strong>
+          <div class="bar-track">
+            <div class="bar-fill enemy" [style.width.%]="pct(tgt.hp, tgt.maxHp)"></div>
+          </div>
+        </aside>
+      }
+    </div>
+
+    <!-- Top-Center: Clean Region Pill (+ Debug telemetry only in Debug profile) -->
+    <div class="hud-top-center-stack">
+      <div class="region-pill">
         <strong data-testid="hud-region-name">{{ currentRegionName() }}</strong>
-        <select
-          class="region-select"
-          data-testid="region-selector"
-          [value]="currentRegionId()"
-          (change)="onRegionSelectEvent($event)"
-          aria-label="Region Selector"
-        >
-          @for (region of regions; track region.id) {
-            <option [value]="region.id">
-              {{ settings().language === 'pt-BR' ? region.namePt : region.nameEn }}
-            </option>
-          }
-        </select>
-        <span>{{ 'exploration.objectiveExplore' | transloco }}</span>
       </div>
+      @if (hudVisibility().showDebugTelemetry) {
+        <div class="debug-strip" data-testid="hud-debug-strip">
+          <span>Pos: {{ hud().x }}, {{ hud().y }}</span>
+          <span>Tick: {{ hud().tick }}</span>
+          <span>Src: {{ hud().activeSource }}</span>
+          <span>Defeated: {{ hud().defeatedCount }}</span>
+        </div>
+      }
+    </div>
+
+    <!-- Top-Right: Compact Region / Engine / Controls Utility Bar -->
+    <aside
+      class="hud-top-right"
+      [class.compact-hidden]="!hudVisibility().showMinimapControls"
+      aria-label="Region and Controls"
+    >
+      <select
+        class="region-select"
+        data-testid="region-selector"
+        [value]="currentRegionId()"
+        (change)="onRegionSelectEvent($event)"
+        aria-label="Region Selector"
+      >
+        @for (region of regions; track region.id) {
+          <option [value]="region.id">
+            {{ settings().language === 'pt-BR' ? region.namePt : region.nameEn }}
+          </option>
+        }
+      </select>
 
       <button
         type="button"
@@ -97,12 +127,21 @@
       <button
         type="button"
         class="hud-btn"
+        data-testid="hud-profile-cycle-btn"
+        (click)="cycleHudProfile()"
+      >
+        HUD: {{ hudProfileLabel() }}
+      </button>
+
+      <button
+        type="button"
+        class="hud-btn"
         data-testid="open-profile-btn"
         (click)="toggleProfile()"
       >
         Perfil (P)
         @if (hasReadyEvolution()) {
-          ★
+          *
         }
       </button>
 
@@ -128,64 +167,102 @@
     <!-- Hidden position telemetry for automated E2E verification -->
     <span class="sr-only" data-testid="exploration-hud-pos">{{ hud().x }}, {{ hud().y }}</span>
 
-    <!-- Bottom-Center: Action Bar -->
+    <!-- Bottom-Left: Input & Webcam Status Pill -->
+    @if (hudVisibility().showInputStatusPill) {
+      <aside class="hud-bottom-left" aria-label="Input Status">
+        <div class="status-pill">
+          <span
+            class="dot"
+            [class.active]="
+              visionState().state === 'ready' || settings().preferredInputMode === 'keyboard'
+            "
+          ></span>
+          <span>
+            {{
+              settings().preferredInputMode === 'keyboard'
+                ? 'Teclado ativo'
+                : 'Gestos · ' + visionState().state
+            }}
+          </span>
+        </div>
+
+        @if (settings().preferredInputMode !== 'keyboard') {
+          @if (
+            visionState().state === 'disabled' ||
+            visionState().state === 'error' ||
+            visionState().state === 'disconnected'
+          ) {
+            <div class="webcam-prompt" data-testid="webcam-required-prompt">
+              <p>{{ 'exploration.webcamPrompt' | transloco }}</p>
+              <div class="prompt-actions">
+                <button type="button" class="btn-gold" (click)="enableWebcam()">
+                  {{ 'camera.enableBtn' | transloco }}
+                </button>
+                <button type="button" class="btn-wood" (click)="openCalibration()">
+                  {{ 'calibration.openWizard' | transloco }}
+                </button>
+              </div>
+            </div>
+          } @else if (!previewCollapsed()) {
+            <pm-webcam-overlay
+              [showVideo]="settings().showWebcamPreview"
+              [showLandmarks]="settings().showLandmarksOverlay"
+            />
+          }
+
+          <div class="preview-controls">
+            <button
+              type="button"
+              class="btn-mini"
+              (click)="previewCollapsed.set(!previewCollapsed())"
+            >
+              {{ previewCollapsed() ? 'Show Cam' : 'Hide Cam' }}
+            </button>
+            @if (visionState().state !== 'disabled') {
+              <button type="button" class="btn-mini" (click)="stopWebcam()">Stop</button>
+            }
+          </div>
+        }
+      </aside>
+    }
+
+    <!-- Bottom-Center: Horizontal 4-Slot Skill Bar -->
     <nav class="hud-action-bar" aria-label="Moves">
-      <div class="action-slot">
+      <div class="action-slot active">
+        <span class="slot-num">1</span>
         <strong>Space / Fist</strong>
         <span>{{
           moveDisplayName(playerPokemon().equippedMoveIds[0] ?? starter().moves[0] ?? 'tackle')
         }}</span>
       </div>
       <div class="action-slot">
+        <span class="slot-num">2</span>
         <strong>Q / Palm</strong>
         <span>{{
           moveDisplayName(playerPokemon().equippedMoveIds[1] ?? starter().moves[1] ?? 'tackle')
         }}</span>
       </div>
-      <div class="action-slot"><strong>Shift / Peace</strong><span>Dash</span></div>
-      <div class="action-slot"><strong>Tab / Point</strong><span>Target</span></div>
+      <div class="action-slot">
+        <span class="slot-num">3</span>
+        <strong>Shift / Peace</strong>
+        <span>Dash</span>
+      </div>
+      <div class="action-slot">
+        <span class="slot-num">4</span>
+        <strong>Tab / Point</strong>
+        <span>Target</span>
+      </div>
     </nav>
 
-    <!-- Bottom-Right: Webcam & Landmarks Overlay -->
-    <aside class="hud-bottom-right">
-      @if (settings().preferredInputMode !== 'keyboard') {
-        @if (
-          visionState().state === 'disabled' ||
-          visionState().state === 'error' ||
-          visionState().state === 'disconnected'
-        ) {
-          <div class="webcam-prompt" data-testid="webcam-required-prompt">
-            <p>{{ 'exploration.webcamPrompt' | transloco }}</p>
-            <div class="prompt-actions">
-              <button type="button" class="btn-gold" (click)="enableWebcam()">
-                {{ 'camera.enableBtn' | transloco }}
-              </button>
-              <button type="button" class="btn-wood" (click)="openCalibration()">
-                {{ 'calibration.openWizard' | transloco }}
-              </button>
-            </div>
-          </div>
-        } @else if (!previewCollapsed()) {
-          <pm-webcam-overlay
-            [showVideo]="settings().showWebcamPreview"
-            [showLandmarks]="settings().showLandmarksOverlay"
-          />
-        }
-
-        <div class="preview-controls">
-          <button
-            type="button"
-            class="btn-mini"
-            (click)="previewCollapsed.set(!previewCollapsed())"
-          >
-            {{ previewCollapsed() ? 'Show Cam' : 'Hide Cam' }}
-          </button>
-          @if (visionState().state !== 'disabled') {
-            <button type="button" class="btn-mini" (click)="stopWebcam()">Stop</button>
-          }
-        </div>
-      }
-    </aside>
+    <!-- Bottom-Right: Quick Menu Access -->
+    @if (hudVisibility().showQuickMenuPill) {
+      <aside class="hud-bottom-right-pill">
+        <button type="button" class="quick-pill-btn" (click)="togglePause()">
+          <strong>Aventura</strong>
+          <span>Esc · Menu</span>
+        </button>
+      </aside>
+    }
 
     @if (inspectorOpen() && hud().assetInspector; as insp) {
       <aside class="asset-inspector-panel" data-testid="runtime-asset-inspector">
@@ -282,21 +359,59 @@
         data-testid="exploration-pause-modal"
       >
         <div class="pause-card">
-          <h2>{{ 'exploration.paused' | transloco }}</h2>
+          <header class="pause-head">
+            <h2>Aventura</h2>
+            <span>{{ currentRegionName() }}</span>
+          </header>
+
+          <div class="pause-hero">
+            <img
+              [src]="
+                '/assets/sprites/spritecollab/' + playerPokemon().pmdId + '/Portrait-Normal.png'
+              "
+              [alt]="playerPokemon().displayName"
+              class="pause-portrait pm-pixel-canvas"
+            />
+            <div class="pause-hero-meta">
+              <strong>{{ playerPokemon().displayName }}</strong>
+              <span>
+                Nível {{ playerPokemon().level }} · {{ playerPokemon().types.join(' / ') }}
+              </span>
+              <div class="bar-track">
+                <div
+                  class="bar-fill hp"
+                  [style.width.%]="pct(hud().playerHp, hud().playerMaxHp)"
+                ></div>
+              </div>
+              <small>HP {{ hud().playerHp }} / {{ hud().playerMaxHp }}</small>
+            </div>
+          </div>
+
+          <div class="pause-grid">
+            <button type="button" class="grid-tile" (click)="openProfileFromPause()">
+              Equipe &amp; Perfil
+            </button>
+            <button type="button" class="grid-tile" (click)="openMoveDex()">Golpes</button>
+            <button type="button" class="grid-tile" (click)="cycleHudProfile()">
+              HUD: {{ hudProfileLabel() }}
+            </button>
+            <button type="button" class="grid-tile" (click)="openGuide()">Guia de gestos</button>
+            <button type="button" class="grid-tile" (click)="openCalibration()">Calibração</button>
+            <button type="button" class="grid-tile" (click)="openSettings()">Configurações</button>
+          </div>
+
           <button
             type="button"
-            class="btn-primary"
+            class="btn-primary resume-cta"
             data-testid="exploration-resume-btn"
             (click)="togglePause()"
           >
             {{ 'exploration.resume' | transloco }}
           </button>
-          <button type="button" class="btn-secondary" (click)="openCalibration()">
-            {{ 'calibration.openWizard' | transloco }}
-          </button>
+
           <button
             type="button"
-            class="btn-secondary"
+            class="btn-secondary exit-cta"
             data-testid="exploration-exit-btn"
             (click)="exitToMenu()"
           >

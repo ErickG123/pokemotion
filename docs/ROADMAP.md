@@ -62,3 +62,5 @@
 | AUX-27 | Telemetria p50/p95/p99, Qualidade Adaptativa com Histerese e Lifecycle/Context Recovery | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-27-final-report.md](reports/AUX-27-final-report.md) |
 
 | AUX-28 | Auditoria Global RC Experimental 3D (`40` suítes Vitest, `9` testes Rust, E2E Web, Matriz 2D vs 3D) | PASS (Web/Vitest/Rust PASS; Webcam física & Tauri bundle NOT RUN) | [AUX-28-final-report.md](reports/AUX-28-final-report.md) |
+
+| AUX-29 | Menu Principal Imersivo, HUD Modular (4 Perfis) e Menu de Pausa Fiel aos Mockups | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-29-final-report.md](reports/AUX-29-final-report.md) |

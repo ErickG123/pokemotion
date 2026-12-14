@@ -5,11 +5,12 @@ import { PlatformService } from '../../core/platform/platform.service';
 import { EnvironmentService } from '../../core/runtime/environment.service';
 import { SaveService } from '../../core/save/save.service';
 import { SettingsService } from '../../core/settings/settings.service';
+import { SpritePreviewComponent } from '../../shared/ui/sprite-preview/sprite-preview.component';
 import { StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge.component';
 
 @Component({
   selector: 'pm-home',
-  imports: [TranslocoPipe, StatusBadgeComponent],
+  imports: [TranslocoPipe, StatusBadgeComponent, SpritePreviewComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

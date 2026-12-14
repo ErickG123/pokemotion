@@ -1,15 +1,21 @@
-<main class="home-container">
-  <section class="title-card">
-    <header class="title-header">
-      <h1>{{ 'app.title' | transloco }}</h1>
-      <p class="subtitle">{{ 'app.subtitle' | transloco }}</p>
-      <div class="meta-badges">
-        <pm-status-badge
-          [label]="(env().runtime === 'tauri' ? 'env.runtimeTauri' : 'env.runtimeWeb') | transloco"
-          [tone]="env().runtime === 'tauri' ? 'ok' : 'neutral'"
-        />
-        <pm-status-badge [label]="'env.keyboardReady' | transloco" tone="ok" />
-      </div>
+<main class="home-stage">
+  <!-- Full-screen scenic forest backdrop inspired by main-menu mockup -->
+  <div class="scenic-backdrop" aria-hidden="true">
+    <div class="hill hill-back"></div>
+    <div class="hill hill-mid"></div>
+    <div class="forest-path"></div>
+    <div class="tree-cluster tree-a"></div>
+    <div class="tree-cluster tree-b"></div>
+    <div class="tree-cluster tree-c"></div>
+    <div class="hero-pokemon">
+      <pm-sprite-preview pmdId="0001" animation="Walk" direction="sw" [sizePx]="96" [scale]="3" />
+    </div>
+  </div>
+
+  <div class="left-scrim">
+    <header class="brand-header">
+      <h1 class="brand-title">{{ 'app.title' | transloco }}</h1>
+      <p class="brand-kicker">3D ADVENTURE</p>
     </header>
 
     <nav class="menu-nav" aria-label="Main Menu">
@@ -19,6 +25,7 @@
         data-testid="menu-new-game"
         (click)="navigateTo('/starter-select')"
       >
+        <span class="caret" aria-hidden="true">&gt;</span>
         {{ 'menu.newGame' | transloco }}
       </button>
 
@@ -29,6 +36,7 @@
           data-testid="menu-continue"
           [disabled]="!hasSave()"
           [attr.aria-describedby]="!hasSave() ? 'continue-reason' : null"
+          (click)="navigateTo('/play')"
         >
           {{ 'menu.continue' | transloco }}
         </button>
@@ -42,19 +50,19 @@
       <button
         type="button"
         class="menu-btn"
-        data-testid="menu-settings"
-        (click)="navigateTo('/settings')"
+        data-testid="menu-guide"
+        (click)="navigateTo('/guide')"
       >
-        {{ 'menu.settings' | transloco }}
+        {{ 'menu.guide' | transloco }}
       </button>
 
       <button
         type="button"
         class="menu-btn"
-        data-testid="menu-guide"
-        (click)="navigateTo('/guide')"
+        data-testid="menu-settings"
+        (click)="navigateTo('/settings')"
       >
-        {{ 'menu.guide' | transloco }}
+        {{ 'menu.settings' | transloco }}
       </button>
 
       <button
@@ -69,42 +77,54 @@
       <button
         type="button"
         class="menu-btn"
-        data-testid="menu-assets"
-        (click)="navigateTo('/assets-viewer')"
-      >
-        {{ 'menu.assets' | transloco }}
-      </button>
-
-      <button
-        type="button"
-        class="menu-btn"
-        data-testid="menu-diagnostics"
-        (click)="navigateTo('/diagnostics')"
-      >
-        {{ 'menu.diagnostics' | transloco }}
-      </button>
-
-      <button
-        type="button"
-        class="menu-btn"
         data-testid="menu-credits"
         (click)="navigateTo('/credits')"
       >
         {{ 'menu.credits' | transloco }}
       </button>
 
-      <button
-        type="button"
-        class="menu-btn danger"
-        data-testid="menu-exit"
-        (click)="exitApplication()"
-      >
-        {{ 'menu.exit' | transloco }}
-      </button>
+      <div class="utility-row">
+        <button
+          type="button"
+          class="menu-btn subtle"
+          data-testid="menu-assets"
+          (click)="navigateTo('/assets-viewer')"
+        >
+          {{ 'menu.assets' | transloco }}
+        </button>
+        <button
+          type="button"
+          class="menu-btn subtle"
+          data-testid="menu-diagnostics"
+          (click)="navigateTo('/diagnostics')"
+        >
+          {{ 'menu.diagnostics' | transloco }}
+        </button>
+        <button
+          type="button"
+          class="menu-btn subtle danger"
+          data-testid="menu-exit"
+          (click)="exitApplication()"
+        >
+          {{ 'menu.exit' | transloco }}
+        </button>
+      </div>
     </nav>
 
-    @if (exitNotice()) {
-      <p class="exit-notice" data-testid="web-exit-notice">{{ 'app.webExitNotice' | transloco }}</p>
-    }
-  </section>
+    <footer class="stage-footer">
+      <span class="exp-label">Versão experimental 3D</span>
+      <div class="meta-badges">
+        <pm-status-badge
+          [label]="(env().runtime === 'tauri' ? 'env.runtimeTauri' : 'env.runtimeWeb') | transloco"
+          [tone]="env().runtime === 'tauri' ? 'ok' : 'neutral'"
+        />
+        <pm-status-badge [label]="'env.keyboardReady' | transloco" tone="ok" />
+      </div>
+      @if (exitNotice()) {
+        <p class="exit-notice" data-testid="exit-notice">
+          {{ 'menu.webExitNotice' | transloco }}
+        </p>
+      }
+    </footer>
+  </div>
 </main>
