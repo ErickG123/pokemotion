@@ -288,6 +288,22 @@ export const SEMANTIC_TERRAIN_CATALOG: readonly SemanticTerrainEntry[] = [
     category: 'prop',
     overlayOnGround: 'ruin_floor',
   },
+  {
+    id: 'terrain.cliff.face',
+    tileKind: 'cliff',
+    frameIndex: 128,
+    walkable: false,
+    sourceId: 'pokemotion-original-env-v3',
+    category: 'wall',
+  },
+  {
+    id: 'terrain.cliff.stairs',
+    tileKind: 'cliff_stairs',
+    frameIndex: 129,
+    walkable: true,
+    sourceId: 'pokemotion-original-env-v3',
+    category: 'ground',
+  },
 ];
 
 export const SEMANTIC_TERRAIN_BY_TILE_KIND: Readonly<Record<string, SemanticTerrainEntry>> =

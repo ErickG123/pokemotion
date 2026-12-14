@@ -33,7 +33,9 @@ export type TileKind =
   | 'ruin_pillar'
   | 'chest'
   | 'sign'
-  | 'cave_door';
+  | 'cave_door'
+  | 'cliff'
+  | 'cliff_stairs';
 
 export interface GridPoint {
   readonly x: number;
@@ -378,6 +380,7 @@ export function createFlorestaVerdejanteMap(seed = 2002): FlorestaVerdejanteMap 
 export type RegionMapId =
   | 'vila-inicial'
   | 'floresta-verdejante'
+  | 'floresta-verdejante-25d-ref'
   | 'clareira-dos-ventos'
   | 'rio-cristalino'
   | 'caverna-rochosa'
@@ -414,6 +417,13 @@ export const REGION_CATALOG: readonly RegionMetadata[] = [
     category: 'biome',
     namePt: 'Floresta Verdejante',
     nameEn: 'Verdant Forest',
+    baseGround: 'grass',
+  },
+  {
+    id: 'floresta-verdejante-25d-ref',
+    category: 'biome',
+    namePt: 'Floresta Verdejante (Ref. 2.5D)',
+    nameEn: 'Verdant Forest (2.5D Ref)',
     baseGround: 'grass',
   },
   {
@@ -686,6 +696,34 @@ function createThemedBiomeMap(
 
 export function createRegionMap(regionId: RegionMapId, seed = 2002): WorldMapDefinition {
   if (regionId === 'floresta-verdejante') return createFlorestaVerdejanteMap(seed);
+  if (regionId === 'floresta-verdejante-25d-ref') {
+    const base = createFlorestaVerdejanteMap(seed);
+    const tiles = base.tiles.map((r) => [...r]);
+    const solidGrid = base.solidGrid.map((r) => [...r]);
+    tiles[9]![9] = 'sign';
+    solidGrid[9]![9] = true;
+    tiles[8]![12] = 'chest';
+    solidGrid[8]![12] = true;
+    tiles[7]![11] = 'ruin_pillar';
+    solidGrid[7]![11] = true;
+    // Elevated plateau at x = 20..25, y = 4..6 with 3/4 cliff face at y = 6 and navigable cliff_stairs at (22, 6)
+    for (let x = 20; x <= 25; x++) {
+      tiles[6]![x] = x === 22 ? 'cliff_stairs' : 'cliff';
+      solidGrid[6]![x] = x !== 22;
+      tiles[5]![x] = 'grass';
+      solidGrid[5]![x] = false;
+    }
+    tiles[5]![24] = 'chest';
+    solidGrid[5]![24] = true;
+    tiles[10]![27] = 'stairs';
+    solidGrid[10]![27] = false;
+    return {
+      ...base,
+      id: 'floresta-verdejante-25d-ref',
+      tiles,
+      solidGrid,
+    };
+  }
   if (regionId === 'vila-inicial') return createVillageMap();
   if (regionId === 'caverna-rochosa' || regionId === 'dungeon_1')
     return generateProceduralDungeon(seed, 1, 30, 20);
@@ -927,3 +965,4 @@ export function generateProceduralDungeon(
 
 export * from './autotile';
 export * from './terrain-catalog';
+export * from './biome-atmosphere';

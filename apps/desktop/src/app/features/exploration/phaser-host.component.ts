@@ -23,12 +23,16 @@ import {
 } from '@pokemotion/battle-engine';
 import {
   type AimMode,
+  type CanopyOccluder,
   type ObstacleBox,
   type ProgressionState,
   type WildPokemonInstance,
+  computeDeterministicDepth,
   createAttackDirectionSnapshot,
+  evaluateCanopyOcclusion,
   grantExperience,
   resolveGroundAnchor,
+  resolveSpeciesMovementDomain,
   spawnWildEcosystem,
   stepWildPokemonAi,
 } from '@pokemotion/game-domain';
@@ -45,6 +49,7 @@ import {
   computeCardinalMask4,
   createRegionMap,
   getSemanticTerrainForTile,
+  resolveBiomeAtmosphere,
 } from '@pokemotion/world-engine';
 import { AudioMixerService } from '../../core/audio/audio-mixer.service';
 import { CalibrationService } from '../../core/calibration/calibration.service';
@@ -196,6 +201,11 @@ export class PhaserHostComponent {
 
     let debugEnabled = false;
     let debugGraphics: Phaser.GameObjects.Graphics | null = null;
+    let anchorDebugGraphics: Phaser.GameObjects.Graphics | null = null;
+    const isRef25d = regionId === 'floresta-verdejante-25d-ref';
+    const occluders: CanopyOccluder[] = [];
+    const occluderSprites = new Map<string, Phaser.GameObjects.Image>();
+    let activeOccluded = new Set<string>();
     const chestSprites = new Map<string, Phaser.GameObjects.Image>();
     const openedChests = new Set<string>();
     const onRegionPortal = (targetId: RegionMapId) => this.regionChange.emit(targetId);
@@ -225,6 +235,7 @@ export class PhaserHostComponent {
       if (event.code === 'F3' && !event.repeat) {
         debugEnabled = !debugEnabled;
         debugGraphics?.setVisible(debugEnabled);
+        anchorDebugGraphics?.setVisible(debugEnabled);
         return;
       }
       keyboard.setKey(event.code, true);
@@ -244,6 +255,7 @@ export class PhaserHostComponent {
       {
         sprite: Phaser.GameObjects.Sprite;
         shadow: Phaser.GameObjects.Ellipse;
+        elevationPx: number;
         hpBg: Phaser.GameObjects.Rectangle;
         hpFill: Phaser.GameObjects.Rectangle;
         prepRing: Phaser.GameObjects.Arc;
@@ -265,7 +277,13 @@ export class PhaserHostComponent {
     let mouseWorldY: number | undefined;
     let activeAimMode: AimMode = 'facing';
     let aimReticle: Phaser.GameObjects.Arc | null = null;
-    const playerAnchor = resolveGroundAnchor(startX, startY, 'terrestrial');
+    const playerAnchor = resolveGroundAnchor(
+      startX,
+      startY,
+      resolveSpeciesMovementDomain(starter.pmdId),
+      1,
+      starter.pmdId,
+    );
 
     class FlorestaEcosystemScene extends Phaser.Scene {
       constructor() {
@@ -380,10 +398,19 @@ export class PhaserHostComponent {
               if (pixelHoleActive) {
                 const treeFrame = 61 + ((gx + gy) % 3);
                 this.add.ellipse(wx, wy + 8, 24, 10, 0x05090e, 0.35).setDepth(wy - 1);
-                this.add
+                const treeImg = this.add
                   .image(wx, wy - 6, WORLD_TEXTURE_KEY, treeFrame)
-                  .setScale(2.5)
+                  .setScale(isRef25d ? 2 : 2.5)
                   .setDepth(wy + 32);
+                const treeOccId = `tree-${gx}-${gy}`;
+                occluders.push({
+                  id: treeOccId,
+                  baseX: wx,
+                  baseY: wy + 8,
+                  halfWidth: 22,
+                  topHeight: 40,
+                });
+                occluderSprites.set(treeOccId, treeImg);
               } else {
                 this.add.image(wx, wy, WORLD_TEXTURE_KEY, 56).setScale(2).setDepth(wy);
                 this.add
@@ -420,6 +447,9 @@ export class PhaserHostComponent {
               const semantic = getSemanticTerrainForTile(kind);
               if (semantic.overlayOnGround) {
                 drawBaseGround(gx, gy, wx, wy);
+                if (isRef25d) {
+                  this.add.ellipse(wx, wy + 10, 22, 8, 0x05090e, 0.32).setDepth(wy - 1);
+                }
               }
               const obj = this.add
                 .image(wx, wy, WORLD_TEXTURE_KEY, semantic.frameIndex)
@@ -428,8 +458,33 @@ export class PhaserHostComponent {
               if (kind === 'chest') {
                 chestSprites.set(`${gx},${gy}`, obj);
               }
+              if (kind === 'ruin_pillar') {
+                const pId = `pillar-${gx}-${gy}`;
+                occluders.push({
+                  id: pId,
+                  baseX: wx,
+                  baseY: wy + 10,
+                  halfWidth: 18,
+                  topHeight: 32,
+                });
+                occluderSprites.set(pId, obj);
+              }
             }
           }
+        }
+
+        const atmosphere = resolveBiomeAtmosphere(regionId, 'medium', getSettings().reducedMotion);
+        if (atmosphere.ambientAlpha > 0) {
+          this.add
+            .rectangle(
+              worldWidth / 2,
+              worldHeight / 2,
+              worldWidth,
+              worldHeight,
+              atmosphere.ambientTintHex,
+              atmosphere.ambientAlpha,
+            )
+            .setDepth(8500);
         }
 
         debugGraphics = this.add.graphics();
@@ -439,6 +494,9 @@ export class PhaserHostComponent {
         }
         debugGraphics.setVisible(debugEnabled);
         debugGraphics.setDepth(9999);
+        anchorDebugGraphics = this.add.graphics();
+        anchorDebugGraphics.setVisible(debugEnabled);
+        anchorDebugGraphics.setDepth(10000);
 
         for (let row = 0; row < 24; row++) {
           const key = `vfx-row-${row}`;
@@ -492,16 +550,17 @@ export class PhaserHostComponent {
         currentAnimKey = `${starter.pmdId}-idle-s`;
 
         for (const w of wilds) {
-          const wAnchor = resolveGroundAnchor(w.x, w.y, 'terrestrial');
+          const wDomain = resolveSpeciesMovementDomain(w.pmdId);
+          const wAnchor = resolveGroundAnchor(w.x, w.y, wDomain, 1, w.pmdId);
           const shadow = this.add.ellipse(
             w.x,
-            w.y + 1,
+            w.y,
             wAnchor.shadowWidth,
             wAnchor.shadowHeight,
             0x05090e,
             0.4,
           );
-          const sprite = this.add.sprite(w.x, w.y, `sp-${w.pmdId}-idle`, 0);
+          const sprite = this.add.sprite(w.x, w.y - wAnchor.elevationPx, `sp-${w.pmdId}-idle`, 0);
           sprite.setOrigin(wAnchor.originX, wAnchor.originY);
           sprite.play(`${w.pmdId}-idle-s`);
           const hpBg = this.add.rectangle(w.x, w.y - 26, 28, 4, 0x0f1722, 0.9);
@@ -509,7 +568,14 @@ export class PhaserHostComponent {
           const prepRing = this.add.circle(w.x, w.y, 22);
           prepRing.setStrokeStyle(2, 0xef4444, 0.9);
           prepRing.setVisible(false);
-          wildVisuals.set(w.instanceId, { sprite, shadow, hpBg, hpFill, prepRing });
+          wildVisuals.set(w.instanceId, {
+            sprite,
+            shadow,
+            elevationPx: wAnchor.elevationPx,
+            hpBg,
+            hpFill,
+            prepRing,
+          });
         }
 
         this.cameras.main.startFollow(playerSprite, true, 0.16, 0.16);
@@ -738,9 +804,9 @@ export class PhaserHostComponent {
 
           const wx = Math.round(w.x);
           const wy = Math.round(w.y);
-          vis.sprite.setPosition(wx, wy);
-          vis.sprite.setDepth(wy);
-          vis.shadow.setPosition(wx, wy - 2);
+          vis.sprite.setPosition(wx, wy - vis.elevationPx);
+          vis.sprite.setDepth(computeDeterministicDepth(wy, 1, 0));
+          vis.shadow.setPosition(wx, wy);
           vis.shadow.setDepth(wy - 1);
           vis.hpBg.setPosition(wx, wy - 28).setDepth(wy + 5);
           const pct = Math.max(0, w.hp / w.maxHp);
@@ -765,10 +831,32 @@ export class PhaserHostComponent {
 
         if (playerSprite && playerShadow) {
           playerSprite.setPosition(interpX, interpY - playerAnchor.elevationPx);
-          playerSprite.setDepth(interpY);
-          playerShadow.setPosition(interpX, interpY + 1);
+          playerSprite.setDepth(computeDeterministicDepth(interpY, 2, 0));
+          playerShadow.setPosition(interpX, interpY);
           playerShadow.setDepth(interpY - 1);
           playerSprite.setAlpha(nowMs < playerInvulnUntilMs ? 0.65 : 1);
+
+          const nextOccluded = evaluateCanopyOcclusion(interpX, interpY, occluders, activeOccluded);
+          for (const id of activeOccluded) {
+            if (!nextOccluded.has(id)) {
+              occluderSprites.get(id)?.setAlpha(1);
+            }
+          }
+          for (const id of nextOccluded) {
+            occluderSprites.get(id)?.setAlpha(getSettings().reducedMotion ? 0.6 : 0.42);
+          }
+          activeOccluded = nextOccluded;
+          if (anchorDebugGraphics && debugEnabled) {
+            anchorDebugGraphics.clear();
+            // Cyan crosshair = logical groundAnchor (x, y)
+            anchorDebugGraphics.lineStyle(1, 0x22d3ee, 0.95);
+            anchorDebugGraphics.lineBetween(interpX - 8, interpY, interpX + 8, interpY);
+            anchorDebugGraphics.lineBetween(interpX, interpY - 8, interpX, interpY + 8);
+            // Yellow line = sprite bounding box bottom
+            const bottomY = playerSprite.getBottomCenter().y ?? interpY;
+            anchorDebugGraphics.lineStyle(1, 0xfacc15, 0.95);
+            anchorDebugGraphics.lineBetween(interpX - 10, bottomY, interpX + 10, bottomY);
+          }
 
           const animPrefix = result.current.animState === 'walk' ? 'walk' : 'idle';
           animCtrl.request(animPrefix === 'walk' ? 'walk' : 'idle', nowMs);

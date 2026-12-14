@@ -120,3 +120,4 @@ export * from './progression';
 export * from './ecosystem';
 export * from './events';
 export * from './spatial';
+export * from './depth-sorting';

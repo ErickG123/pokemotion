@@ -37,4 +37,17 @@ describe('AUX-11 Semantic Terrain Catalog & Multi-Biome Connectivity', () => {
       }
     }
   });
+
+  it('validates 30 deterministic seeds across procedural dungeon floors 1..3 (AUX-12.07)', () => {
+    for (let seed = 1001; seed <= 1030; seed++) {
+      for (const floorId of ['dungeon_1', 'dungeon_2', 'dungeon_3'] as const) {
+        const map = createRegionMap(floorId, seed);
+        const validation = validateWorldMap(map);
+        expect(
+          validation.valid,
+          `${floorId} seed=${seed} failed: ${validation.errors.join('; ')}`,
+        ).toBe(true);
+      }
+    }
+  });
 });

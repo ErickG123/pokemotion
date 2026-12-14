@@ -2,6 +2,34 @@ import type { Direction8 } from '@pokemotion/contracts';
 
 export type MovementDomain = 'terrestrial' | 'flying' | 'floating' | 'aquatic';
 
+export interface SurfaceRef {
+  readonly surfaceId: string;
+  readonly elevationLevel: number;
+  readonly kind: 'ground' | 'bridge' | 'elevated' | 'water';
+}
+
+export interface SpriteFrameAnchor {
+  readonly originX: number;
+  readonly originY: number;
+  readonly frameDrawOffsetX: number;
+  readonly frameDrawOffsetY: number;
+}
+
+export interface ShadowProfile {
+  readonly width: number;
+  readonly height: number;
+  readonly alpha: number;
+  readonly contactOffsetY: number;
+}
+
+export interface VisualPose {
+  readonly spriteX: number;
+  readonly spriteY: number;
+  readonly shadowX: number;
+  readonly shadowY: number;
+  readonly visualLiftPx: number;
+}
+
 export interface GroundAnchor {
   readonly worldX: number;
   readonly worldY: number;
@@ -12,21 +40,94 @@ export interface GroundAnchor {
   readonly shadowHeight: number;
 }
 
+/**
+ * Exact foot-contact originY measured from SpriteCollab Idle-Anim.png frames
+ * (last opaque pixel row / frameHeight) so terrestrial feet rest on groundAnchor.worldY.
+ */
+export const SPECIES_FOOT_ORIGIN_Y: Readonly<Record<string, number>> = {
+  '0001': 0.675,
+  '0002': 0.75,
+  '0003': 0.813,
+  '0004': 0.65,
+  '0005': 0.607,
+  '0006': 0.625,
+  '0007': 0.656,
+  '0008': 0.65,
+  '0009': 0.625,
+  '0010': 0.688,
+  '0011': 0.7,
+  '0012': 0.518,
+  '0013': 0.625,
+  '0014': 0.6,
+  '0016': 0.675,
+  '0017': 0.625,
+  '0019': 0.719,
+  '0020': 0.625,
+  '0021': 0.675,
+  '0025': 0.589,
+  '0026': 0.607,
+  '0027': 0.65,
+  '0029': 0.675,
+  '0032': 0.688,
+  '0041': 0.482,
+  '0043': 0.65,
+  '0044': 0.688,
+  '0046': 0.792,
+  '0047': 0.75,
+  '0050': 0.875,
+  '0054': 0.65,
+  '0060': 0.625,
+  '0069': 0.688,
+  '0074': 0.792,
+  '0092': 0.536,
+  '0133': 0.688,
+  '0134': 0.643,
+  '0135': 0.7,
+  '0136': 0.675,
+  '0196': 0.646,
+  '0197': 0.667,
+  '0470': 0.646,
+  '0471': 0.675,
+  '0700': 0.667,
+};
+
+const FLYING_SPECIES = new Set(['0012', '0015', '0016', '0017', '0021', '0041']);
+const FLOATING_SPECIES = new Set(['0074', '0092']);
+
+export function resolveSpeciesMovementDomain(pmdId?: string): MovementDomain {
+  if (!pmdId) return 'terrestrial';
+  if (FLYING_SPECIES.has(pmdId)) return 'flying';
+  if (FLOATING_SPECIES.has(pmdId)) return 'floating';
+  return 'terrestrial';
+}
+
 export function resolveGroundAnchor(
   worldX: number,
   worldY: number,
   domain: MovementDomain = 'terrestrial',
   scale = 1,
+  pmdId?: string,
 ): GroundAnchor {
-  const elevationPx = domain === 'flying' ? 6 : domain === 'floating' ? 4 : 0;
+  const elevationPx = domain === 'flying' ? 10 : domain === 'floating' ? 5 : 0;
+  const originY = pmdId ? (SPECIES_FOOT_ORIGIN_Y[pmdId] ?? 0.675) : 0.675;
   return {
     worldX,
     worldY,
     originX: 0.5,
-    originY: 0.72,
+    originY,
     elevationPx,
     shadowWidth: Math.round(18 * scale),
     shadowHeight: Math.round(8 * scale),
+  };
+}
+
+export function projectVisualPose(anchor: GroundAnchor, visualLiftPx = 0): VisualPose {
+  return {
+    spriteX: Math.round(anchor.worldX),
+    spriteY: Math.round(anchor.worldY - anchor.elevationPx - visualLiftPx),
+    shadowX: Math.round(anchor.worldX),
+    shadowY: Math.round(anchor.worldY),
+    visualLiftPx: anchor.elevationPx + visualLiftPx,
   };
 }
 

@@ -29,3 +29,5 @@
 | AUX-09 | Auditoria de Assets, PixelHole Overworld, Inspector F8 e Consolidação Visual | PARTIAL (Webcam física pendente) | [AUX-09-final-report.md](reports/AUX-09-final-report.md) |
 | AUX-10 | Correção de Ancoragem, Mira, Ponte/Água, Evolução, Learnsets e Maestria | PARTIAL (Webcam física pendente) | [AUX-10-final-report.md](reports/AUX-10-final-report.md) |
 | AUX-11 | Expansão da Biblioteca de Assets, DTEF Clean-Room e Reconstrução Multi-Bioma | PASS (Web/Build/E2E PASS; Itch.io manual / Webcam física fora de escopo) | [AUX-11-final-report.md](reports/AUX-11-final-report.md) |
+| AUX-12.01 | Auditoria de Perspectiva 2.5D, Baseline de Ancoragem e Região de Referência A/B | PASS (Web/Visual/E2E PASS; Webcam física pendente) | [AUX-12.01-report.md](reports/AUX-12.01-report.md) |
+| AUX-12.02..08 | 2.5D Overhaul: Ancoragem por Espécie, Y-Sorting, Oclusão, Penhascos, Atmosfera e Validação | PARTIAL (Web/Visual/E2E PASS; Webcam física & Desktop pendentes) | [AUX-12-final-report.md](reports/AUX-12-final-report.md) |

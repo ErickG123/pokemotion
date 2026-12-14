@@ -1,19 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import {
   createAttackDirectionSnapshot,
+  projectVisualPose,
   resolveGroundAnchor,
+  resolveSpeciesMovementDomain,
   tileToWorldCenter,
   vectorToDirection8,
   worldToTile,
 } from './spatial';
 
 describe('spatial coordinates, ground anchor & attack direction snapshot', () => {
-  it('computes ground anchors separating terrestrial and flying elevation', () => {
-    const bulba = resolveGroundAnchor(120, 200, 'terrestrial');
-    const zubat = resolveGroundAnchor(120, 200, 'flying');
+  it('computes per-species ground anchors separating terrestrial feet and flying elevation', () => {
+    const bulba = resolveGroundAnchor(120, 200, 'terrestrial', 1, '0001');
+    const pika = resolveGroundAnchor(120, 200, 'terrestrial', 1, '0025');
+    const zubat = resolveGroundAnchor(120, 200, resolveSpeciesMovementDomain('0041'), 1, '0041');
     expect(bulba.elevationPx).toBe(0);
-    expect(zubat.elevationPx).toBeGreaterThan(0);
-    expect(bulba.originY).toBe(0.72);
+    expect(bulba.originY).toBe(0.675);
+    expect(pika.originY).toBe(0.589);
+    expect(zubat.elevationPx).toBe(10);
+
+    const zubatPose = projectVisualPose(zubat);
+    expect(zubatPose.shadowY).toBe(200);
+    expect(zubatPose.spriteY).toBe(190);
   });
 
   it('converts world <-> tile coordinates consistently', () => {

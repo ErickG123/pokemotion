@@ -531,6 +531,18 @@ function buildAtlas(pixelHoleSrc, punyWorldSrc) {
   drawTile(125, (x, y) => ((x * 3 + y) % 7 === 0 ? hex('#4d6b43') : hex('#2b3b24')));
   drawTile(126, (x, y) => (x >= 3 && x <= 12 && y >= 2 && y <= 14 ? (y % 4 === 0 ? hex('#64748b') : hex('#94a3b8')) : null));
   drawTile(127, (x, y) => (x === 0 || y === 0 ? hex('#334155') : hex('#475569')));
+  // 128..129: 3/4 Cliff vertical face & navigable cliff stairs
+  drawTile(128, (x, y) => {
+    if (y <= 2) return y === 2 ? hex('#15803d') : hex('#22c55e');
+    if (y === 3 || y === 15) return hex('#292524');
+    if (y >= 13) return hex('#44403c');
+    return (x + y * 2) % 5 === 0 ? hex('#78716c') : hex('#57534e');
+  });
+  drawTile(129, (x, y) => {
+    if (x <= 1 || x >= 14) return hex('#44403c');
+    if (y % 4 === 0) return hex('#57534e');
+    return y % 4 === 1 ? hex('#d6d3d1') : hex('#a8a29e');
+  });
 
   return rgba;
 }

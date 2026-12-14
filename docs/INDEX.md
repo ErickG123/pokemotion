@@ -34,3 +34,6 @@
 - `docs/reports/AUX-10-baseline-report.md`, `AUX-10-bug-reproduction-report.md`, `AUX-10-root-cause-analysis.md`, `AUX-10-final-report.md`
 - `docs/reports/AUX-11-asset-source-research.md`, `AUX-11-pmdcollab-rawasset-report.md`, `AUX-11-asset-licenses-report.md`, `AUX-11-biome-dungeon-coverage-report.md`, `AUX-11-final-report.md`
 - `docs/specifications/SPEC-AUX-11-assets-biomes-expansion.md`
+- `docs/reports/AUX-12.01-perspective-inventory.md`, `AUX-12.01-report.md`, `AUX-12.01-handoff.md`
+- `docs/reports/AUX-12-final-report.md`, `AUX-12-visual-validation-matrix.md`, `AUX-12-performance-comparison.md`, `AUX-12-regression-report.md`, `AUX-12-manual-webcam-validation.md`, `AUX-12-runtime-asset-coverage.md`, `AUX-12-cleanup-report.md`, `AUX-12-remaining-backlog.md`
+- `docs/specifications/SPEC-AUX-12-25d-visual-direction.md`, `docs/adr/ADR-0004-25d-simulated-depth-in-phaser.md`
