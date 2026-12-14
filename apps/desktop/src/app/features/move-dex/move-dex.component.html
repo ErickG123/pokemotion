@@ -1,0 +1,83 @@
+<main class="movedex-stage">
+  <section class="movedex-panel">
+    <header class="panel-header">
+      <h1>Move Dex & VFX Studio</h1>
+      <button type="button" class="btn-wood" (click)="goBack()">
+        {{ 'app.backToMenu' | transloco }}
+      </button>
+    </header>
+
+    <div class="starter-tabs">
+      @for (s of starters; track s.nationalId) {
+        <button
+          type="button"
+          [attr.aria-pressed]="selectedStarter().nationalId === s.nationalId"
+          (click)="selectedStarter.set(s)"
+        >
+          {{ s.displayName }}
+        </button>
+      }
+    </div>
+
+    <div class="dex-layout">
+      <div class="moves-grid">
+        @for (m of moves; track m.id) {
+          <button
+            type="button"
+            class="move-card"
+            [attr.aria-pressed]="selectedMove().id === m.id"
+            (click)="selectedMove.set(m)"
+          >
+            <strong>{{ moveName(m) }}</strong>
+            <span>{{ m.type }} | {{ m.strategy }} | PWR {{ m.power }}</span>
+          </button>
+        }
+      </div>
+
+      @if (selectedMove(); as m) {
+        <aside class="move-detail">
+          <h2>{{ moveName(m) }}</h2>
+          <div class="preview-stage">
+            <pm-sprite-preview
+              [pmdId]="selectedStarter().pmdId"
+              animation="Attack"
+              direction="e"
+              [sizePx]="96"
+              [scale]="2"
+            />
+            <div
+              class="vfx-swatch pm-pixel-canvas"
+              [style.background-position]="'0px -' + vfxRow(m) * 64 + 'px'"
+            ></div>
+          </div>
+          <dl class="move-meta">
+            <div>
+              <dt>Type</dt>
+              <dd>{{ m.type }}</dd>
+            </div>
+            <div>
+              <dt>Category</dt>
+              <dd>{{ m.category }}</dd>
+            </div>
+            <div>
+              <dt>Strategy</dt>
+              <dd>{{ m.strategy }}</dd>
+            </div>
+            <div>
+              <dt>Range</dt>
+              <dd>{{ m.rangePx }}px</dd>
+            </div>
+            <div>
+              <dt>Cooldown</dt>
+              <dd>{{ m.cooldownMs }}ms</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>{{ m.statusEffect ?? 'none' }}</dd>
+            </div>
+          </dl>
+        </aside>
+      }
+    </div>
+  </section>
+</main>

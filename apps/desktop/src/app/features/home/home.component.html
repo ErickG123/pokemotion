@@ -1,0 +1,110 @@
+<main class="home-container">
+  <section class="title-card">
+    <header class="title-header">
+      <h1>{{ 'app.title' | transloco }}</h1>
+      <p class="subtitle">{{ 'app.subtitle' | transloco }}</p>
+      <div class="meta-badges">
+        <pm-status-badge
+          [label]="(env().runtime === 'tauri' ? 'env.runtimeTauri' : 'env.runtimeWeb') | transloco"
+          [tone]="env().runtime === 'tauri' ? 'ok' : 'neutral'"
+        />
+        <pm-status-badge [label]="'env.keyboardReady' | transloco" tone="ok" />
+      </div>
+    </header>
+
+    <nav class="menu-nav" aria-label="Main Menu">
+      <button
+        type="button"
+        class="menu-btn primary"
+        data-testid="menu-new-game"
+        (click)="navigateTo('/starter-select')"
+      >
+        {{ 'menu.newGame' | transloco }}
+      </button>
+
+      <div class="continue-group">
+        <button
+          type="button"
+          class="menu-btn"
+          data-testid="menu-continue"
+          [disabled]="!hasSave()"
+          [attr.aria-describedby]="!hasSave() ? 'continue-reason' : null"
+        >
+          {{ 'menu.continue' | transloco }}
+        </button>
+        @if (!hasSave()) {
+          <p id="continue-reason" class="disabled-reason" data-testid="continue-reason">
+            {{ 'menu.continueDisabledReason' | transloco }}
+          </p>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="menu-btn"
+        data-testid="menu-settings"
+        (click)="navigateTo('/settings')"
+      >
+        {{ 'menu.settings' | transloco }}
+      </button>
+
+      <button
+        type="button"
+        class="menu-btn"
+        data-testid="menu-guide"
+        (click)="navigateTo('/guide')"
+      >
+        {{ 'menu.guide' | transloco }}
+      </button>
+
+      <button
+        type="button"
+        class="menu-btn"
+        data-testid="menu-movedex"
+        (click)="navigateTo('/move-dex')"
+      >
+        {{ 'menu.moveDex' | transloco }}
+      </button>
+
+      <button
+        type="button"
+        class="menu-btn"
+        data-testid="menu-assets"
+        (click)="navigateTo('/assets-viewer')"
+      >
+        {{ 'menu.assets' | transloco }}
+      </button>
+
+      <button
+        type="button"
+        class="menu-btn"
+        data-testid="menu-diagnostics"
+        (click)="navigateTo('/diagnostics')"
+      >
+        {{ 'menu.diagnostics' | transloco }}
+      </button>
+
+      <button
+        type="button"
+        class="menu-btn"
+        data-testid="menu-credits"
+        (click)="navigateTo('/credits')"
+      >
+        {{ 'menu.credits' | transloco }}
+      </button>
+
+      <button
+        type="button"
+        class="menu-btn danger"
+        data-testid="menu-exit"
+        (click)="exitApplication()"
+      >
+        {{ 'menu.exit' | transloco }}
+      </button>
+    </nav>
+
+    @if (exitNotice()) {
+      <p class="exit-notice" data-testid="web-exit-notice">{{ 'app.webExitNotice' | transloco }}</p>
+    }
+  </section>
+</main>

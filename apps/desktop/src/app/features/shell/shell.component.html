@@ -1,0 +1,86 @@
+<div class="shell-layout">
+  <header class="shell-header">
+    <div>
+      <h1>{{ 'app.title' | transloco }}</h1>
+      <p class="subtitle">{{ 'app.subtitle' | transloco }}</p>
+    </div>
+
+    <div class="lang-switch" role="group" [attr.aria-label]="'app.languageLabel' | transloco">
+      <button type="button" data-testid="diag-back-btn" (click)="goBack()">
+        {{ 'app.backToMenu' | transloco }}
+      </button>
+      <button
+        type="button"
+        data-testid="lang-pt-btn"
+        [attr.aria-pressed]="activeLang() === 'pt-BR'"
+        (click)="setLanguage('pt-BR')"
+      >
+        PT-BR
+      </button>
+      <button
+        type="button"
+        data-testid="lang-en-btn"
+        [attr.aria-pressed]="activeLang() === 'en'"
+        (click)="setLanguage('en')"
+      >
+        EN
+      </button>
+    </div>
+  </header>
+
+  <section class="env-panel" aria-labelledby="env-heading">
+    <h2 id="env-heading">{{ 'env.heading' | transloco }}</h2>
+    <div class="env-grid">
+      <div class="env-item">
+        <span>{{ 'env.angularMode' | transloco }}</span>
+        <pm-status-badge
+          [label]="'env.status.active' | transloco"
+          [tone]="env().zoneless ? 'ok' : 'warn'"
+        />
+      </div>
+
+      <div class="env-item">
+        <span>{{ 'env.runtime' | transloco }}</span>
+        <pm-status-badge
+          [label]="(env().runtime === 'tauri' ? 'env.runtimeTauri' : 'env.runtimeWeb') | transloco"
+          [tone]="env().runtime === 'tauri' ? 'ok' : 'neutral'"
+        />
+      </div>
+
+      <div class="env-item">
+        <span>{{ 'env.webgl' | transloco }}</span>
+        <pm-status-badge
+          [label]="
+            (env().webglSupported ? 'env.status.ready' : 'env.status.unavailable') | transloco
+          "
+          [tone]="env().webglSupported ? 'ok' : 'warn'"
+        />
+      </div>
+
+      <div class="env-item">
+        <span>{{ 'env.wasm' | transloco }}</span>
+        <pm-status-badge
+          [label]="'env.status.' + env().wasmStatus | transloco"
+          [tone]="
+            env().wasmStatus === 'ready'
+              ? 'ok'
+              : env().wasmStatus === 'checking'
+                ? 'neutral'
+                : 'error'
+          "
+          data-testid="wasm-status-badge"
+        />
+      </div>
+
+      <div class="env-item">
+        <span>{{ 'env.keyboard' | transloco }}</span>
+        <pm-status-badge [label]="'env.keyboardReady' | transloco" tone="ok" />
+      </div>
+    </div>
+  </section>
+
+  <main class="spikes-grid">
+    <pm-phaser-spike />
+    <pm-camera-vision-spike />
+  </main>
+</div>

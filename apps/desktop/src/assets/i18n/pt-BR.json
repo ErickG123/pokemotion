@@ -1,0 +1,151 @@
+{
+  "app": {
+    "title": "PokéMotion",
+    "subtitle": "Exploração Pokémon 2D com Visão Computacional",
+    "languageLabel": "Idioma",
+    "backToMenu": "Voltar ao Menu",
+    "webExitNotice": "No modo navegador, feche a aba para encerrar a sessão."
+  },
+  "menu": {
+    "newGame": "Novo Jogo",
+    "continue": "Continuar",
+    "continueDisabledReason": "Nenhum save encontrado (disponível após iniciar uma jornada)",
+    "settings": "Configurações",
+    "guide": "Guia do Treinador",
+    "moveDex": "Move Dex & VFX",
+    "assets": "Viewer de Sprites",
+    "diagnostics": "Diagnóstico",
+    "credits": "Créditos",
+    "exit": "Sair"
+  },
+  "settings": {
+    "heading": "Configurações",
+    "language": "Idioma",
+    "theme": "Tema Visual",
+    "themeDark": "Escuro Pixel",
+    "themeContrast": "Alto Contraste",
+    "inputMode": "Modo de Entrada Preferencial",
+    "inputKeyboard": "Teclado / Mouse",
+    "inputWebcam": "Webcam (Visão)",
+    "inputHybrid": "Híbrido (Webcam + Teclado)",
+    "reducedMotion": "Reduzir Animações de UI",
+    "mirrorCamera": "Espelhar Preview da Câmera",
+    "fullscreen": "Tela Cheia",
+    "toggleFullscreen": "Alternar Tela Cheia",
+    "reset": "Restaurar Padrões"
+  },
+  "assetsViewer": {
+    "heading": "Viewer de Sprites (SpriteCollab)",
+    "searchPlaceholder": "Buscar espécie ou ID PMD..."
+  },
+  "starter": {
+    "heading": "Escolha seu Parceiro de Exploração",
+    "subtitle": "Cada espécie possui atributos balanceados e habilidades iniciais próprias",
+    "searchPlaceholder": "Filtrar por nome ou ID...",
+    "initialMoves": "Habilidades Iniciais",
+    "confirm": "Iniciar Aventura com",
+    "style": {
+      "bulbasaur": "Equilibrado em defesa e alcance médio com Chicote de Vinha.",
+      "charmander": "Ofensivo ágil especializado em projéteis de fogo.",
+      "squirtle": "Resistente com controle de distância via Jato de Água.",
+      "pikachu": "Velocista elétrico com ataques rápidos e alta mobilidade.",
+      "eevee": "Versátil e ágil, ideal para exploração adaptativa."
+    }
+  },
+  "types": {
+    "all": "Todos",
+    "grass": "Planta",
+    "fire": "Fogo",
+    "water": "Água",
+    "electric": "Elétrico",
+    "normal": "Normal",
+    "poison": "Veneno"
+  },
+  "calibration": {
+    "heading": "Calibração de Visão e Gestos",
+    "openWizard": "Abrir Wizard de Calibração",
+    "dominantHand": "Mão Dominante",
+    "deadZone": "Zona Morta",
+    "sensitivity": "Sensibilidade",
+    "oneHandMode": "Modo Uma Mão",
+    "swapHands": "Inverter Mãos"
+  },
+  "observatory": {
+    "heading": "Observatory — Métricas de Visão e Jogo",
+    "recordSample": "Registrar Amostra",
+    "exportJson": "Exportar JSON Sanitizado",
+    "clear": "Limpar Métricas"
+  },
+  "guide": {
+    "heading": "Guia do Treinador — Manual de Gestos",
+    "subtitle": "Consulte, visualize e pratique todos os movimentos de visão computacional e teclado",
+    "searchPlaceholder": "Buscar gesto, comando ou tecla...",
+    "practiceBtn": "Praticar Gesto",
+    "resetProgress": "Zerar Progresso"
+  },
+  "credits": {
+    "heading": "Créditos e Licenças",
+    "projectRole": "PokéMotion — Fangame experimental não comercial de exploração 2D.",
+    "spritesLabel": "Sprites Pokémon Mystery Dungeon",
+    "spritesValue": "PMDCollab / SpriteCollab (CC BY-NC 4.0 — atribuições individuais em assets/manifests)",
+    "catalogLabel": "Catálogo de Referência",
+    "catalogValue": "PokéAPI (cache local versionado)",
+    "stackLabel": "Tecnologias",
+    "stackValue": "Angular 22, Phaser 3.90.0, MediaPipe Tasks Vision, Tauri 2, Rust, SQLite"
+  },
+  "exploration": {
+    "heading": "Modo Exploração",
+    "regionFloresta": "Floresta Verdejante",
+    "objectiveExplore": "Explore a clareira e atravesse a ponte",
+    "webcamPrompt": "Modo webcam ativo: autorize a câmera ou calibre os gestos para controlar o Pokémon.",
+    "hudMode": "Entrada",
+    "hudPosition": "Posição",
+    "hudFacing": "Direção",
+    "hudTick": "Tick",
+    "pauseHint": "Esc: Pausar / Menu",
+    "paused": "Pausado",
+    "resume": "Continuar",
+    "exitToMenu": "Sair para o Menu"
+  },
+  "env": {
+    "heading": "Diagnóstico do Ambiente",
+    "angularMode": "Angular 22 Zoneless",
+    "runtime": "Runtime",
+    "runtimeTauri": "Tauri 2 (WebView2)",
+    "runtimeWeb": "Navegador Web (Fallback)",
+    "webgl": "Suporte WebGL/Canvas",
+    "wasm": "MediaPipe WASM Local",
+    "keyboard": "Modo Teclado",
+    "keyboardReady": "Ativo (WASD / Setas / Espaço)",
+    "checkWasm": "Verificar WASM Local",
+    "status": {
+      "ready": "Pronto",
+      "checking": "Verificando",
+      "unavailable": "Indisponível",
+      "active": "Ativo"
+    }
+  },
+  "camera": {
+    "heading": "Spike de Câmera e Privacidade",
+    "privacyNote": "A webcam só é ativada após consentimento explícito. Nenhum áudio é capturado e nenhum frame é enviado ou salvo.",
+    "enableBtn": "Autorizar e Testar Webcam",
+    "stopBtn": "Encerrar Câmera",
+    "indicatorActive": "CÂMERA ATIVA (somente vídeo local)",
+    "indicatorIdle": "Câmera desligada",
+    "state": {
+      "idle": "Aguardando consentimento",
+      "requesting": "Solicitando permissão",
+      "active": "Ativa",
+      "denied": "Permissão negada — use o modo teclado",
+      "unavailable": "Hardware ou API indisponível — use o modo teclado",
+      "error": "Falha ao abrir câmera — use o modo teclado"
+    }
+  },
+  "phaser": {
+    "heading": "Spike Phaser 3.90.0 (Simulação Fixed-Step 60Hz)",
+    "instructions": "Use WASD ou as setas direcionais para mover o marcador procedural no grid.",
+    "position": "Posição",
+    "tick": "Tick",
+    "facing": "Direção"
+  }
+}

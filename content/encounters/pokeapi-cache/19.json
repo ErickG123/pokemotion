@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 19,
+  "name": "rattata",
+  "types": [
+    "normal"
+  ],
+  "baseStats": {
+    "hp": 30,
+    "attack": 56,
+    "defense": 35,
+    "special-attack": 25,
+    "special-defense": 35,
+    "speed": 72
+  },
+  "fetchedAt": "2026-12-14T12:40:58.314Z",
+  "sha256": "e91d449dc7474aacfefe439441265910b187fc79e8c997783888a91b9deb86c4"
+}

@@ -1,0 +1,8 @@
+.hand-demo-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--pm-radius-sm);
+  background-color: var(--pm-game-bg);
+  border: 1px solid var(--pm-game-border);
+}

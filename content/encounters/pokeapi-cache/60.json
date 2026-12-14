@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 60,
+  "name": "poliwag",
+  "types": [
+    "water"
+  ],
+  "baseStats": {
+    "hp": 40,
+    "attack": 50,
+    "defense": 40,
+    "special-attack": 40,
+    "special-defense": 40,
+    "speed": 90
+  },
+  "fetchedAt": "2026-12-14T13:17:33.262Z",
+  "sha256": "1276f3d5a14f7298003f0b7a868b1172091b0b51e5196856a14401bde3506338"
+}

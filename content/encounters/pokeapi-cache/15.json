@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 15,
+  "name": "beedrill",
+  "types": [
+    "bug",
+    "poison"
+  ],
+  "baseStats": {
+    "hp": 65,
+    "attack": 90,
+    "defense": 40,
+    "special-attack": 45,
+    "special-defense": 80,
+    "speed": 75
+  },
+  "fetchedAt": "2026-12-14T13:17:29.878Z",
+  "sha256": "48a5504473ae6b8f7770bcd825a138bbd0763b16cc4f0eb4d539e5afc4c6ddb1"
+}

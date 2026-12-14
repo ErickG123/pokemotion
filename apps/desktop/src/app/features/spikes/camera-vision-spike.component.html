@@ -1,0 +1,70 @@
+<section class="spike-card" aria-labelledby="camera-spike-title">
+  <header class="spike-header">
+    <h2 id="camera-spike-title">{{ 'camera.heading' | transloco }}</h2>
+    <pm-status-badge
+      [label]="'camera.state.' + cameraStatus().state | transloco"
+      [tone]="badgeTone()"
+      data-testid="camera-status-badge"
+    />
+  </header>
+
+  <p class="privacy-note">{{ 'camera.privacyNote' | transloco }}</p>
+
+  <div class="indicator-bar" [attr.data-active]="cameraStatus().state === 'active'">
+    @if (cameraStatus().state === 'active') {
+      <span class="indicator-dot" aria-hidden="true"></span>
+      <span>{{ 'camera.indicatorActive' | transloco }}</span>
+    } @else {
+      <span>{{ 'camera.indicatorIdle' | transloco }}</span>
+    }
+  </div>
+
+  <div class="controls">
+    <button
+      type="button"
+      class="btn-primary"
+      data-testid="camera-consent-btn"
+      [disabled]="cameraStatus().state === 'requesting' || cameraStatus().state === 'active'"
+      (click)="onConsentAndStartCamera()"
+    >
+      {{ 'camera.enableBtn' | transloco }}
+    </button>
+
+    <button
+      type="button"
+      class="btn-secondary"
+      data-testid="camera-stop-btn"
+      [disabled]="cameraStatus().state !== 'active'"
+      (click)="stopCamera()"
+    >
+      {{ 'camera.stopBtn' | transloco }}
+    </button>
+
+    <button
+      type="button"
+      class="btn-secondary"
+      data-testid="mediapipe-probe-btn"
+      [disabled]="mediapipeFilesetState() === 'loading'"
+      (click)="verifyMediaPipeFileset()"
+    >
+      {{ 'env.checkWasm' | transloco }}
+    </button>
+  </div>
+
+  @if (mediapipeFilesetState() !== 'idle') {
+    <p class="probe-result" data-testid="mediapipe-probe-result">
+      MediaPipe FilesetResolver: {{ mediapipeFilesetState() }}
+      @if (mediapipeDetail()) {
+        <span>({{ mediapipeDetail() }})</span>
+      }
+    </p>
+  }
+
+  <video
+    #previewVideo
+    class="preview-video"
+    [class.visible]="cameraStatus().state === 'active'"
+    playsinline
+    muted
+  ></video>
+</section>

@@ -1,0 +1,151 @@
+{
+  "app": {
+    "title": "PokéMotion",
+    "subtitle": "2D Pokémon Exploration with Computer Vision",
+    "languageLabel": "Language",
+    "backToMenu": "Back to Menu",
+    "webExitNotice": "In browser mode, close the tab to end the session."
+  },
+  "menu": {
+    "newGame": "New Game",
+    "continue": "Continue",
+    "continueDisabledReason": "No save found (available after starting a journey)",
+    "settings": "Settings",
+    "guide": "Trainer's Guide",
+    "moveDex": "Move Dex & VFX",
+    "assets": "Sprite Viewer",
+    "diagnostics": "Diagnostics",
+    "credits": "Credits",
+    "exit": "Exit"
+  },
+  "settings": {
+    "heading": "Settings",
+    "language": "Language",
+    "theme": "Visual Theme",
+    "themeDark": "Dark Pixel",
+    "themeContrast": "High Contrast",
+    "inputMode": "Preferred Input Mode",
+    "inputKeyboard": "Keyboard / Mouse",
+    "inputWebcam": "Webcam (Vision)",
+    "inputHybrid": "Hybrid (Webcam + Keyboard)",
+    "reducedMotion": "Reduce UI Motion",
+    "mirrorCamera": "Mirror Camera Preview",
+    "fullscreen": "Fullscreen",
+    "toggleFullscreen": "Toggle Fullscreen",
+    "reset": "Reset Defaults"
+  },
+  "assetsViewer": {
+    "heading": "Sprite Viewer (SpriteCollab)",
+    "searchPlaceholder": "Search species or PMD ID..."
+  },
+  "starter": {
+    "heading": "Choose Your Exploration Partner",
+    "subtitle": "Each species has balanced stats and unique starting moves",
+    "searchPlaceholder": "Filter by name or ID...",
+    "initialMoves": "Initial Moves",
+    "confirm": "Start Adventure with",
+    "style": {
+      "bulbasaur": "Balanced defender with mid-range Vine Whip.",
+      "charmander": "Agile striker specialized in fire projectiles.",
+      "squirtle": "Sturdy explorer with Water Gun range control.",
+      "pikachu": "High-speed electric striker with fast mobility.",
+      "eevee": "Versatile and nimble, suited for adaptive exploration."
+    }
+  },
+  "types": {
+    "all": "All",
+    "grass": "Grass",
+    "fire": "Fire",
+    "water": "Water",
+    "electric": "Electric",
+    "normal": "Normal",
+    "poison": "Poison"
+  },
+  "calibration": {
+    "heading": "Vision & Gesture Calibration",
+    "openWizard": "Open Calibration Wizard",
+    "dominantHand": "Dominant Hand",
+    "deadZone": "Dead Zone",
+    "sensitivity": "Sensitivity",
+    "oneHandMode": "One-Hand Mode",
+    "swapHands": "Swap Hands"
+  },
+  "observatory": {
+    "heading": "Observatory — Vision & Game Metrics",
+    "recordSample": "Record Sample",
+    "exportJson": "Export Sanitized JSON",
+    "clear": "Clear Metrics"
+  },
+  "guide": {
+    "heading": "Trainer's Guide — Gesture Manual",
+    "subtitle": "Browse, preview, and practice all computer vision and keyboard controls",
+    "searchPlaceholder": "Search gesture, command, or key...",
+    "practiceBtn": "Practice Gesture",
+    "resetProgress": "Reset Progress"
+  },
+  "credits": {
+    "heading": "Credits & Licenses",
+    "projectRole": "PokéMotion — Non-commercial experimental 2D exploration fangame.",
+    "spritesLabel": "Pokémon Mystery Dungeon Sprites",
+    "spritesValue": "PMDCollab / SpriteCollab (CC BY-NC 4.0 — individual attributions in assets/manifests)",
+    "catalogLabel": "Reference Catalog",
+    "catalogValue": "PokéAPI (versioned local cache)",
+    "stackLabel": "Technologies",
+    "stackValue": "Angular 22, Phaser 3.90.0, MediaPipe Tasks Vision, Tauri 2, Rust, SQLite"
+  },
+  "exploration": {
+    "heading": "Exploration Mode",
+    "regionFloresta": "Verdant Forest",
+    "objectiveExplore": "Explore the clearing and cross the bridge",
+    "webcamPrompt": "Webcam mode active: authorize camera or calibrate gestures to control your Pokémon.",
+    "hudMode": "Input",
+    "hudPosition": "Position",
+    "hudFacing": "Facing",
+    "hudTick": "Tick",
+    "pauseHint": "Esc: Pause / Menu",
+    "paused": "Paused",
+    "resume": "Resume",
+    "exitToMenu": "Exit to Menu"
+  },
+  "env": {
+    "heading": "Environment Diagnostics",
+    "angularMode": "Angular 22 Zoneless",
+    "runtime": "Runtime",
+    "runtimeTauri": "Tauri 2 (WebView2)",
+    "runtimeWeb": "Web Browser (Fallback)",
+    "webgl": "WebGL/Canvas Support",
+    "wasm": "Local MediaPipe WASM",
+    "keyboard": "Keyboard Mode",
+    "keyboardReady": "Active (WASD / Arrows / Space)",
+    "checkWasm": "Verify Local WASM",
+    "status": {
+      "ready": "Ready",
+      "checking": "Checking",
+      "unavailable": "Unavailable",
+      "active": "Active"
+    }
+  },
+  "camera": {
+    "heading": "Camera & Privacy Spike",
+    "privacyNote": "Webcam starts only after explicit consent. Audio is disabled and no frames are uploaded or saved.",
+    "enableBtn": "Consent and Test Webcam",
+    "stopBtn": "Stop Camera",
+    "indicatorActive": "CAMERA ACTIVE (local video only)",
+    "indicatorIdle": "Camera off",
+    "state": {
+      "idle": "Awaiting consent",
+      "requesting": "Requesting permission",
+      "active": "Active",
+      "denied": "Permission denied — use keyboard mode",
+      "unavailable": "Hardware or API unavailable — use keyboard mode",
+      "error": "Failed to open camera — use keyboard mode"
+    }
+  },
+  "phaser": {
+    "heading": "Phaser 3.90.0 Spike (60Hz Fixed-Step Simulation)",
+    "instructions": "Use WASD or arrow keys to move the procedural marker on the grid.",
+    "position": "Position",
+    "tick": "Tick",
+    "facing": "Facing"
+  }
+}

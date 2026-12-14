@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 44,
+  "name": "gloom",
+  "types": [
+    "grass",
+    "poison"
+  ],
+  "baseStats": {
+    "hp": 60,
+    "attack": 65,
+    "defense": 70,
+    "special-attack": 85,
+    "special-defense": 75,
+    "speed": 40
+  },
+  "fetchedAt": "2026-12-14T13:17:32.126Z",
+  "sha256": "7aff15dd16e99024e204034a6cd648a88cefae7a7c9e8c2ebbbf39b71cade6ff"
+}

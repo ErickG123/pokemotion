@@ -1,0 +1,90 @@
+:root {
+  /* Technical & Shared Surface Tokens */
+  --pm-bg-canvas: #0f1722;
+  --pm-bg-surface: #172334;
+  --pm-bg-elevated: #1e2e44;
+  --pm-border-subtle: #2b415e;
+  --pm-text-primary: #eef4fc;
+  --pm-text-secondary: #9bb1cc;
+  --pm-accent-primary: #38bdf8;
+  --pm-status-ok: #22c55e;
+  --pm-status-warn: #f59e0b;
+  --pm-status-error: #ef4444;
+
+  /* Mystery Dungeon Natural Game Palette (AUX-01.03) */
+  --pm-game-bg: #112218;
+  --pm-game-panel: #1b3124;
+  --pm-game-panel-alt: #243f2f;
+  --pm-game-border: #7c5c3e;
+  --pm-game-border-gold: #d4a84f;
+  --pm-game-parchment: #f5ebd6;
+  --pm-game-ink: #241911;
+
+  /* Elemental Type Tokens */
+  --pm-type-grass: #4ade80;
+  --pm-type-fire: #fb923c;
+  --pm-type-water: #38bdf8;
+  --pm-type-electric: #facc15;
+  --pm-type-normal: #cbd5e1;
+
+  --pm-radius-md: 10px;
+  --pm-radius-sm: 6px;
+  --pm-space-xs: 0.375rem;
+  --pm-space-sm: 0.75rem;
+  --pm-space-md: 1.25rem;
+  --pm-space-lg: 2rem;
+  --pm-font-sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --pm-font-mono: 'Cascadia Code', Consolas, monospace;
+}
+
+:root[data-theme='high-contrast'] {
+  --pm-bg-canvas: #000000;
+  --pm-bg-surface: #0a0a0a;
+  --pm-bg-elevated: #161616;
+  --pm-border-subtle: #ffffff;
+  --pm-text-primary: #ffffff;
+  --pm-text-secondary: #e2e8f0;
+  --pm-accent-primary: #fde047;
+  --pm-status-ok: #4ade80;
+  --pm-status-warn: #facc15;
+  --pm-status-error: #f87171;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--pm-bg-canvas);
+  color: var(--pm-text-primary);
+  font-family: var(--pm-font-sans);
+  line-height: 1.5;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pm-accent-primary);
+  outline-offset: 2px;
+}
+
+:root[data-reduced-motion='true'] *,
+:root[data-reduced-motion='true'] *::before,
+:root[data-reduced-motion='true'] *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}
+
+.pm-pixel-canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}

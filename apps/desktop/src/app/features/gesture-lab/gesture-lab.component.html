@@ -1,0 +1,56 @@
+<main class="page-container">
+  <section class="panel-card">
+    <header class="panel-header">
+      <h1>Gesture Lab</h1>
+      <button type="button" class="btn-secondary" (click)="goBack()">
+        {{ 'app.backToMenu' | transloco }}
+      </button>
+    </header>
+
+    <div class="lab-grid">
+      <div class="lab-cam">
+        <pm-webcam-overlay [showVideo]="true" [showLandmarks]="true" />
+        <div class="controls">
+          <button type="button" class="btn-secondary" (click)="startWebcam()">
+            {{ 'camera.enableBtn' | transloco }}
+          </button>
+          <button type="button" class="btn-secondary" (click)="stopWebcam()">
+            {{ 'camera.stopBtn' | transloco }}
+          </button>
+        </div>
+      </div>
+
+      <div class="lab-telemetry">
+        <dl class="stat-list">
+          <div>
+            <dt>State</dt>
+            <dd>{{ overlay().state }}</dd>
+          </div>
+          <div>
+            <dt>Pose</dt>
+            <dd>{{ overlay().pose }}</dd>
+          </div>
+          <div>
+            <dt>Confidence</dt>
+            <dd>{{ overlay().confidence }}</dd>
+          </div>
+          <div>
+            <dt>Vector</dt>
+            <dd>{{ overlay().moveX }}, {{ overlay().moveY }}</dd>
+          </div>
+          <div>
+            <dt>Facing</dt>
+            <dd>{{ overlay().facing }}</dd>
+          </div>
+          <div>
+            <dt>Training Dummy HP</dt>
+            <dd>{{ dummyHp() }} / 100</dd>
+          </div>
+        </dl>
+        <button type="button" class="btn-secondary" (click)="triggerTrainingHit()">
+          Test Target Hit
+        </button>
+      </div>
+    </div>
+  </section>
+</main>

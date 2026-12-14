@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 50,
+  "name": "diglett",
+  "types": [
+    "ground"
+  ],
+  "baseStats": {
+    "hp": 10,
+    "attack": 55,
+    "defense": 25,
+    "special-attack": 35,
+    "special-defense": 45,
+    "speed": 95
+  },
+  "fetchedAt": "2026-12-14T13:17:32.983Z",
+  "sha256": "df66cca3df2a09ec14b8408b98213200bfd7f5726cc4804972638f7183a97c33"
+}

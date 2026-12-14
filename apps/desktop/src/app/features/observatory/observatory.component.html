@@ -1,0 +1,52 @@
+<main class="page-container">
+  <section class="panel-card">
+    <header class="panel-header">
+      <h1>{{ 'observatory.heading' | transloco }}</h1>
+      <button type="button" class="btn-secondary" (click)="goBack()">
+        {{ 'app.backToMenu' | transloco }}
+      </button>
+    </header>
+
+    <div class="metrics-grid">
+      <div class="metric-box">
+        <span>Vision State</span>
+        <strong>{{ overlay().state }}</strong>
+      </div>
+      <div class="metric-box">
+        <span>Samples</span>
+        <strong>{{ summary().sampleCount }}</strong>
+      </div>
+      <div class="metric-box">
+        <span>p50 Latency (ms)</span>
+        <strong>{{ summary().p50LatencyMs }}</strong>
+      </div>
+      <div class="metric-box">
+        <span>p95 Latency (ms)</span>
+        <strong>{{ summary().p95LatencyMs }}</strong>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button type="button" class="btn-secondary" (click)="exportJson()">
+        {{ 'observatory.exportJson' | transloco }}
+      </button>
+      <button type="button" class="btn-secondary" (click)="clearMetrics()">
+        {{ 'observatory.clear' | transloco }}
+      </button>
+    </div>
+
+    @if (timeline().length > 0) {
+      <ul class="timeline-list">
+        @for (ev of timeline(); track ev.timestampMs) {
+          <li>
+            <strong>{{ ev.kind }}</strong> — {{ ev.detail }}
+          </li>
+        }
+      </ul>
+    }
+
+    @if (exportedJson()) {
+      <pre class="export-preview">{{ exportedJson() }}</pre>
+    }
+  </section>
+</main>

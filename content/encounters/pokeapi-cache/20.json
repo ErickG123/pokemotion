@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 20,
+  "name": "raticate",
+  "types": [
+    "normal"
+  ],
+  "baseStats": {
+    "hp": 55,
+    "attack": 81,
+    "defense": 60,
+    "special-attack": 50,
+    "special-defense": 70,
+    "speed": 97
+  },
+  "fetchedAt": "2026-12-14T13:17:30.439Z",
+  "sha256": "9f8eb2dcc8c7b8cc1672852bbcff59dd62aa592b4b336f433aec08c9d3ae6b76"
+}

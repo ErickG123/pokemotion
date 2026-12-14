@@ -1,0 +1,82 @@
+<main class="page-container">
+  <section class="panel-card">
+    <header class="panel-header">
+      <h1>{{ 'calibration.heading' | transloco }}</h1>
+      <button type="button" class="btn-secondary" data-testid="calibration-back" (click)="goBack()">
+        {{ 'app.backToMenu' | transloco }}
+      </button>
+    </header>
+
+    <div class="cal-list">
+      <div class="cal-row">
+        <span>{{ 'calibration.dominantHand' | transloco }}</span>
+        <div class="btn-group">
+          <button
+            type="button"
+            data-testid="cal-hand-right"
+            [attr.aria-pressed]="profile().dominantHand === 'Right'"
+            (click)="setDominantHand('Right')"
+          >
+            Right
+          </button>
+          <button
+            type="button"
+            data-testid="cal-hand-left"
+            [attr.aria-pressed]="profile().dominantHand === 'Left'"
+            (click)="setDominantHand('Left')"
+          >
+            Left
+          </button>
+        </div>
+      </div>
+
+      <div class="cal-row">
+        <span>{{ 'calibration.deadZone' | transloco }} ({{ profile().deadZoneRadius }})</span>
+        <input
+          type="range"
+          min="0.05"
+          max="0.35"
+          step="0.01"
+          [value]="profile().deadZoneRadius"
+          (input)="onDeadZoneChange($event)"
+        />
+      </div>
+
+      <div class="cal-row">
+        <span>{{ 'calibration.sensitivity' | transloco }} ({{ profile().sensitivity }})</span>
+        <input
+          type="range"
+          min="0.5"
+          max="2.0"
+          step="0.1"
+          [value]="profile().sensitivity"
+          (input)="onSensitivityChange($event)"
+        />
+      </div>
+
+      <div class="cal-row">
+        <span>{{ 'calibration.oneHandMode' | transloco }}</span>
+        <button
+          type="button"
+          [attr.aria-pressed]="profile().oneHandMode"
+          (click)="toggleOneHandMode()"
+        >
+          {{ profile().oneHandMode ? 'ON' : 'OFF' }}
+        </button>
+      </div>
+
+      <div class="cal-row">
+        <span>{{ 'calibration.swapHands' | transloco }}</span>
+        <button type="button" [attr.aria-pressed]="profile().swapHands" (click)="toggleSwapHands()">
+          {{ profile().swapHands ? 'ON' : 'OFF' }}
+        </button>
+      </div>
+    </div>
+
+    <footer class="panel-footer">
+      <button type="button" class="btn-secondary" (click)="reset()">
+        {{ 'settings.reset' | transloco }}
+      </button>
+    </footer>
+  </section>
+</main>

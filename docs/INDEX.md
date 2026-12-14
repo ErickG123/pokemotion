@@ -1,0 +1,28 @@
+# Índice Documental — PokéMotion
+
+## Governança e Agentes
+- [AGENTS.md](../AGENTS.md)
+- Regras: `.agents/rules/`
+- Skills locais: `.agents/skills/`
+
+## Arquitetura e Políticas
+- [ARCHITECTURE.md](architecture/ARCHITECTURE.md)
+- [ASSETS-POLICY.md](architecture/ASSETS-POLICY.md)
+- [THREAT-MODEL.md](architecture/THREAT-MODEL.md)
+- [ROADMAP.md](ROADMAP.md)
+
+## ADRs
+- [ADR-0001: Arquitetura Monorepo, Fronteiras e Desacoplamento](adr/ADR-0001-arquitetura-monorepo.md)
+- [ADR-0002: Seleção de Versão do Phaser e Modelo de Simulação Fixed-Step](adr/ADR-0002-phaser-versao-e-simulacao.md)
+- [ADR-0003: Persistência SQLite e Estratégia de Câmera no Tauri 2](adr/ADR-0003-persistencia-sqlite-e-camera-tauri.md)
+
+## Especificações (SDD)
+- `docs/specifications/SPEC-EXP-00-fundacao.md` a `SPEC-EXP-19-auditoria.md`
+
+## Pacote de Prompts
+- [README dos Prompts](prompts/README.md)
+- [Instruções Globais](prompts/00-INSTRUCOES-GLOBAIS.md)
+- [Prompt Mestre](prompts/PROMPT-MESTRE.md)
+
+## Relatórios de Fase
+- `docs/reports/EXP-00-fundacao-report.md` a `EXP-19-auditoria-report.md`

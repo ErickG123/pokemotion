@@ -1,0 +1,51 @@
+.spike-card {
+  background-color: var(--pm-bg-surface);
+  border: 1px solid var(--pm-border-subtle);
+  border-radius: var(--pm-radius-md);
+  padding: var(--pm-space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--pm-space-sm);
+}
+
+.spike-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.spike-hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.88rem;
+  color: var(--pm-text-secondary);
+}
+
+.canvas-host {
+  border: 1px solid var(--pm-border-subtle);
+  border-radius: var(--pm-radius-sm);
+  overflow: hidden;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.hud-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pm-space-md);
+  margin: 0;
+}
+
+.stat {
+  display: flex;
+  gap: 0.4rem;
+  font-family: var(--pm-font-mono);
+  font-size: 0.85rem;
+
+  dt {
+    color: var(--pm-text-secondary);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--pm-accent-primary);
+  }
+}

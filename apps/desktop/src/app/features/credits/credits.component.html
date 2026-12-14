@@ -1,0 +1,27 @@
+<main class="page-container">
+  <section class="panel-card">
+    <header class="panel-header">
+      <h1>{{ 'credits.heading' | transloco }}</h1>
+      <button type="button" class="btn-secondary" data-testid="credits-back" (click)="goBack()">
+        {{ 'app.backToMenu' | transloco }}
+      </button>
+    </header>
+
+    <p class="lead">{{ 'credits.projectRole' | transloco }}</p>
+
+    <dl class="credits-list">
+      <div class="credit-item">
+        <dt>{{ 'credits.spritesLabel' | transloco }}</dt>
+        <dd>{{ 'credits.spritesValue' | transloco }}</dd>
+      </div>
+      <div class="credit-item">
+        <dt>{{ 'credits.catalogLabel' | transloco }}</dt>
+        <dd>{{ 'credits.catalogValue' | transloco }}</dd>
+      </div>
+      <div class="credit-item">
+        <dt>{{ 'credits.stackLabel' | transloco }}</dt>
+        <dd>{{ 'credits.stackValue' | transloco }}</dd>
+      </div>
+    </dl>
+  </section>
+</main>

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 10,
+  "name": "caterpie",
+  "types": [
+    "bug"
+  ],
+  "baseStats": {
+    "hp": 45,
+    "attack": 30,
+    "defense": 35,
+    "special-attack": 20,
+    "special-defense": 20,
+    "speed": 45
+  },
+  "fetchedAt": "2026-12-14T12:40:57.744Z",
+  "sha256": "ecbb5095b186d04cef50f7b977aa338499ed954d04ca6116541f888b2352bedc"
+}

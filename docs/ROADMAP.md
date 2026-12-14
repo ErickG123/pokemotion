@@ -1,0 +1,24 @@
+# Roadmap — PokéMotion
+
+| Fase | Título | Status | Relatório |
+|---|---|---|---|
+| EXP-00 | Fundação, SDD e prova de compatibilidade | PARTIAL (Web/Build PASS; Câmera física pendente) | [EXP-00-fundacao-report.md](reports/EXP-00-fundacao-report.md) |
+| EXP-01 | Shell desktop, design system e fluxo inicial | PASS | [EXP-01-shell-report.md](reports/EXP-01-shell-report.md) |
+| EXP-02 | Importador automático SpriteCollab | PASS | [EXP-02-assets-pmd-report.md](reports/EXP-02-assets-pmd-report.md) |
+| EXP-03 | Catálogo Pokémon offline e seleção de personagem | PASS | [EXP-03-catalogo-report.md](reports/EXP-03-catalogo-report.md) |
+| EXP-04 | Engine 2D, animações e sandbox jogável | PASS | [EXP-04-engine-2d-report.md](reports/EXP-04-engine-2d-report.md) |
+| EXP-05 | Captura real da webcam e diagnóstico | PARTIAL (Hardware físico pendente) | [EXP-05-camera-report.md](reports/EXP-05-camera-report.md) |
+| EXP-06 | MediaPipe local e rastreamento de mãos | PARTIAL (Modelo físico pendente) | [EXP-06-landmarks-report.md](reports/EXP-06-landmarks-report.md) |
+| EXP-07 | Calibração e motor de gestos | PASS | [EXP-07-calibracao-report.md](reports/EXP-07-calibracao-report.md) |
+| EXP-08 | Integração webcam → exploração e tutorial | PASS | [EXP-08-input-report.md](reports/EXP-08-input-report.md) |
+| EXP-09 | Arte original, mapas e colisões | PASS | [EXP-09-mundo-report.md](reports/EXP-09-mundo-report.md) |
+| EXP-10 | Pokémon selvagens, NPCs e IA de mundo | PASS | [EXP-10-selvagens-report.md](reports/EXP-10-selvagens-report.md) |
+| EXP-11 | Batalha em tempo real integrada à exploração | PASS | [EXP-11-combate-report.md](reports/EXP-11-combate-report.md) |
+| EXP-12 | Itens, coleta, inventário e progressão | PASS | [EXP-12-inventario-report.md](reports/EXP-12-inventario-report.md) |
+| EXP-13 | Missões, companheiros e ciclo de exploração | PASS | [EXP-13-missoes-report.md](reports/EXP-13-missoes-report.md) |
+| EXP-14 | Geração procedural de dungeons e biomas | PASS | [EXP-14-dungeons-report.md](reports/EXP-14-dungeons-report.md) |
+| EXP-15 | SQLite, saves e funcionamento offline | PASS | [EXP-15-persistencia-report.md](reports/EXP-15-persistencia-report.md) |
+| EXP-16 | Polimento visual, usabilidade e áudio | PASS | [EXP-16-visual-audio-report.md](reports/EXP-16-visual-audio-report.md) |
+| EXP-17 | Observatory, logs e métricas de visão/jogo | PASS | [EXP-17-observatory-report.md](reports/EXP-17-observatory-report.md) |
+| EXP-18 | Gesture Studio e treinamento personalizado opcional | PASS | [EXP-18-gestos-ia-report.md](reports/EXP-18-gestos-ia-report.md) |
+| EXP-19 | Auditoria global, performance e primeira versão | PARTIAL (Hardware webcam pendente) | [EXP-19-auditoria-report.md](reports/EXP-19-auditoria-report.md) |

@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Minimal capabilities for PokéMotion EXP-00 shell",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

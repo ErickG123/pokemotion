@@ -1,0 +1,899 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  type ElementRef,
+  afterNextRender,
+  inject,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
+import Phaser from 'phaser';
+import { type Direction8 } from '@pokemotion/contracts';
+import { parseAnimDataXml, resolveAnimationWithFallback } from '@pokemotion/asset-engine';
+import {
+  type ActiveProjectile,
+  applyMoveHit,
+  createProjectile,
+  direction8ToVector,
+  selectNearestValidTarget,
+  stepProjectile,
+} from '@pokemotion/battle-engine';
+import {
+  type ObstacleBox,
+  type ProgressionState,
+  type WildPokemonInstance,
+  grantExperience,
+  spawnWildEcosystem,
+  stepWildPokemonAi,
+} from '@pokemotion/game-domain';
+import {
+  AnimationPriorityController,
+  FixedStepExplorerSimulation,
+  PMD_DIRECTION_ROW,
+} from '@pokemotion/game-engine';
+import { InputRouter, KeyboardInputAdapter } from '@pokemotion/input-engine';
+import { computeLevelStats, findMoveById } from '@pokemotion/pokemon-domain';
+import { createFlorestaVerdejanteMap } from '@pokemotion/world-engine';
+import { AudioMixerService } from '../../core/audio/audio-mixer.service';
+import { CalibrationService } from '../../core/calibration/calibration.service';
+import { GameSessionService } from '../../core/session/game-session.service';
+import { SettingsService } from '../../core/settings/settings.service';
+import { VisionRuntimeService } from '../../core/vision/vision-runtime.service';
+import { type ExplorationHudState } from './phaser-host.model';
+
+const LOGICAL_WIDTH = 640;
+const LOGICAL_HEIGHT = 360;
+
+const VFX_ROW_BY_MOVE: Record<string, number> = {
+  tackle: 0,
+  scratch: 0,
+  quick_attack: 0,
+  vine_whip: 1,
+  razor_leaf: 2,
+  leech_seed: 2,
+  ember: 3,
+  flamethrower: 3,
+  fire_spin: 4,
+  water_gun: 5,
+  bubble: 6,
+  water_pulse: 5,
+  thunder_shock: 7,
+  thunderbolt: 7,
+  electro_ball: 8,
+  swift: 9,
+  sand_attack: 10,
+  poison_sting: 11,
+  acid: 11,
+};
+
+@Component({
+  selector: 'pm-phaser-host',
+  templateUrl: './phaser-host.component.html',
+  styleUrl: './phaser-host.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PhaserHostComponent {
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly session = inject(GameSessionService);
+  private readonly settingsService = inject(SettingsService);
+  private readonly calibrationService = inject(CalibrationService);
+  private readonly visionRuntime = inject(VisionRuntimeService);
+  private readonly audio = inject(AudioMixerService);
+  private readonly hostRef = viewChild.required<ElementRef<HTMLDivElement>>('phaserContainer');
+
+  readonly paused = input<boolean>(false);
+  readonly hudChanged = output<ExplorationHudState>();
+  readonly pauseRequested = output<void>();
+
+  constructor() {
+    afterNextRender(() => {
+      void this.bootPhaserOnce();
+    });
+  }
+
+  private async bootPhaserOnce(): Promise<void> {
+    const container = this.hostRef().nativeElement;
+    const starter = this.session.state().selectedStarter;
+    const map = createFlorestaVerdejanteMap();
+    const worldWidth = map.widthTiles * map.tileSize;
+    const worldHeight = map.heightTiles * map.tileSize;
+
+    const obstacles: ObstacleBox[] = [];
+    for (let gy = 0; gy < map.heightTiles; gy++) {
+      for (let gx = 0; gx < map.widthTiles; gx++) {
+        if (map.solidGrid[gy]?.[gx]) {
+          obstacles.push({
+            x: gx * map.tileSize,
+            y: gy * map.tileSize,
+            width: map.tileSize,
+            height: map.tileSize,
+          });
+        }
+      }
+    }
+
+    const startX = map.spawn.x * map.tileSize + 16;
+    const startY = map.spawn.y * map.tileSize + 16;
+
+    const keyboard = new KeyboardInputAdapter();
+    const inputRouter = new InputRouter();
+    const animCtrl = new AnimationPriorityController();
+    const simulation = new FixedStepExplorerSimulation(
+      {
+        x: startX,
+        y: startY,
+        facing: 's',
+        speedPxPerSec: starter.balancedStats.speedPxPerSec,
+        tick: 0,
+      },
+      { width: worldWidth, height: worldHeight, margin: 16 },
+      obstacles,
+    );
+
+    let wilds: WildPokemonInstance[] = spawnWildEcosystem(
+      this.session.state().seed,
+      map,
+      ['forest', 'clearing', 'riverbank'],
+      8,
+      startX,
+      startY,
+      128,
+    );
+
+    let playerProgression: ProgressionState = { level: 1, xp: 0, nextLevelXp: 80 };
+    let playerHp = starter.balancedStats.hp;
+    let playerMaxHp = starter.balancedStats.hp;
+    let playerInvulnUntilMs = 0;
+    let basicCooldownUntilMs = 0;
+    let specialCooldownUntilMs = 0;
+    let dodgeCooldownUntilMs = 0;
+    let selectedTargetId: string | null = null;
+    let defeatedCount = 0;
+    let attackSeq = 0;
+    let projectiles: ActiveProjectile[] = [];
+
+    const basicMove = findMoveById(starter.moves[0] ?? 'tackle')!;
+    const specialMove = findMoveById(starter.moves[1] ?? 'vine_whip')!;
+
+    const uniqueSpecies = Array.from(new Set([starter.pmdId, ...wilds.map((w) => w.pmdId)]));
+    const frameSizeMap = new Map<string, { w: number; h: number }>();
+
+    await Promise.all(
+      uniqueSpecies.map(async (pmdId) => {
+        try {
+          const xmlRes = await fetch(`/assets/sprites/spritecollab/${pmdId}/AnimData.xml`);
+          if (!xmlRes.ok) return;
+          const parsed = parseAnimDataXml(await xmlRes.text());
+          const idleMeta = resolveAnimationWithFallback(parsed, 'Idle').entry;
+          const walkMeta = resolveAnimationWithFallback(parsed, 'Walk').entry;
+          if (idleMeta)
+            frameSizeMap.set(`${pmdId}-idle`, { w: idleMeta.frameWidth, h: idleMeta.frameHeight });
+          if (walkMeta)
+            frameSizeMap.set(`${pmdId}-walk`, { w: walkMeta.frameWidth, h: walkMeta.frameHeight });
+        } catch {
+          // Fallback to 32x32
+        }
+      }),
+    );
+
+    let debugEnabled = false;
+    let debugGraphics: Phaser.GameObjects.Graphics | null = null;
+
+    const isPaused = () => this.paused();
+    const getSettings = () => this.settingsService.settings();
+    const getCalibration = () => this.calibrationService.profile();
+    const getVisionIntent = () => this.visionRuntime.getLatestVisionIntent();
+    const emitHud = (state: ExplorationHudState) => this.hudChanged.emit(state);
+    const emitPause = () => this.pauseRequested.emit();
+    const playSfx = (freq: number, ms: number) => this.audio.playSfxTone(freq, ms);
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.code === 'Escape' && !event.repeat) {
+        emitPause();
+        keyboard.clear();
+        return;
+      }
+      if (event.code === 'Tab') {
+        event.preventDefault();
+      }
+      if (event.code === 'F3' && !event.repeat) {
+        debugEnabled = !debugEnabled;
+        debugGraphics?.setVisible(debugEnabled);
+        return;
+      }
+      keyboard.setKey(event.code, true);
+    };
+    const onKeyUp = (event: KeyboardEvent) => keyboard.setKey(event.code, false);
+    const onBlur = () => keyboard.clear();
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+
+    let playerSprite: Phaser.GameObjects.Sprite | null = null;
+    let playerShadow: Phaser.GameObjects.Ellipse | null = null;
+    let targetRing: Phaser.GameObjects.Arc | null = null;
+    const wildVisuals = new Map<
+      string,
+      {
+        sprite: Phaser.GameObjects.Sprite;
+        shadow: Phaser.GameObjects.Ellipse;
+        hpBg: Phaser.GameObjects.Rectangle;
+        hpFill: Phaser.GameObjects.Rectangle;
+        prepRing: Phaser.GameObjects.Arc;
+      }
+    >();
+    const projectileSprites = new Map<string, Phaser.GameObjects.Image>();
+    const waterSprites: Phaser.GameObjects.Image[] = [];
+    let waterFrame = 4;
+    let lastWaterSwapMs = 0;
+    let currentAnimKey = '';
+    let lastHudEmitMs = 0;
+
+    class FlorestaEcosystemScene extends Phaser.Scene {
+      constructor() {
+        super('FlorestaEcosystemScene');
+      }
+
+      preload(): void {
+        this.load.spritesheet('world-tiles', '/assets/world/tileset-v1.png', {
+          frameWidth: 32,
+          frameHeight: 32,
+        });
+        this.load.spritesheet('vfx-library', '/assets/world/vfx-library.png', {
+          frameWidth: 32,
+          frameHeight: 32,
+        });
+        for (let row = 0; row < 12; row++) {
+          const key = `vfx-row-${row}`;
+          if (!this.anims.exists(key)) {
+            this.anims.create({
+              key,
+              frames: this.anims.generateFrameNumbers('vfx-library', {
+                start: row * 4,
+                end: row * 4 + 3,
+              }),
+              frameRate: 16,
+              repeat: 0,
+            });
+          }
+        }
+
+        for (const pmdId of uniqueSpecies) {
+          const idleSize = frameSizeMap.get(`${pmdId}-idle`) ?? { w: 32, h: 32 };
+          const walkSize = frameSizeMap.get(`${pmdId}-walk`) ?? { w: 32, h: 32 };
+          this.load.spritesheet(
+            `sp-${pmdId}-idle`,
+            `/assets/sprites/spritecollab/${pmdId}/Idle-Anim.png`,
+            { frameWidth: idleSize.w, frameHeight: idleSize.h },
+          );
+          this.load.spritesheet(
+            `sp-${pmdId}-walk`,
+            `/assets/sprites/spritecollab/${pmdId}/Walk-Anim.png`,
+            { frameWidth: walkSize.w, frameHeight: walkSize.h },
+          );
+        }
+      }
+
+      create(): void {
+        this.cameras.main.setBounds(0, 0, worldWidth, worldHeight);
+        this.cameras.main.setZoom(getSettings().cameraZoom);
+
+        for (let gy = 0; gy < map.heightTiles; gy++) {
+          for (let gx = 0; gx < map.widthTiles; gx++) {
+            const kind = map.tiles[gy]?.[gx] ?? 'grass';
+            const wx = gx * map.tileSize + 16;
+            const wy = gy * map.tileSize + 16;
+
+            if (kind === 'water') {
+              const wTile = this.add.image(wx, wy, 'world-tiles', 4);
+              wTile.setDepth(1);
+              waterSprites.push(wTile);
+            } else if (kind === 'path') {
+              const isRiverBridge = gx >= 17 && gx <= 19;
+              this.add.image(wx, wy, 'world-tiles', isRiverBridge ? 6 : 3).setDepth(2);
+            } else if (kind === 'rock') {
+              this.add.image(wx, wy, 'world-tiles', 9).setDepth(wy + 12);
+            } else if (kind === 'tree') {
+              this.add.image(wx, wy, 'world-tiles', 10).setDepth(wy);
+              this.add.image(wx, wy - 24, 'world-tiles', 11).setDepth(wy + 48);
+            } else {
+              const grassFrame = (gx + gy) % 5 === 0 ? 7 : (gx * 3 + gy) % 2;
+              this.add.image(wx, wy, 'world-tiles', grassFrame).setDepth(0);
+            }
+          }
+        }
+
+        debugGraphics = this.add.graphics();
+        debugGraphics.lineStyle(1, 0xef4444, 0.85);
+        for (const box of obstacles) {
+          debugGraphics.strokeRect(box.x, box.y, box.width, box.height);
+        }
+        debugGraphics.setVisible(debugEnabled);
+        debugGraphics.setDepth(9999);
+
+        for (let row = 0; row < 12; row++) {
+          const key = `vfx-row-${row}`;
+          if (!this.anims.exists(key)) {
+            this.anims.create({
+              key,
+              frames: this.anims.generateFrameNumbers('vfx-library', {
+                start: row * 4,
+                end: row * 4 + 3,
+              }),
+              frameRate: 16,
+              repeat: 0,
+            });
+          }
+        }
+
+        for (const pmdId of uniqueSpecies) {
+          this.registerDirectionalAnims(pmdId, 'idle', `sp-${pmdId}-idle`, 6);
+          this.registerDirectionalAnims(pmdId, 'walk', `sp-${pmdId}-walk`, 10);
+        }
+
+        targetRing = this.add.circle(startX, startY, 18);
+        targetRing.setStrokeStyle(2, 0xd4a84f, 0.9);
+        targetRing.setFillStyle(0xd4a84f, 0.12);
+        targetRing.setVisible(false);
+
+        playerShadow = this.add.ellipse(startX, startY - 2, 20, 9, 0x05090e, 0.45);
+        playerSprite = this.add.sprite(startX, startY, `sp-${starter.pmdId}-idle`, 0);
+        playerSprite.setOrigin(0.5, 0.8);
+        playerSprite.play(`${starter.pmdId}-idle-s`);
+        currentAnimKey = `${starter.pmdId}-idle-s`;
+
+        for (const w of wilds) {
+          const shadow = this.add.ellipse(w.x, w.y - 2, 18, 8, 0x05090e, 0.4);
+          const sprite = this.add.sprite(w.x, w.y, `sp-${w.pmdId}-idle`, 0);
+          sprite.setOrigin(0.5, 0.8);
+          sprite.play(`${w.pmdId}-idle-s`);
+          const hpBg = this.add.rectangle(w.x, w.y - 28, 28, 4, 0x0f1722, 0.9);
+          const hpFill = this.add.rectangle(w.x, w.y - 28, 28, 4, 0x22c55e, 1);
+          const prepRing = this.add.circle(w.x, w.y, 22);
+          prepRing.setStrokeStyle(2, 0xef4444, 0.9);
+          prepRing.setVisible(false);
+          wildVisuals.set(w.instanceId, { sprite, shadow, hpBg, hpFill, prepRing });
+        }
+
+        this.cameras.main.startFollow(playerSprite, true, 0.16, 0.16);
+      }
+
+      override update(time: number, delta: number): void {
+        if (time - lastWaterSwapMs >= 500) {
+          lastWaterSwapMs = time;
+          waterFrame = waterFrame === 4 ? 5 : 4;
+          for (const w of waterSprites) w.setFrame(waterFrame);
+        }
+
+        const settings = getSettings();
+        if (this.cameras.main.zoom !== settings.cameraZoom) {
+          this.cameras.main.setZoom(settings.cameraZoom);
+        }
+
+        if (isPaused()) return;
+
+        let lastSource = 'neutral' as ExplorationHudState['activeSource'];
+        const capturedActions = {
+          attack: false,
+          special: false,
+          dash: false,
+          targetNext: false,
+        };
+
+        const result = simulation.advance(delta, (tick) => {
+          const kbIntent = keyboard.sample(tick, time);
+          const intent = inputRouter.arbitrate({
+            mode: settings.preferredInputMode,
+            tick,
+            nowMs: performance.now(),
+            paused: false,
+            trackingTtlMs: getCalibration().trackingTimeoutMs,
+            keyboardIntent: kbIntent,
+            keyboardActive: keyboard.hasActiveInput(),
+            visionIntent: getVisionIntent(),
+          });
+          lastSource = intent.source;
+          if (intent.actions.attack) capturedActions.attack = true;
+          if (intent.actions.special) capturedActions.special = true;
+          if (intent.actions.dash) capturedActions.dash = true;
+          if (intent.actions.targetNext) capturedActions.targetNext = true;
+          return intent;
+        });
+
+        const px = result.current.x;
+        const py = result.current.y;
+        const nowMs = time;
+
+        if (capturedActions.targetNext) {
+          const alive = wilds.filter((w) => w.hp > 0);
+          if (alive.length > 0) {
+            const idx = alive.findIndex((w) => w.instanceId === selectedTargetId);
+            selectedTargetId = alive[(idx + 1) % alive.length]?.instanceId ?? null;
+          }
+        }
+
+        const activeTarget = selectNearestValidTarget(px, py, wilds, selectedTargetId, 240);
+        selectedTargetId = activeTarget?.instanceId ?? null;
+
+        if (targetRing) {
+          if (activeTarget) {
+            targetRing.setVisible(true);
+            targetRing.setPosition(Math.round(activeTarget.x), Math.round(activeTarget.y));
+            targetRing.setDepth(activeTarget.y - 2);
+          } else {
+            targetRing.setVisible(false);
+          }
+        }
+
+        if (capturedActions.dash && nowMs >= dodgeCooldownUntilMs) {
+          dodgeCooldownUntilMs = nowMs + 900;
+          playerInvulnUntilMs = nowMs + 380;
+          animCtrl.request('dodge', nowMs, 260);
+          playSfx(680, 70);
+          this.spawnVfx(px, py, 0);
+        }
+
+        if (capturedActions.attack && nowMs >= basicCooldownUntilMs) {
+          basicCooldownUntilMs = nowMs + basicMove.cooldownMs;
+          animCtrl.request('basic_attack', nowMs, 260);
+          playSfx(420, 70);
+          this.executePlayerMove(basicMove, px, py, result.current.facing, activeTarget, nowMs);
+        }
+
+        if (capturedActions.special && nowMs >= specialCooldownUntilMs) {
+          specialCooldownUntilMs = nowMs + specialMove.cooldownMs;
+          animCtrl.request('special_attack', nowMs, 320);
+          playSfx(560, 100);
+          this.executePlayerMove(specialMove, px, py, result.current.facing, activeTarget, nowMs);
+        }
+
+        const dtSec = Math.min(0.05, delta / 1000);
+        this.stepProjectilesAndHits(dtSec, nowMs);
+
+        wilds = wilds.map((w) => {
+          if (w.hp <= 0) {
+            if (w.respawnAtMs !== null && nowMs >= w.respawnAtMs) {
+              return {
+                ...w,
+                hp: w.maxHp,
+                x: w.homeX,
+                y: w.homeY,
+                aiState: 'idle',
+                combatState: 'idle',
+                provoked: false,
+                respawnAtMs: null,
+              };
+            }
+            return w;
+          }
+          const stepped = stepWildPokemonAi(w, px, py, map, dtSec, nowMs);
+          if (stepped.triggerEnemyAttack && nowMs >= playerInvulnUntilMs) {
+            const enemyMove = findMoveById(w.moves[0] ?? 'tackle') ?? basicMove;
+            const hit = applyMoveHit(
+              {
+                id: w.instanceId,
+                level: w.level,
+                hp: w.hp,
+                maxHp: w.maxHp,
+                attack: w.attack,
+                spAttack: w.spAttack,
+                defense: w.defense,
+                types: w.types,
+                x: w.x,
+                y: w.y,
+                invulnerableUntilMs: 0,
+              },
+              {
+                id: 'player',
+                level: playerProgression.level,
+                hp: playerHp,
+                maxHp: playerMaxHp,
+                attack: starter.balancedStats.attack,
+                defense: starter.balancedStats.defense,
+                spDefense: starter.balancedStats.spDefense,
+                types: starter.types,
+                x: px,
+                y: py,
+                invulnerableUntilMs: playerInvulnUntilMs,
+              },
+              enemyMove,
+              nowMs,
+              0.5,
+              true,
+            );
+            if (hit.hit) {
+              playerHp = hit.defenderHpAfter;
+              playerInvulnUntilMs = nowMs + 450;
+              this.spawnFloatingText(px, py - 24, `-${hit.damage}`, '#ef4444');
+              this.spawnVfx(px, py, VFX_ROW_BY_MOVE[enemyMove.id] ?? 0);
+              playSfx(240, 90);
+              if (playerHp <= 0) {
+                playerHp = playerMaxHp;
+                this.spawnFloatingText(px, py - 40, 'RECOVERED', '#38bdf8');
+              }
+            }
+          }
+          return stepped.entity;
+        });
+
+        for (const w of wilds) {
+          const vis = wildVisuals.get(w.instanceId);
+          if (!vis) continue;
+          const alive = w.hp > 0;
+          vis.sprite.setVisible(alive);
+          vis.shadow.setVisible(alive);
+          vis.hpBg.setVisible(alive);
+          vis.hpFill.setVisible(alive);
+          vis.prepRing.setVisible(alive && w.combatState === 'preparing');
+          if (!alive) continue;
+
+          const wx = Math.round(w.x);
+          const wy = Math.round(w.y);
+          vis.sprite.setPosition(wx, wy);
+          vis.sprite.setDepth(wy);
+          vis.shadow.setPosition(wx, wy - 2);
+          vis.shadow.setDepth(wy - 1);
+          vis.hpBg.setPosition(wx, wy - 28).setDepth(wy + 5);
+          const pct = Math.max(0, w.hp / w.maxHp);
+          vis.hpFill
+            .setPosition(wx - 14 * (1 - pct), wy - 28)
+            .setSize(28 * pct, 4)
+            .setDepth(wy + 6);
+          vis.prepRing.setPosition(wx, wy).setDepth(wy - 1);
+
+          const wAnim = `${w.pmdId}-${w.aiState === 'chase' || w.aiState === 'flee' ? 'walk' : 'idle'}-${w.facing}`;
+          if (vis.sprite.anims.currentAnim?.key !== wAnim && this.anims.exists(wAnim)) {
+            vis.sprite.play(wAnim, true);
+          }
+        }
+
+        const interpX = Math.round(
+          result.previous.x + (result.current.x - result.previous.x) * result.interpolationAlpha,
+        );
+        const interpY = Math.round(
+          result.previous.y + (result.current.y - result.previous.y) * result.interpolationAlpha,
+        );
+
+        if (playerSprite && playerShadow) {
+          playerSprite.setPosition(interpX, interpY);
+          playerSprite.setDepth(interpY);
+          playerShadow.setPosition(interpX, interpY - 2);
+          playerShadow.setDepth(interpY - 1);
+          playerSprite.setAlpha(nowMs < playerInvulnUntilMs ? 0.65 : 1);
+
+          const animPrefix = result.current.animState === 'walk' ? 'walk' : 'idle';
+          animCtrl.request(animPrefix === 'walk' ? 'walk' : 'idle', nowMs);
+          const resolvedSemantic = animCtrl.getState();
+          const finalPrefix = resolvedSemantic === 'walk' ? 'walk' : 'idle';
+          const desiredKey = `${starter.pmdId}-${finalPrefix}-${result.current.facing}`;
+          if (desiredKey !== currentAnimKey && this.anims.exists(desiredKey)) {
+            playerSprite.play(desiredKey, true);
+            currentAnimKey = desiredKey;
+          }
+        }
+
+        if (time - lastHudEmitMs >= 100) {
+          lastHudEmitMs = time;
+          emitHud({
+            x: Math.round(px),
+            y: Math.round(py),
+            facing: result.current.facing,
+            tick: result.current.tick,
+            activeSource: lastSource,
+            playerLevel: playerProgression.level,
+            playerHp,
+            playerMaxHp,
+            playerXp: playerProgression.xp,
+            playerNextXp: playerProgression.nextLevelXp,
+            defeatedCount,
+            basicCooldownPct: Math.max(
+              0,
+              Math.min(1, (basicCooldownUntilMs - nowMs) / basicMove.cooldownMs),
+            ),
+            specialCooldownPct: Math.max(
+              0,
+              Math.min(1, (specialCooldownUntilMs - nowMs) / specialMove.cooldownMs),
+            ),
+            target: activeTarget
+              ? {
+                  instanceId: activeTarget.instanceId,
+                  displayName: activeTarget.displayName,
+                  level: activeTarget.level,
+                  hp: activeTarget.hp,
+                  maxHp: activeTarget.maxHp,
+                }
+              : null,
+            paused: false,
+          });
+        }
+      }
+
+      private executePlayerMove(
+        move: NonNullable<ReturnType<typeof findMoveById>>,
+        px: number,
+        py: number,
+        facing: Direction8,
+        target: WildPokemonInstance | null,
+        nowMs: number,
+      ): void {
+        const dirVec = target
+          ? { vx: target.x - px, vy: target.y - py }
+          : direction8ToVector(facing);
+        attackSeq += 1;
+        const attackId = `atk-${attackSeq}`;
+
+        if (move.isProjectile) {
+          const proj = createProjectile(
+            attackId,
+            'player',
+            true,
+            move,
+            px,
+            py,
+            dirVec.vx,
+            dirVec.vy,
+          );
+          projectiles.push(proj);
+          const vfxRow = VFX_ROW_BY_MOVE[move.id] ?? 0;
+          const vfx = this.add.sprite(px, py, 'vfx-library', vfxRow * 4);
+          vfx.play(`vfx-row-${vfxRow}`);
+          vfx.setDepth(py + 20);
+          projectileSprites.set(attackId, vfx);
+          return;
+        }
+
+        this.spawnVfx(
+          px + (dirVec.vx === 0 ? 0 : Math.sign(dirVec.vx) * 24),
+          py + (dirVec.vy === 0 ? 0 : Math.sign(dirVec.vy) * 24),
+          VFX_ROW_BY_MOVE[move.id] ?? 0,
+        );
+
+        const stats = computeLevelStats(starter.balancedStats, playerProgression.level);
+        wilds = wilds.map((w) => {
+          if (w.hp <= 0) return w;
+          const hit = applyMoveHit(
+            {
+              id: 'player',
+              level: playerProgression.level,
+              hp: playerHp,
+              maxHp: playerMaxHp,
+              attack: stats.attack,
+              spAttack: stats.spAttack,
+              defense: stats.defense,
+              types: starter.types,
+              x: px,
+              y: py,
+              invulnerableUntilMs: 0,
+            },
+            {
+              id: w.instanceId,
+              level: w.level,
+              hp: w.hp,
+              maxHp: w.maxHp,
+              attack: w.attack,
+              defense: w.defense,
+              spDefense: w.spDefense,
+              types: w.types,
+              x: w.x,
+              y: w.y,
+              invulnerableUntilMs: w.invulnerableUntilMs,
+            },
+            move,
+            nowMs,
+            0.45,
+          );
+          if (!hit.hit) return w;
+          this.onEnemyDamaged(w, hit.damage, hit.effectiveness, hit.fainted, hit.xpAwarded, nowMs);
+          return {
+            ...w,
+            hp: hit.defenderHpAfter,
+            provoked: true,
+            invulnerableUntilMs: nowMs + 180,
+            combatState: hit.fainted ? 'fainted' : 'hit',
+            respawnAtMs: hit.fainted ? nowMs + 8000 : null,
+          };
+        });
+      }
+
+      private stepProjectilesAndHits(dtSec: number, nowMs: number): void {
+        const stats = computeLevelStats(starter.balancedStats, playerProgression.level);
+        const remaining: ActiveProjectile[] = [];
+
+        for (const proj of projectiles) {
+          const next = stepProjectile(proj, dtSec);
+          let consumed = next.remainingRangePx <= 0;
+
+          if (!consumed) {
+            for (let i = 0; i < wilds.length; i++) {
+              const w = wilds[i]!;
+              if (w.hp <= 0 || next.hitIds.includes(w.instanceId)) continue;
+              if (Math.hypot(w.x - next.x, w.y - next.y) <= 24) {
+                const hit = applyMoveHit(
+                  {
+                    id: 'player',
+                    level: playerProgression.level,
+                    hp: playerHp,
+                    maxHp: playerMaxHp,
+                    attack: stats.attack,
+                    spAttack: stats.spAttack,
+                    defense: stats.defense,
+                    types: starter.types,
+                    x: next.x,
+                    y: next.y,
+                    invulnerableUntilMs: 0,
+                  },
+                  {
+                    id: w.instanceId,
+                    level: w.level,
+                    hp: w.hp,
+                    maxHp: w.maxHp,
+                    attack: w.attack,
+                    defense: w.defense,
+                    spDefense: w.spDefense,
+                    types: w.types,
+                    x: w.x,
+                    y: w.y,
+                    invulnerableUntilMs: w.invulnerableUntilMs,
+                  },
+                  next.move,
+                  nowMs,
+                  0.45,
+                  true,
+                );
+                if (hit.hit) {
+                  this.onEnemyDamaged(
+                    w,
+                    hit.damage,
+                    hit.effectiveness,
+                    hit.fainted,
+                    hit.xpAwarded,
+                    nowMs,
+                  );
+                  wilds[i] = {
+                    ...w,
+                    hp: hit.defenderHpAfter,
+                    provoked: true,
+                    invulnerableUntilMs: nowMs + 180,
+                    combatState: hit.fainted ? 'fainted' : 'hit',
+                    respawnAtMs: hit.fainted ? nowMs + 8000 : null,
+                  };
+                  consumed = true;
+                  break;
+                }
+              }
+            }
+          }
+
+          const sprite = projectileSprites.get(next.attackId);
+          if (consumed) {
+            sprite?.destroy();
+            projectileSprites.delete(next.attackId);
+          } else {
+            sprite?.setPosition(Math.round(next.x), Math.round(next.y));
+            remaining.push(next);
+          }
+        }
+        projectiles = remaining;
+      }
+
+      private onEnemyDamaged(
+        w: WildPokemonInstance,
+        damage: number,
+        effectiveness: number,
+        fainted: boolean,
+        xpAwarded: number,
+        nowMs: number,
+      ): void {
+        void nowMs;
+        const color = effectiveness > 1 ? '#facc15' : '#eef4fc';
+        this.spawnFloatingText(w.x, w.y - 34, `-${damage}`, color);
+        this.spawnVfx(w.x, w.y, 0);
+        playSfx(320, 65);
+        if (fainted) {
+          defeatedCount += 1;
+          const prevLevel = playerProgression.level;
+          playerProgression = grantExperience(playerProgression, xpAwarded);
+          if (playerProgression.level > prevLevel) {
+            const newStats = computeLevelStats(starter.balancedStats, playerProgression.level);
+            playerMaxHp = newStats.hp;
+            playerHp = newStats.hp;
+            this.spawnFloatingText(w.x, w.y - 52, `LEVEL UP!`, '#4ade80');
+            playSfx(740, 140);
+          } else {
+            this.spawnFloatingText(w.x, w.y - 48, `+${xpAwarded} XP`, '#38bdf8');
+          }
+        }
+      }
+
+      private spawnVfx(x: number, y: number, row: number): void {
+        const fx = this.add.sprite(Math.round(x), Math.round(y), 'vfx-library', row * 4);
+        fx.setDepth(y + 30);
+        fx.play(`vfx-row-${row}`);
+        this.time.delayedCall(260, () => fx.destroy());
+      }
+
+      private spawnFloatingText(x: number, y: number, label: string, color: string): void {
+        const txt = this.add.text(Math.round(x), Math.round(y), label, {
+          fontFamily: 'monospace',
+          fontSize: '12px',
+          color,
+          stroke: '#08101a',
+          strokeThickness: 3,
+        });
+        txt.setOrigin(0.5);
+        txt.setDepth(10000);
+        this.tweens.add({
+          targets: txt,
+          y: y - 18,
+          alpha: 0,
+          duration: 600,
+          onComplete: () => txt.destroy(),
+        });
+      }
+
+      private registerDirectionalAnims(
+        pmdId: string,
+        prefix: string,
+        sheetKey: string,
+        frameRate: number,
+      ): void {
+        const texture = this.textures.get(sheetKey);
+        const totalFrames = Math.max(1, texture.frameTotal - 1);
+        const cols = Math.max(1, Math.floor(totalFrames / 8));
+
+        for (const [dir, row] of Object.entries(PMD_DIRECTION_ROW) as [Direction8, number][]) {
+          const animKey = `${pmdId}-${prefix}-${dir}`;
+          if (this.anims.exists(animKey)) continue;
+          const start = Math.min(totalFrames - 1, row * cols);
+          const end = Math.min(totalFrames - 1, start + cols - 1);
+          this.anims.create({
+            key: animKey,
+            frames: this.anims.generateFrameNumbers(sheetKey, { start, end }),
+            frameRate,
+            repeat: -1,
+          });
+        }
+      }
+    }
+
+    const game = new Phaser.Game({
+      type: Phaser.CANVAS,
+      parent: container,
+      width: LOGICAL_WIDTH,
+      height: LOGICAL_HEIGHT,
+      backgroundColor: '#112218',
+      pixelArt: true,
+      roundPixels: true,
+      scale: {
+        mode: Phaser.Scale.FIT,
+        autoCenter: Phaser.Scale.CENTER_BOTH,
+      },
+      scene: [new FlorestaEcosystemScene()],
+      banner: false,
+    });
+
+    const canvas = container.querySelector('canvas');
+    if (canvas) {
+      canvas.classList.add('pm-pixel-canvas');
+    }
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            game.scale.refresh();
+          })
+        : null;
+    resizeObserver?.observe(container);
+
+    this.destroyRef.onDestroy(() => {
+      resizeObserver?.disconnect();
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+      game.destroy(true);
+    });
+  }
+}

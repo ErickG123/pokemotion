@@ -1,0 +1,167 @@
+<main class="page-container">
+  <section class="panel-card">
+    <header class="panel-header">
+      <h1>{{ 'settings.heading' | transloco }}</h1>
+      <button type="button" class="btn-secondary" data-testid="settings-back" (click)="goBack()">
+        {{ 'app.backToMenu' | transloco }}
+      </button>
+    </header>
+
+    <div class="settings-list">
+      <div class="setting-row">
+        <span>{{ 'settings.language' | transloco }}</span>
+        <div class="btn-group">
+          <button
+            type="button"
+            data-testid="settings-lang-pt"
+            [attr.aria-pressed]="settings().language === 'pt-BR'"
+            (click)="setLanguage('pt-BR')"
+          >
+            PT-BR
+          </button>
+          <button
+            type="button"
+            data-testid="settings-lang-en"
+            [attr.aria-pressed]="settings().language === 'en'"
+            (click)="setLanguage('en')"
+          >
+            EN
+          </button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <span>{{ 'settings.theme' | transloco }}</span>
+        <div class="btn-group">
+          <button
+            type="button"
+            data-testid="settings-theme-dark"
+            [attr.aria-pressed]="settings().theme === 'dark-pixel'"
+            (click)="setTheme('dark-pixel')"
+          >
+            {{ 'settings.themeDark' | transloco }}
+          </button>
+          <button
+            type="button"
+            data-testid="settings-theme-contrast"
+            [attr.aria-pressed]="settings().theme === 'high-contrast'"
+            (click)="setTheme('high-contrast')"
+          >
+            {{ 'settings.themeContrast' | transloco }}
+          </button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <span>{{ 'settings.inputMode' | transloco }}</span>
+        <div class="btn-group">
+          <button
+            type="button"
+            [attr.aria-pressed]="settings().preferredInputMode === 'keyboard'"
+            (click)="setInputMode('keyboard')"
+          >
+            {{ 'settings.inputKeyboard' | transloco }}
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="settings().preferredInputMode === 'webcam'"
+            (click)="setInputMode('webcam')"
+          >
+            {{ 'settings.inputWebcam' | transloco }}
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="settings().preferredInputMode === 'hybrid'"
+            (click)="setInputMode('hybrid')"
+          >
+            {{ 'settings.inputHybrid' | transloco }}
+          </button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <span>{{ 'settings.reducedMotion' | transloco }}</span>
+        <button
+          type="button"
+          class="btn-toggle"
+          [attr.aria-pressed]="settings().reducedMotion"
+          (click)="toggleReducedMotion()"
+        >
+          {{ settings().reducedMotion ? 'ON' : 'OFF' }}
+        </button>
+      </div>
+
+      <div class="setting-row">
+        <span>{{ 'settings.mirrorCamera' | transloco }}</span>
+        <button
+          type="button"
+          class="btn-toggle"
+          [attr.aria-pressed]="settings().mirrorCamera"
+          (click)="toggleMirrorCamera()"
+        >
+          {{ settings().mirrorCamera ? 'ON' : 'OFF' }}
+        </button>
+      </div>
+
+      <div class="setting-row">
+        <span>Zoom (Phaser)</span>
+        <div class="btn-group">
+          @for (z of [1, 1.5, 2]; track z) {
+            <button
+              type="button"
+              [attr.aria-pressed]="settings().cameraZoom === z"
+              (click)="setCameraZoom(z)"
+            >
+              {{ z }}x
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <span>Webcam Preview</span>
+        <button
+          type="button"
+          class="btn-toggle"
+          [attr.aria-pressed]="settings().showWebcamPreview"
+          (click)="toggleShowWebcamPreview()"
+        >
+          {{ settings().showWebcamPreview ? 'ON' : 'OFF' }}
+        </button>
+      </div>
+
+      <div class="setting-row">
+        <span>Landmarks Overlay</span>
+        <button
+          type="button"
+          class="btn-toggle"
+          [attr.aria-pressed]="settings().showLandmarksOverlay"
+          (click)="toggleShowLandmarksOverlay()"
+        >
+          {{ settings().showLandmarksOverlay ? 'ON' : 'OFF' }}
+        </button>
+      </div>
+
+      <div class="setting-row">
+        <span>{{ 'settings.fullscreen' | transloco }}</span>
+        <button type="button" class="btn-secondary" (click)="toggleFullscreen()">
+          {{ 'settings.toggleFullscreen' | transloco }}
+        </button>
+      </div>
+    </div>
+
+    <footer class="panel-footer">
+      <button
+        type="button"
+        class="btn-secondary"
+        data-testid="open-calibration-btn"
+        (click)="openCalibration()"
+      >
+        {{ 'calibration.openWizard' | transloco }}
+      </button>
+      <button type="button" class="btn-secondary" (click)="resetDefaults()">
+        {{ 'settings.reset' | transloco }}
+      </button>
+    </footer>
+  </section>
+</main>

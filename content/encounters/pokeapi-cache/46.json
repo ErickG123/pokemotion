@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 46,
+  "name": "paras",
+  "types": [
+    "bug",
+    "grass"
+  ],
+  "baseStats": {
+    "hp": 35,
+    "attack": 70,
+    "defense": 55,
+    "special-attack": 45,
+    "special-defense": 55,
+    "speed": 25
+  },
+  "fetchedAt": "2026-12-14T13:17:32.411Z",
+  "sha256": "c8ecd635582bcedcb3fa4302f6722c806b70bdd8b934d5302ba5551554bf95b4"
+}

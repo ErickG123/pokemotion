@@ -1,0 +1,148 @@
+<main class="guide-stage">
+  <section class="guide-panel">
+    <header class="panel-header">
+      <div>
+        <h1>{{ 'guide.heading' | transloco }}</h1>
+        <p class="subtitle">{{ 'guide.subtitle' | transloco }}</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-wood" (click)="resetTraining()">
+          {{ 'guide.resetProgress' | transloco }}
+        </button>
+        <button type="button" class="btn-wood" data-testid="guide-back-btn" (click)="goBack()">
+          {{ 'app.backToMenu' | transloco }}
+        </button>
+      </div>
+    </header>
+
+    <div class="filters">
+      <input
+        type="search"
+        class="search-input"
+        [placeholder]="'guide.searchPlaceholder' | transloco"
+        [value]="query()"
+        (input)="onSearch($event)"
+      />
+      <div class="cat-pills">
+        @for (
+          c of [
+            'all',
+            'movement',
+            'combat',
+            'specials',
+            'dodge',
+            'targeting',
+            'interaction',
+            'menus',
+          ];
+          track c
+        ) {
+          <button
+            type="button"
+            [attr.aria-pressed]="category() === c"
+            (click)="category.set($any(c))"
+          >
+            {{ c }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="guide-layout">
+      <div class="cards-grid">
+        @for (g of filteredGestures(); track g.id) {
+          <button
+            type="button"
+            class="gesture-card"
+            [attr.data-testid]="'gesture-card-' + g.id"
+            [attr.aria-pressed]="selectedGesture().id === g.id"
+            (click)="selectGesture(g)"
+          >
+            <pm-hand-demo [gestureId]="g.id" [sizePx]="88" />
+            <strong>{{ gestureTitle(g) }}</strong>
+            <span class="meta-line">{{ g.keyboardAlternative }} | {{ g.difficulty }}</span>
+            <span class="status-tag">{{ progressRecords()[g.id]?.status ?? 'not_practiced' }}</span>
+          </button>
+        }
+      </div>
+
+      @if (selectedGesture(); as sel) {
+        <aside class="detail-pane" data-testid="guide-detail-pane">
+          <h2>{{ gestureTitle(sel) }}</h2>
+          <p class="desc">{{ gestureDesc(sel) }}</p>
+
+          <div class="demo-row">
+            <pm-hand-demo
+              [gestureId]="sel.id"
+              [sizePx]="120"
+              [mirrored]="mirroredDemo()"
+              [slowMotion]="slowDemo()"
+            />
+            <pm-sprite-preview
+              [pmdId]="starter().pmdId"
+              [animation]="pokemonAnimForGesture(sel)"
+              [sizePx]="96"
+              [scale]="2"
+            />
+          </div>
+
+          <div class="demo-toggles">
+            <button
+              type="button"
+              [attr.aria-pressed]="mirroredDemo()"
+              (click)="mirroredDemo.set(!mirroredDemo())"
+            >
+              Mirror
+            </button>
+            <button
+              type="button"
+              [attr.aria-pressed]="slowDemo()"
+              (click)="slowDemo.set(!slowDemo())"
+            >
+              0.5x
+            </button>
+          </div>
+
+          <ol class="steps-list">
+            @for (st of gestureSteps(sel); track st) {
+              <li>{{ st }}</li>
+            }
+          </ol>
+
+          <div class="practice-box">
+            @if (!practiceMode()) {
+              <button
+                type="button"
+                class="btn-gold"
+                data-testid="guide-practice-btn"
+                (click)="openPractice()"
+              >
+                {{ 'guide.practiceBtn' | transloco }}
+              </button>
+            } @else {
+              <div class="practice-active">
+                <pm-webcam-overlay [showVideo]="true" [showLandmarks]="true" />
+                <p class="feedback-text" data-testid="guide-practice-feedback">
+                  {{ practiceFeedback() }}
+                </p>
+                <div class="practice-actions">
+                  <button type="button" class="btn-gold" (click)="enablePracticeWebcam()">
+                    {{ 'camera.enableBtn' | transloco }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-wood"
+                    data-testid="guide-kb-practice-btn"
+                    (click)="simulateKeyboardPractice()"
+                  >
+                    {{ sel.keyboardAlternative }}
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </aside>
+      }
+    </div>
+  </section>
+</main>

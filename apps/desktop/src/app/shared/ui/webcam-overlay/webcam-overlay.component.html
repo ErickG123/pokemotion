@@ -1,0 +1,20 @@
+<div class="webcam-widget" data-testid="webcam-overlay-widget">
+  <div class="viewport">
+    <video
+      #videoEl
+      class="video-feed"
+      [class.hidden]="!showVideo() || snapshot().state === 'disabled'"
+      [class.mirrored]="true"
+      playsinline
+      muted
+    ></video>
+    <canvas #overlayCanvas class="landmarks-canvas" width="220" height="165"></canvas>
+  </div>
+
+  <div class="telemetry-bar">
+    <span>{{ snapshot().state }}</span>
+    <span>{{ snapshot().pose }}</span>
+    <span>{{ snapshot().facing }}</span>
+    <span>{{ snapshot().p50LatencyMs }}ms</span>
+  </div>
+</div>

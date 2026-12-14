@@ -1,0 +1,23 @@
+<section class="spike-card" aria-labelledby="phaser-spike-title">
+  <header class="spike-header">
+    <h2 id="phaser-spike-title">{{ 'phaser.heading' | transloco }}</h2>
+    <p class="spike-hint">{{ 'phaser.instructions' | transloco }}</p>
+  </header>
+
+  <div #canvasHost class="canvas-host" data-testid="phaser-canvas-host"></div>
+
+  <dl class="hud-stats">
+    <div class="stat">
+      <dt>{{ 'phaser.position' | transloco }}</dt>
+      <dd data-testid="phaser-pos">{{ hud().x }}, {{ hud().y }}</dd>
+    </div>
+    <div class="stat">
+      <dt>{{ 'phaser.tick' | transloco }}</dt>
+      <dd data-testid="phaser-tick">{{ hud().tick }}</dd>
+    </div>
+    <div class="stat">
+      <dt>{{ 'phaser.facing' | transloco }}</dt>
+      <dd data-testid="phaser-facing">{{ hud().facing }}</dd>
+    </div>
+  </dl>
+</section>

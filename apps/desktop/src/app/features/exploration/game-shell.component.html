@@ -1,0 +1,165 @@
+<div class="game-shell">
+  <div class="stage-area">
+    <pm-phaser-host
+      [paused]="paused()"
+      (hudChanged)="onHudChanged($event)"
+      (pauseRequested)="togglePause()"
+    />
+
+    <!-- Top-Left: Game Party Card -->
+    <aside class="hud-top-left" aria-label="Party Status">
+      <img
+        [src]="'/assets/sprites/spritecollab/' + starter().pmdId + '/Portrait-Normal.png'"
+        [alt]="starter().displayName"
+        class="hud-portrait pm-pixel-canvas"
+      />
+      <div class="party-meta">
+        <div class="party-title">
+          <strong>{{ starter().displayName }}</strong>
+          <span>Nv. {{ hud().playerLevel }}</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill hp" [style.width.%]="pct(hud().playerHp, hud().playerMaxHp)"></div>
+        </div>
+        <div class="bar-track thin">
+          <div class="bar-fill xp" [style.width.%]="pct(hud().playerXp, hud().playerNextXp)"></div>
+        </div>
+      </div>
+    </aside>
+
+    @if (hud().target; as tgt) {
+      <aside class="hud-target-card" data-testid="hud-target-card">
+        <strong>{{ tgt.displayName }} (Nv. {{ tgt.level }})</strong>
+        <div class="bar-track">
+          <div class="bar-fill enemy" [style.width.%]="pct(tgt.hp, tgt.maxHp)"></div>
+        </div>
+      </aside>
+    }
+
+    <!-- Top-Right: Region, Input Switcher & Pause -->
+    <aside class="hud-top-right" aria-label="Region and Controls">
+      <div class="region-box">
+        <strong>{{ 'exploration.regionFloresta' | transloco }}</strong>
+        <span>{{ 'exploration.objectiveExplore' | transloco }}</span>
+      </div>
+
+      <div class="mode-pills" role="group" aria-label="Input Mode">
+        @for (m of ['keyboard', 'webcam', 'hybrid']; track m) {
+          <button
+            type="button"
+            [attr.aria-pressed]="settings().preferredInputMode === m"
+            (click)="setInputMode($any(m))"
+          >
+            {{ m }}
+          </button>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="hud-btn"
+        data-testid="exploration-help-btn"
+        (click)="openGuide()"
+      >
+        ? (F1)
+      </button>
+
+      <button
+        type="button"
+        class="hud-btn"
+        data-testid="exploration-pause-btn"
+        (click)="togglePause()"
+      >
+        {{ 'exploration.pauseHint' | transloco }}
+      </button>
+    </aside>
+
+    <!-- Hidden position telemetry for automated E2E verification -->
+    <span class="sr-only" data-testid="exploration-hud-pos">{{ hud().x }}, {{ hud().y }}</span>
+
+    <!-- Bottom-Center: Action Bar -->
+    <nav class="hud-action-bar" aria-label="Moves">
+      <div class="action-slot">
+        <strong>Space / Fist</strong><span>{{ starter().moves[0] }}</span>
+      </div>
+      <div class="action-slot">
+        <strong>Q / Palm</strong><span>{{ starter().moves[1] }}</span>
+      </div>
+      <div class="action-slot"><strong>Shift / Peace</strong><span>Dash</span></div>
+      <div class="action-slot"><strong>Tab / Point</strong><span>Target</span></div>
+    </nav>
+
+    <!-- Bottom-Right: Webcam & Landmarks Overlay -->
+    <aside class="hud-bottom-right">
+      @if (settings().preferredInputMode !== 'keyboard') {
+        @if (
+          visionState().state === 'disabled' ||
+          visionState().state === 'error' ||
+          visionState().state === 'disconnected'
+        ) {
+          <div class="webcam-prompt" data-testid="webcam-required-prompt">
+            <p>{{ 'exploration.webcamPrompt' | transloco }}</p>
+            <div class="prompt-actions">
+              <button type="button" class="btn-gold" (click)="enableWebcam()">
+                {{ 'camera.enableBtn' | transloco }}
+              </button>
+              <button type="button" class="btn-wood" (click)="openCalibration()">
+                {{ 'calibration.openWizard' | transloco }}
+              </button>
+            </div>
+          </div>
+        } @else if (!previewCollapsed()) {
+          <pm-webcam-overlay
+            [showVideo]="settings().showWebcamPreview"
+            [showLandmarks]="settings().showLandmarksOverlay"
+          />
+        }
+
+        <div class="preview-controls">
+          <button
+            type="button"
+            class="btn-mini"
+            (click)="previewCollapsed.set(!previewCollapsed())"
+          >
+            {{ previewCollapsed() ? 'Show Cam' : 'Hide Cam' }}
+          </button>
+          @if (visionState().state !== 'disabled') {
+            <button type="button" class="btn-mini" (click)="stopWebcam()">Stop</button>
+          }
+        </div>
+      }
+    </aside>
+
+    @if (paused()) {
+      <div
+        class="pause-modal"
+        role="dialog"
+        aria-modal="true"
+        data-testid="exploration-pause-modal"
+      >
+        <div class="pause-card">
+          <h2>{{ 'exploration.paused' | transloco }}</h2>
+          <button
+            type="button"
+            class="btn-primary"
+            data-testid="exploration-resume-btn"
+            (click)="togglePause()"
+          >
+            {{ 'exploration.resume' | transloco }}
+          </button>
+          <button type="button" class="btn-secondary" (click)="openCalibration()">
+            {{ 'calibration.openWizard' | transloco }}
+          </button>
+          <button
+            type="button"
+            class="btn-secondary"
+            data-testid="exploration-exit-btn"
+            (click)="exitToMenu()"
+          >
+            {{ 'exploration.exitToMenu' | transloco }}
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>

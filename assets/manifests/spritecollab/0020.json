@@ -1,0 +1,30 @@
+{
+  "version": "1.1.0",
+  "speciesId": 20,
+  "pmdId": "0020",
+  "form": "normal",
+  "shiny": false,
+  "originCommit": "master",
+  "path": "sprite/0020",
+  "sha256": "22312af7ca048853d056431ad6b43840db28f7698e213704bbb6e77e1639f5f9",
+  "license": "CC BY-NC 4.0 (PMDCollab/SpriteCollab)",
+  "conditions": "Non-commercial attribution required; Pokémon IP belongs to respective owners.",
+  "credits": [
+    {
+      "author": "PMDCollab Contributors",
+      "role": "Sprite & AnimData",
+      "sourceUrl": "https://sprites.pmdcollab.org/#/0020"
+    }
+  ],
+  "files": {
+    "animDataXml": "spritecollab/0020/AnimData.xml",
+    "idleSheet": "spritecollab/0020/Idle-Anim.png",
+    "walkSheet": "spritecollab/0020/Walk-Anim.png",
+    "attackSheet": "spritecollab/0020/Attack-Anim.png",
+    "hurtSheet": "spritecollab/0020/Hurt-Anim.png",
+    "sleepSheet": "spritecollab/0020/Sleep-Anim.png",
+    "idleShadow": "spritecollab/0020/Idle-Shadow.png",
+    "walkShadow": "spritecollab/0020/Walk-Shadow.png",
+    "portrait": "spritecollab/0020/Portrait-Normal.png"
+  }
+}

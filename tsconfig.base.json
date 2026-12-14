@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "paths": {
+      "@pokemotion/contracts": ["./packages/contracts/src/index.ts"],
+      "@pokemotion/pokemon-domain": ["./packages/pokemon-domain/src/index.ts"],
+      "@pokemotion/game-domain": ["./packages/game-domain/src/index.ts"],
+      "@pokemotion/vision-engine": ["./packages/vision-engine/src/index.ts"],
+      "@pokemotion/gesture-engine": ["./packages/gesture-engine/src/index.ts"],
+      "@pokemotion/input-engine": ["./packages/input-engine/src/index.ts"],
+      "@pokemotion/game-engine": ["./packages/game-engine/src/index.ts"],
+      "@pokemotion/asset-engine": ["./packages/asset-engine/src/index.ts"],
+      "@pokemotion/world-engine": ["./packages/world-engine/src/index.ts"],
+      "@pokemotion/battle-engine": ["./packages/battle-engine/src/index.ts"]
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "pokemotion-monorepo",
+  "version": "0.0.1",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run start --workspace=@pokemotion/desktop",
+    "dev:desktop": "npm run tauri:dev --workspace=@pokemotion/desktop",
+    "build": "npm run build --workspace=@pokemotion/desktop",
+    "build:desktop": "npm run tauri:build --workspace=@pokemotion/desktop",
+    "lint": "eslint .",
+    "format:check": "prettier --check \"apps/desktop/src/**/*.{ts,html,scss}\" \"packages/**/*.ts\"",
+    "typecheck": "tsc -p tsconfig.packages.json --noEmit && npm run typecheck --workspace=@pokemotion/desktop",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "prepare": "husky",
+    "ci": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^20.4.3",
+    "@commitlint/config-conventional": "^20.4.3",
+    "@eslint/js": "^9.39.4",
+    "@playwright/test": "1.66.0",
+    "angular-eslint": "^22.0.0",
+    "eslint": "^9.39.4",
+    "husky": "^9.1.7",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.57.0",
+    "vitest": "4.1.12"
+  }
+}

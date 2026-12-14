@@ -1,0 +1,138 @@
+<main class="starter-stage" [attr.data-element]="primaryElement()">
+  <section class="game-panel">
+    <header class="panel-header">
+      <div>
+        <h1>{{ 'starter.heading' | transloco }}</h1>
+        <p class="subtitle">{{ 'starter.subtitle' | transloco }}</p>
+      </div>
+      <button type="button" class="btn-wood" (click)="goBack()">
+        {{ 'app.backToMenu' | transloco }}
+      </button>
+    </header>
+
+    <div class="filters">
+      <input
+        type="search"
+        class="search-input"
+        [placeholder]="'starter.searchPlaceholder' | transloco"
+        [value]="query()"
+        (input)="onSearch($event)"
+      />
+      <div class="type-pills" role="group" aria-label="Type Filter">
+        @for (t of ['all', 'grass', 'fire', 'water', 'electric', 'normal']; track t) {
+          <button
+            type="button"
+            [attr.aria-pressed]="typeFilter() === t"
+            (click)="setTypeFilter($any(t))"
+          >
+            {{ 'types.' + t | transloco }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="selection-layout" (keydown)="onCardKeydown($event)">
+      <div class="starter-grid">
+        @for (entry of filteredStarters(); track entry.nationalId) {
+          <button
+            type="button"
+            class="starter-card"
+            [attr.data-testid]="'starter-card-' + entry.slug"
+            [attr.aria-pressed]="selectedStarter().nationalId === entry.nationalId"
+            (click)="select(entry)"
+          >
+            <span class="dex-num">#{{ entry.pmdId }}</span>
+            <pm-sprite-preview [pmdId]="entry.pmdId" animation="Idle" [sizePx]="76" [scale]="2" />
+            <strong>{{ entry.displayName }}</strong>
+            <div class="type-row">
+              @for (tp of entry.types; track tp) {
+                <span class="type-badge" [attr.data-type]="tp">{{
+                  'types.' + tp | transloco
+                }}</span>
+              }
+            </div>
+          </button>
+        }
+      </div>
+
+      @if (selectedStarter(); as s) {
+        <aside class="detail-panel" data-testid="starter-detail-panel">
+          <div class="detail-hero">
+            <img
+              [src]="'/assets/sprites/spritecollab/' + s.pmdId + '/Portrait-Normal.png'"
+              [alt]="s.displayName"
+              class="portrait-img pm-pixel-canvas"
+            />
+            <div class="hero-title">
+              <span class="dex-num">Nv. 1 — #{{ s.pmdId }}</span>
+              <h2>{{ s.displayName }}</h2>
+              <p class="playstyle">{{ 'starter.style.' + s.slug | transloco }}</p>
+            </div>
+          </div>
+
+          <div class="detail-preview-box">
+            <pm-sprite-preview
+              [pmdId]="s.pmdId"
+              [animation]="detailAnim()"
+              [sizePx]="108"
+              [scale]="2.5"
+            />
+            <div class="anim-toggle">
+              <button
+                type="button"
+                [attr.aria-pressed]="detailAnim() === 'Idle'"
+                (click)="detailAnim.set('Idle')"
+              >
+                Idle
+              </button>
+              <button
+                type="button"
+                [attr.aria-pressed]="detailAnim() === 'Walk'"
+                (click)="detailAnim.set('Walk')"
+              >
+                Walk
+              </button>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-pill">
+              <span>HP</span><strong>{{ s.balancedStats.hp }}</strong>
+            </div>
+            <div class="stat-pill">
+              <span>ATK</span><strong>{{ s.balancedStats.attack }}</strong>
+            </div>
+            <div class="stat-pill">
+              <span>DEF</span><strong>{{ s.balancedStats.defense }}</strong>
+            </div>
+            <div class="stat-pill">
+              <span>SPD</span><strong>{{ s.balancedStats.speedPxPerSec }}</strong>
+            </div>
+          </div>
+
+          <div class="moves-list">
+            <h3>{{ 'starter.initialMoves' | transloco }}</h3>
+            @for (m of getMoves(s); track m.id) {
+              <div class="move-row">
+                <strong>{{ moveLabel(m) }}</strong>
+                <span class="type-badge" [attr.data-type]="m.type">{{
+                  'types.' + m.type | transloco
+                }}</span>
+                <span class="move-power">PWR {{ m.power }}</span>
+              </div>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="btn-confirm"
+            data-testid="starter-confirm-btn"
+            (click)="startExploration()"
+          >
+            {{ 'starter.confirm' | transloco }}: {{ s.displayName }}
+          </button>
+        </aside>
+      }
+    </div>
+  </section>
+</main>

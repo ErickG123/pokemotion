@@ -1,0 +1,163 @@
+<main class="page-container">
+  <section class="panel-card">
+    <header class="panel-header">
+      <h1>{{ 'assetsViewer.heading' | transloco }}</h1>
+      <button type="button" class="btn-secondary" (click)="goBack()">
+        {{ 'app.backToMenu' | transloco }}
+      </button>
+    </header>
+
+    <input
+      type="search"
+      class="search-input"
+      [placeholder]="'assetsViewer.searchPlaceholder' | transloco"
+      [value]="query()"
+      (input)="onSearch($event)"
+    />
+
+    <div class="viewer-grid">
+      <ul class="species-list">
+        @for (item of filteredCatalog(); track item.pmdId) {
+          <li>
+            <button
+              type="button"
+              [attr.aria-current]="selected().pmdId === item.pmdId ? 'true' : null"
+              (click)="loadSpecies(item)"
+            >
+              #{{ item.pmdId }} {{ item.displayName }}
+            </button>
+          </li>
+        }
+      </ul>
+
+      <div class="detail-pane">
+        @if (errorMessage()) {
+          <p class="error-box">{{ errorMessage() }}</p>
+        } @else if (loadedView(); as view) {
+          <div class="meta-row">
+            <strong>{{ selected().displayName }} (#{{ view.speciesId }})</strong>
+            <span>{{ view.license }} — {{ view.credit }}</span>
+          </div>
+
+          <div class="inspector-stage">
+            <pm-sprite-preview
+              [pmdId]="selected().pmdId"
+              [animation]="selectedAnim()"
+              [direction]="selectedDirection()"
+              [sizePx]="144"
+              [scale]="2"
+              [paused]="paused()"
+              [speedMultiplier]="speedMultiplier()"
+              [stepTrigger]="stepTrigger()"
+              [debug]="debugOptions()"
+              (frameChanged)="frameInfo.set($event)"
+            />
+
+            @if (frameInfo(); as info) {
+              <dl class="frame-meta">
+                <div>
+                  <dt>Anim</dt>
+                  <dd>{{ info.resolvedAnimation }}</dd>
+                </div>
+                <div>
+                  <dt>Frame</dt>
+                  <dd>{{ info.frameIndex + 1 }} / {{ info.totalFrames }}</dd>
+                </div>
+                <div>
+                  <dt>Size</dt>
+                  <dd>{{ info.frameWidth }}x{{ info.frameHeight }}</dd>
+                </div>
+                <div>
+                  <dt>Dir</dt>
+                  <dd>{{ info.direction }}</dd>
+                </div>
+              </dl>
+            }
+          </div>
+
+          <div class="inspector-controls">
+            <button type="button" class="btn-secondary" (click)="togglePause()">
+              {{ paused() ? 'Play' : 'Pause' }}
+            </button>
+            <button type="button" class="btn-secondary" (click)="stepFrame()">Step</button>
+            @for (spd of [0.5, 1, 2]; track spd) {
+              <button
+                type="button"
+                class="btn-secondary"
+                [attr.aria-pressed]="speedMultiplier() === spd"
+                (click)="speedMultiplier.set(spd)"
+              >
+                {{ spd }}x
+              </button>
+            }
+            <button
+              type="button"
+              class="btn-secondary"
+              [attr.aria-pressed]="debugOptions().showBoundingBox"
+              (click)="toggleDebugKey('showBoundingBox')"
+            >
+              BBox
+            </button>
+            <button
+              type="button"
+              class="btn-secondary"
+              [attr.aria-pressed]="debugOptions().showOrigin"
+              (click)="toggleDebugKey('showOrigin')"
+            >
+              Origin
+            </button>
+            <button
+              type="button"
+              class="btn-secondary"
+              [attr.aria-pressed]="debugOptions().showShadow"
+              (click)="toggleDebugKey('showShadow')"
+            >
+              Shadow
+            </button>
+            <button
+              type="button"
+              class="btn-secondary"
+              [attr.aria-pressed]="showRawSheet()"
+              (click)="showRawSheet.set(!showRawSheet())"
+            >
+              Raw Sheet
+            </button>
+          </div>
+
+          <div class="dir-pills">
+            @for (d of directions; track d) {
+              <button
+                type="button"
+                [attr.aria-pressed]="selectedDirection() === d"
+                (click)="selectedDirection.set(d)"
+              >
+                {{ d }}
+              </button>
+            }
+          </div>
+
+          <div class="anim-tags">
+            @for (anim of view.animations; track anim) {
+              <button
+                type="button"
+                class="anim-tag"
+                [attr.aria-pressed]="selectedAnim() === anim"
+                (click)="selectedAnim.set(anim)"
+              >
+                {{ anim }}
+              </button>
+            }
+          </div>
+
+          @if (showRawSheet() && view.idleSheetUrl) {
+            <img
+              [src]="view.idleSheetUrl"
+              [alt]="selected().displayName"
+              class="sprite-sheet pm-pixel-canvas"
+            />
+          }
+        }
+      </div>
+    </div>
+  </section>
+</main>

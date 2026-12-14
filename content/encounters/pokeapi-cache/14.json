@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "nationalId": 14,
+  "name": "kakuna",
+  "types": [
+    "bug",
+    "poison"
+  ],
+  "baseStats": {
+    "hp": 45,
+    "attack": 25,
+    "defense": 50,
+    "special-attack": 25,
+    "special-defense": 25,
+    "speed": 35
+  },
+  "fetchedAt": "2026-12-14T13:17:29.580Z",
+  "sha256": "38a3f651f9116d3559b6e9a862b6190c26b7b7c2453f17d2455a3c927c13e31b"
+}
