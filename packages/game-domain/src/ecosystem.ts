@@ -75,6 +75,10 @@ export interface WildPokemonInstance {
   readonly provoked: boolean;
   readonly activeStatuses: readonly ActiveStatusInstance[];
   readonly respawnAtMs: number | null;
+  readonly wanderTargetX?: number | null;
+  readonly wanderTargetY?: number | null;
+  readonly nextDecisionAtMs?: number;
+  readonly isMoving?: boolean;
 }
 
 export interface WalkableMapLike {
@@ -178,10 +182,13 @@ export function spawnWildEcosystem(
   return spawned;
 }
 
-function directionFromDelta(dx: number, dy: number, fallback: Direction8): Direction8 {
-  if (Math.hypot(dx, dy) < 0.5) return fallback;
-  const h = dx > 4 ? 'e' : dx < -4 ? 'w' : '';
-  const v = dy > 4 ? 's' : dy < -4 ? 'n' : '';
+function directionFromVelocity(vx: number, vy: number, fallback: Direction8): Direction8 {
+  const speed = Math.hypot(vx, vy);
+  if (speed < 8) return fallback;
+  const nx = vx / speed;
+  const ny = vy / speed;
+  const h = nx > 0.35 ? 'e' : nx < -0.35 ? 'w' : '';
+  const v = ny > 0.35 ? 's' : ny < -0.35 ? 'n' : '';
   return (`${v}${h}` || fallback) as Direction8;
 }
 
@@ -213,12 +220,13 @@ export function stepWildPokemonAi(
           combatState: 'recovering',
           cooldownUntilMs: nowMs + 1400,
           recoveryUntilMs: nowMs + 350,
-          facing: directionFromDelta(playerX - entity.x, playerY - entity.y, entity.facing),
+          isMoving: false,
+          facing: directionFromVelocity(playerX - entity.x, playerY - entity.y, entity.facing),
         },
         triggerEnemyAttack: true,
       };
     }
-    return { entity, triggerEnemyAttack: false };
+    return { entity: { ...entity, isMoving: false }, triggerEnemyAttack: false };
   }
 
   const distToPlayer = Math.hypot(playerX - entity.x, playerY - entity.y);
@@ -226,6 +234,10 @@ export function stepWildPokemonAi(
   const lowHp = entity.hp <= entity.maxHp * 0.25;
 
   let aiState: WildEcosystemAiState = 'idle';
+  let wanderTargetX = entity.wanderTargetX ?? null;
+  let wanderTargetY = entity.wanderTargetY ?? null;
+  let nextDecisionAtMs = entity.nextDecisionAtMs ?? 0;
+
   if (lowHp && (entity.aiProfile === 'pacific' || entity.aiProfile === 'cautious')) {
     aiState = 'flee';
   } else if (distToHome > entity.territoryRadiusPx) {
@@ -244,7 +256,8 @@ export function stepWildPokemonAi(
             aiState: 'attack',
             combatState: 'preparing',
             prepUntilMs: nowMs + 420,
-            facing: directionFromDelta(playerX - entity.x, playerY - entity.y, entity.facing),
+            isMoving: false,
+            facing: directionFromVelocity(playerX - entity.x, playerY - entity.y, entity.facing),
           },
           triggerEnemyAttack: false,
         };
@@ -257,11 +270,40 @@ export function stepWildPokemonAi(
     } else {
       aiState = 'observe';
     }
+  } else {
+    // Natural persistent wander inside territory
+    if (wanderTargetX !== null && wanderTargetY !== null) {
+      if (Math.hypot(wanderTargetX - entity.x, wanderTargetY - entity.y) < 10) {
+        wanderTargetX = null;
+        wanderTargetY = null;
+        nextDecisionAtMs = nowMs + 1600;
+        aiState = 'idle';
+      } else {
+        aiState = 'wander';
+      }
+    } else if (nowMs >= nextDecisionAtMs) {
+      const angle = ((entity.nationalId * 73 + Math.floor(nowMs / 1000)) % 360) * (Math.PI / 180);
+      const radius = 56;
+      const candTx = entity.homeX + Math.cos(angle) * radius;
+      const candTy = entity.homeY + Math.sin(angle) * radius;
+      const gx = Math.floor(candTx / map.tileSize);
+      const gy = Math.floor(candTy / map.tileSize);
+      if (isTileWalkable(map, gx, gy)) {
+        wanderTargetX = candTx;
+        wanderTargetY = candTy;
+        aiState = 'wander';
+      } else {
+        nextDecisionAtMs = nowMs + 1400;
+        aiState = 'idle';
+      }
+    } else {
+      aiState = 'idle';
+    }
   }
 
   let vx = 0;
   let vy = 0;
-  const moveSpeed = entity.speedPxPerSec * 0.68;
+  const moveSpeed = entity.speedPxPerSec * 0.65;
 
   if ((aiState === 'chase' || aiState === 'investigate') && distToPlayer > 1) {
     vx = ((playerX - entity.x) / distToPlayer) * moveSpeed;
@@ -272,6 +314,12 @@ export function stepWildPokemonAi(
   } else if (aiState === 'return_to_territory' && distToHome > 1) {
     vx = ((entity.homeX - entity.x) / distToHome) * moveSpeed;
     vy = ((entity.homeY - entity.y) / distToHome) * moveSpeed;
+  } else if (aiState === 'wander' && wanderTargetX !== null && wanderTargetY !== null) {
+    const wd = Math.hypot(wanderTargetX - entity.x, wanderTargetY - entity.y);
+    if (wd > 1) {
+      vx = ((wanderTargetX - entity.x) / wd) * (moveSpeed * 0.6);
+      vy = ((wanderTargetY - entity.y) / wd) * (moveSpeed * 0.6);
+    }
   }
 
   const candX = entity.x + vx * dtSeconds;
@@ -283,15 +331,27 @@ export function stepWildPokemonAi(
 
   const nextX = isTileWalkable(map, gx, curGy) ? candX : entity.x;
   const nextY = isTileWalkable(map, curGx, gy) ? candY : entity.y;
+  const actualMoved = Math.hypot(nextX - entity.x, nextY - entity.y);
+  const isMoving = actualMoved > 0.08;
+
+  if (aiState === 'wander' && !isMoving && Math.hypot(vx, vy) > 1) {
+    wanderTargetX = null;
+    wanderTargetY = null;
+    nextDecisionAtMs = nowMs + 1500;
+  }
 
   return {
     entity: {
       ...entity,
       x: nextX,
       y: nextY,
-      aiState,
+      aiState: isMoving ? aiState : aiState === 'wander' ? 'idle' : aiState,
       combatState: 'idle',
-      facing: directionFromDelta(nextX - entity.x, nextY - entity.y, entity.facing),
+      wanderTargetX,
+      wanderTargetY,
+      nextDecisionAtMs,
+      isMoving,
+      facing: isMoving ? directionFromVelocity(vx, vy, entity.facing) : entity.facing,
     },
     triggerEnemyAttack: false,
   };

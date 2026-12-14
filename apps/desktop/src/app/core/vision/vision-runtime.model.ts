@@ -28,6 +28,7 @@ export interface VisionTimelineEvent {
 
 export interface VisionOverlaySnapshot {
   readonly state: VisionPipelineState;
+  readonly delegate: string;
   readonly deviceLabel: string | null;
   readonly errorDetail: string | null;
   readonly captureFps: number;
@@ -35,6 +36,7 @@ export interface VisionOverlaySnapshot {
   readonly p50LatencyMs: number;
   readonly p95LatencyMs: number;
   readonly droppedFrames: number;
+  readonly inFlight: boolean;
   readonly handsDetected: number;
   readonly trackedHandedness: string;
   readonly confidence: number;

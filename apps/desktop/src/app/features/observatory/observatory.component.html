@@ -9,20 +9,20 @@
 
     <div class="metrics-grid">
       <div class="metric-box">
-        <span>Vision State</span>
-        <strong>{{ overlay().state }}</strong>
+        <span>Vision State / Delegate</span>
+        <strong>{{ overlay().state }} ({{ overlay().delegate }})</strong>
       </div>
       <div class="metric-box">
-        <span>Samples</span>
-        <strong>{{ summary().sampleCount }}</strong>
+        <span>Capture / Inference FPS</span>
+        <strong>{{ overlay().captureFps }} / {{ overlay().inferenceFps }}</strong>
       </div>
       <div class="metric-box">
-        <span>p50 Latency (ms)</span>
-        <strong>{{ summary().p50LatencyMs }}</strong>
+        <span>Dropped / InFlight</span>
+        <strong>{{ overlay().droppedFrames }} / {{ overlay().inFlight }}</strong>
       </div>
       <div class="metric-box">
-        <span>p95 Latency (ms)</span>
-        <strong>{{ summary().p95LatencyMs }}</strong>
+        <span>p50 / p95 Latency (ms)</span>
+        <strong>{{ overlay().p50LatencyMs }} / {{ overlay().p95LatencyMs }}</strong>
       </div>
     </div>
 

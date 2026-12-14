@@ -544,7 +544,7 @@ export class PhaserHostComponent {
             .setDepth(wy + 6);
           vis.prepRing.setPosition(wx, wy).setDepth(wy - 1);
 
-          const wAnim = `${w.pmdId}-${w.aiState === 'chase' || w.aiState === 'flee' ? 'walk' : 'idle'}-${w.facing}`;
+          const wAnim = `${w.pmdId}-${w.isMoving ? 'walk' : 'idle'}-${w.facing}`;
           if (vis.sprite.anims.currentAnim?.key !== wAnim && this.anims.exists(wAnim)) {
             vis.sprite.play(wAnim, true);
           }
@@ -567,11 +567,18 @@ export class PhaserHostComponent {
           const animPrefix = result.current.animState === 'walk' ? 'walk' : 'idle';
           animCtrl.request(animPrefix === 'walk' ? 'walk' : 'idle', nowMs);
           const resolvedSemantic = animCtrl.getState();
-          const finalPrefix = resolvedSemantic === 'walk' ? 'walk' : 'idle';
+          const finalPrefix =
+            resolvedSemantic === 'basic_attack' || resolvedSemantic === 'special_attack'
+              ? 'attack'
+              : resolvedSemantic === 'walk'
+                ? 'walk'
+                : 'idle';
           const desiredKey = `${starter.pmdId}-${finalPrefix}-${result.current.facing}`;
-          if (desiredKey !== currentAnimKey && this.anims.exists(desiredKey)) {
-            playerSprite.play(desiredKey, true);
-            currentAnimKey = desiredKey;
+          const fallbackKey = `${starter.pmdId}-${animPrefix}-${result.current.facing}`;
+          const keyToPlay = this.anims.exists(desiredKey) ? desiredKey : fallbackKey;
+          if (keyToPlay !== currentAnimKey && this.anims.exists(keyToPlay)) {
+            playerSprite.play(keyToPlay, true);
+            currentAnimKey = keyToPlay;
           }
         }
 

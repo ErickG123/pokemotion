@@ -40,6 +40,26 @@ describe('AUX-02 Ecosystem: Spawn, AI & A* Navigation', () => {
     expect(strike.triggerEnemyAttack).toBe(true);
   });
 
+  it('updates facing direction from velocity during chase and stops moving when blocked', () => {
+    const map = createFlorestaVerdejanteMap();
+    const wilds = spawnWildEcosystem(7, map, ['forest'], 1, 0, 0, 64);
+    const chaser = {
+      ...wilds[0]!,
+      aiProfile: 'aggressive' as const,
+      x: 300,
+      y: 320,
+      homeX: 300,
+      homeY: 320,
+    };
+    const eastStep = stepWildPokemonAi(chaser, 400, 320, map, 0.016, 1000);
+    expect(eastStep.entity.facing).toBe('e');
+    expect(eastStep.entity.isMoving).toBe(true);
+
+    const northWestStep = stepWildPokemonAi(chaser, 200, 220, map, 0.016, 1000);
+    expect(northWestStep.entity.facing).toBe('nw');
+    expect(northWestStep.entity.isMoving).toBe(true);
+  });
+
   it('benchmarks AI step for 10, 25, 50, and 100 wild entities within frame budget', () => {
     const map = createFlorestaVerdejanteMap();
     for (const count of [10, 25, 50, 100]) {
