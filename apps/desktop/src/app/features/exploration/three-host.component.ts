@@ -45,11 +45,13 @@ import {
   CameraController3D,
   LocomotionAnimationController3D,
   type PokemonRigInstance3D,
+  SpatialAudioPlanner,
   VfxEngine3D,
   buildWorld3D,
   instantiatePokemonModel3D,
   neutralizeRootMotionXZ,
   preloadEnvironmentModels3D,
+  resolveFootstepSurface,
   slerpYaw,
   unloadUnusedPokemonGlbs,
 } from '@pokemotion/renderer-3d';
@@ -334,6 +336,8 @@ export class ThreeHostComponent {
     );
     const combatDeduper = new CombatCommandDeduplicator();
     const combatLog = new CombatEventLog();
+    const spatialAudio = new SpatialAudioPlanner(12, 2.5, 18);
+    let lastFootstepMs = 0;
     let worldClock = createWorldClock(720, 2.5);
     const naturalWeather = resolveDeterministicWeather(
       regionSeed,
@@ -454,6 +458,26 @@ export class ThreeHostComponent {
           evolutionPending = false;
           vfx3d.spawnBurst(p3.x, 0.7, p3.z, 'fairy', 26);
         });
+      }
+
+      spatialAudio.setListener(p3.x, playerPhysState.groundAnchorY, p3.z);
+      if (
+        playerPhysState.grounded &&
+        playerPhysState.speed > 0.7 &&
+        nowMs - lastFootstepMs >= 320
+      ) {
+        lastFootstepMs = nowMs;
+        const gx = Math.max(0, Math.min(map.widthTiles - 1, Math.floor(p3.x)));
+        const gz = Math.max(0, Math.min(map.heightTiles - 1, Math.floor(p3.z)));
+        const surf = resolveFootstepSurface(playerPhysState.surfaceId, map.tiles[gz]?.[gx]);
+        if (
+          spatialAudio.tryAllocateVoice(
+            { id: 'footstep', x: p3.x, y: 0, z: p3.z, priority: 1, expiresAtMs: nowMs + 60 },
+            nowMs,
+          )
+        ) {
+          this.audio.playFootstep(surf, 0, 1);
+        }
       }
 
       playerRig.root.position.set(p3.x, playerPhysState.groundAnchorY, p3.z);
@@ -645,6 +669,10 @@ export class ThreeHostComponent {
                   (next.vy / kbLen) * 4.5,
                   0.16,
                 );
+                const mix = spatialAudio.computeSpatialMix(wp3.x, 0.5, wp3.z);
+                if (mix.audible) {
+                  this.audio.playSpatialSfx(320, 75, mix.pan, mix.gain, 'sawtooth');
+                }
                 vfx3d.spawnMoveEffect(p.move.id, p.move.type, 'impact', wp3.x, 0.5, wp3.z);
                 if (fainted) {
                   defeatedCount += 1;

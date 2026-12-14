@@ -8,5 +8,6 @@ export * from './vfx/vfx-3d.model';
 export * from './vfx/vfx-3d-engine';
 export * from './camera/camera-controller-3d.model';
 export * from './camera/camera-controller-3d';
+export * from './audio/spatial-audio';
 
 export type GraphicsQuality3D = 'low' | 'medium' | 'high';
