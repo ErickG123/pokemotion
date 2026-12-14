@@ -34,3 +34,5 @@
 | AUX-13 | Experimento Full 3D (`Three.js` + `Rapier3D` + `Three.Quarks` + Pokémon 3D API) | PARTIAL / EXPERIMENTAL PASS (`experiment/3d-engine`; Web/GLBs/E2E PASS; Webcam física pendente) | [AUX-13-final-report.md](reports/AUX-13-final-report.md) |
 | AUX-14 + 14.07 | Modelos 3D Pokémon, Anatomia, Sockets, Evolução ao Vivo e Locomotion Sync | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-14-final-report.md](reports/AUX-14-final-report.md) |
 | AUX-15 | Terrenos 3D Suaves, Rios/Pontes, Vegetação Poisson + `InstancedMesh` e 30 Seeds | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-15-final-report.md](reports/AUX-15-final-report.md) |
+
+| AUX-16 | Autoridade Física Rapier3D, Timestep Fixo, Perfis de Locomoção e Estados de Combate | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-16-final-report.md](reports/AUX-16-final-report.md) |

@@ -30,7 +30,13 @@ import {
 } from '@pokemotion/game-domain';
 import { FixedStepExplorerSimulation } from '@pokemotion/game-engine';
 import { InputRouter, KeyboardInputAdapter } from '@pokemotion/input-engine';
-import { RapierPhysicsWorld3D, ensureRapierInitialized, world2dTo3d } from '@pokemotion/physics-3d';
+import {
+  type PhysicsBodyState3D,
+  RapierPhysicsWorld3D,
+  ensureRapierInitialized,
+  world2dTo3d,
+  world3dTo2d,
+} from '@pokemotion/physics-3d';
 import { computeLevelStats, findMoveById } from '@pokemotion/pokemon-domain';
 import {
   CameraController3D,
@@ -149,13 +155,15 @@ export class ThreeHostComponent {
     const regionSeed = this.session.state().seed;
     const rapierWorld = new RapierPhysicsWorld3D(map, regionSeed);
     const pStart3d = world2dTo3d(startX, startY, map.tileSize);
-    rapierWorld.addCharacter({
+    let playerPhysState: PhysicsBodyState3D = rapierWorld.addCharacter({
       id: 'player',
       x: pStart3d.x,
       y: 0,
       z: pStart3d.z,
       radius: 0.35,
       halfHeight: 0.25,
+      speciesNationalId: starter.nationalId,
+      types: starter.types,
     });
 
     const isSafeZone = regionId === 'vila-inicial' || regionMeta.category === 'interior';
@@ -234,7 +242,17 @@ export class ThreeHostComponent {
           return;
         }
         const p3 = world2dTo3d(w.x, w.y, map.tileSize);
-        rig.root.position.set(p3.x, 0, p3.z);
+        const wPhys = rapierWorld.addCharacter({
+          id: w.instanceId,
+          x: p3.x,
+          y: 0,
+          z: p3.z,
+          radius: 0.3,
+          halfHeight: 0.22,
+          speciesNationalId: Number(w.pmdId),
+          types: w.types,
+        });
+        rig.root.position.set(wPhys.x, wPhys.groundAnchorY, wPhys.z);
         scene.add(rig.root);
         wildRigs.set(w.instanceId, rig);
       }),
@@ -309,6 +327,9 @@ export class ThreeHostComponent {
     let prevPx = startX;
     let prevPy = startY;
     let lastRequestedSpeed = 0;
+    let lastIntentMoveX = 0;
+    let lastIntentMoveY = 0;
+    let lastIntentSprint = false;
 
     const loop = (nowMs: number) => {
       rafId = requestAnimationFrame(loop);
@@ -341,6 +362,9 @@ export class ThreeHostComponent {
           visionIntent: this.visionRuntime.getLatestVisionIntent(),
         });
         lastSource = intent.source;
+        lastIntentMoveX = intent.moveX;
+        lastIntentMoveY = intent.moveY;
+        lastIntentSprint = Boolean(intent.actions.dash);
         lastRequestedSpeed =
           Math.hypot(intent.moveX, intent.moveY) *
           (starter.balancedStats.speedPxPerSec / map.tileSize);
@@ -353,13 +377,39 @@ export class ThreeHostComponent {
       });
 
       const dtSec = deltaMs / 1000;
-      const px = result.current.x;
-      const py = result.current.y;
+      let dodgeTriggered = false;
+      if (captured.dash && nowMs >= dodgeCooldownUntilMs) {
+        dodgeCooldownUntilMs = nowMs + 900;
+        playerInvulnUntilMs = nowMs + 380;
+        playerAnimCtrl.triggerDodge(nowMs, 360);
+        dodgeTriggered = true;
+      }
+
+      rapierWorld.advanceFixed(dtSec, (fixedDt) => {
+        playerPhysState = rapierWorld.stepCharacterLocomotion(
+          'player',
+          {
+            moveX: lastIntentMoveX,
+            moveZ: lastIntentMoveY,
+            sprint: lastIntentSprint,
+            dodge: dodgeTriggered,
+            dodgeDirX: lastIntentMoveX,
+            dodgeDirZ: lastIntentMoveY,
+            attacking: playerAnimCtrl.isAttackLocked(nowMs),
+          },
+          fixedDt,
+        );
+        dodgeTriggered = false;
+      });
+
+      const synced2d = world3dTo2d(playerPhysState.x, playerPhysState.z, map.tileSize);
+      const px = synced2d.worldX;
+      const py = synced2d.worldY;
       const effectiveSpeed =
         Math.hypot(px - prevPx, py - prevPy) / (map.tileSize * Math.max(0.001, dtSec));
       prevPx = px;
       prevPy = py;
-      const p3 = world2dTo3d(px, py, map.tileSize);
+      const p3 = { x: playerPhysState.x, z: playerPhysState.z };
 
       const latestPlayer = this.adventure.snapshot().playerPokemon;
       if (latestPlayer.speciesNationalId !== activeSpeciesId && !evolutionPending) {
@@ -383,16 +433,10 @@ export class ThreeHostComponent {
         });
       }
 
-      // Sync Rapier kinematic ground query & character step
-      const currP3 = rapierWorld.moveCharacter(
-        'player',
-        p3.x - playerRig.root.position.x,
-        0,
-        p3.z - playerRig.root.position.z,
-      );
-      rapierWorld.step(dtSec);
-      const surfaceY = rapierWorld.raycastSurfaceY(currP3.x, currP3.z);
-      playerRig.root.position.set(p3.x, surfaceY, p3.z);
+      playerRig.root.position.set(p3.x, playerPhysState.groundAnchorY, p3.z);
+      if (playerPhysState.locomotionState === 'dodging') {
+        vfx3d.spawnBurst(p3.x, playerPhysState.groundAnchorY + 0.35, p3.z, 'normal', 4);
+      }
       const facingRad = Math.atan2(
         result.current.facing.includes('e') ? 1 : result.current.facing.includes('w') ? -1 : 0,
         result.current.facing.includes('s') ? 1 : result.current.facing.includes('n') ? -1 : 0,
@@ -474,13 +518,9 @@ export class ThreeHostComponent {
         );
       };
 
-      if (captured.dash && nowMs >= dodgeCooldownUntilMs) {
-        dodgeCooldownUntilMs = nowMs + 900;
-        playerInvulnUntilMs = nowMs + 380;
-        playerAnimCtrl.triggerDodge(nowMs, 360);
-        vfx3d.spawnBurst(p3.x, 0.4, p3.z, 'normal', 10);
-      }
-      playerRig.visualPivot.position.y = pElev + (nowMs < playerInvulnUntilMs ? 0.12 : 0);
+      playerRig.visualPivot.position.y =
+        Math.max(pElev, playerPhysState.visualPivotY - playerPhysState.groundAnchorY) +
+        (nowMs < playerInvulnUntilMs ? 0.12 : 0);
       if (captured.attack && nowMs >= basicCooldownUntilMs) {
         basicCooldownUntilMs = nowMs + basicMove.cooldownMs;
         fireMove(basicMove);
@@ -551,6 +591,13 @@ export class ThreeHostComponent {
                   respawnAtMs: fainted ? nowMs + 8000 : null,
                 };
                 const wp3 = world2dTo3d(w.x, w.y, map.tileSize);
+                const kbLen = Math.hypot(next.vx, next.vy) || 1;
+                rapierWorld.applyKnockback(
+                  w.instanceId,
+                  (next.vx / kbLen) * 4.5,
+                  (next.vy / kbLen) * 4.5,
+                  0.16,
+                );
                 vfx3d.spawnBurst(wp3.x, 0.5, wp3.z, p.move.type, 18);
                 if (fainted) {
                   defeatedCount += 1;
@@ -582,10 +629,12 @@ export class ThreeHostComponent {
       }
       projectiles = nextProj;
 
-      // Step wild AI & rigs
+      // Step wild AI & shared Rapier locomotion
       wilds = wilds.map((w) => {
         if (w.hp <= 0) {
           if (w.respawnAtMs !== null && nowMs >= w.respawnAtMs) {
+            const home3d = world2dTo3d(w.homeX, w.homeY, map.tileSize);
+            rapierWorld.setCharacterPosition(w.instanceId, home3d.x, home3d.z);
             return {
               ...w,
               hp: w.maxHp,
@@ -599,15 +648,35 @@ export class ThreeHostComponent {
           }
           return w;
         }
-        return stepWildPokemonAi(w, px, py, map, dtSec, nowMs).entity;
+        const stepped = stepWildPokemonAi(w, px, py, map, dtSec, nowMs).entity;
+        const dx = stepped.x - w.x;
+        const dy = stepped.y - w.y;
+        const dLen = Math.hypot(dx, dy);
+        const wPhys = rapierWorld.stepCharacterLocomotion(
+          w.instanceId,
+          {
+            moveX: dLen > 0.01 ? dx / dLen : 0,
+            moveZ: dLen > 0.01 ? dy / dLen : 0,
+          },
+          Math.min(dtSec, 0.05),
+        );
+        const w2d = world3dTo2d(wPhys.x, wPhys.z, map.tileSize);
+        return {
+          ...stepped,
+          x: w2d.worldX,
+          y: w2d.worldY,
+        };
       });
       for (const w of wilds) {
         const rig = wildRigs.get(w.instanceId);
         if (!rig) continue;
         rig.root.visible = w.hp > 0;
         if (w.hp <= 0) continue;
-        const wp3 = world2dTo3d(w.x, w.y, map.tileSize);
-        const wy = sampleTerrain3D(map, wp3.x, wp3.z, regionSeed).height;
+        const wPhys = rapierWorld.getCharacterState(w.instanceId);
+        const wp3 = wPhys ? { x: wPhys.x, z: wPhys.z } : world2dTo3d(w.x, w.y, map.tileSize);
+        const wy = wPhys
+          ? wPhys.groundAnchorY
+          : sampleTerrain3D(map, wp3.x, wp3.z, regionSeed).height;
         rig.root.position.set(wp3.x, wy, wp3.z);
         rig.playState(w.isMoving ? 'walk' : 'idle');
         rig.update(dtSec);
