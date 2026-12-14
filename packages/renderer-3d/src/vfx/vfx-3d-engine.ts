@@ -2,38 +2,24 @@ import * as THREE from 'three';
 import {
   BatchedRenderer,
   ColorRange,
+  ConeEmitter,
   ConstantValue,
+  DonutEmitter,
   IntervalValue,
   ParticleSystem,
   RenderMode,
   SphereEmitter,
   Vector4 as QuarksVector4,
 } from 'three.quarks';
+import {
+  ELEMENTAL_VFX_PRESETS_3D,
+  MOVE_VFX_PRESETS_3D,
+  type VfxPhase3D,
+  type VfxPreset3D,
+} from './vfx-3d.model';
 
-const TYPE_COLORS_3D: Readonly<
-  Record<string, { start: [number, number, number, number]; end: [number, number, number, number] }>
-> = {
-  normal: { start: [0.95, 0.95, 0.9, 1], end: [0.7, 0.7, 0.65, 0] },
-  fire: { start: [1, 0.55, 0.1, 1], end: [0.9, 0.15, 0.05, 0] },
-  water: { start: [0.2, 0.75, 1, 1], end: [0.05, 0.35, 0.95, 0] },
-  grass: { start: [0.3, 0.92, 0.4, 1], end: [0.08, 0.55, 0.2, 0] },
-  electric: { start: [1, 0.92, 0.2, 1], end: [0.98, 0.65, 0.05, 0] },
-  ice: { start: [0.75, 0.95, 1, 1], end: [0.35, 0.75, 0.95, 0] },
-  fighting: { start: [0.95, 0.35, 0.25, 1], end: [0.65, 0.15, 0.1, 0] },
-  poison: { start: [0.78, 0.3, 0.9, 1], end: [0.45, 0.1, 0.6, 0] },
-  ground: { start: [0.85, 0.65, 0.35, 1], end: [0.55, 0.38, 0.18, 0] },
-  flying: { start: [0.75, 0.88, 1, 1], end: [0.45, 0.65, 0.9, 0] },
-  psychic: { start: [1, 0.35, 0.65, 1], end: [0.65, 0.15, 0.5, 0] },
-  bug: { start: [0.65, 0.85, 0.2, 1], end: [0.35, 0.55, 0.1, 0] },
-  rock: { start: [0.72, 0.65, 0.52, 1], end: [0.42, 0.38, 0.3, 0] },
-  ghost: { start: [0.55, 0.35, 0.85, 1], end: [0.25, 0.1, 0.45, 0] },
-  dragon: { start: [0.45, 0.3, 1, 1], end: [0.2, 0.1, 0.7, 0] },
-  dark: { start: [0.45, 0.38, 0.48, 1], end: [0.15, 0.12, 0.2, 0] },
-  steel: { start: [0.78, 0.84, 0.9, 1], end: [0.45, 0.52, 0.6, 0] },
-  fairy: { start: [1, 0.62, 0.85, 1], end: [0.85, 0.35, 0.65, 0] },
-};
-
-function createSoftGlowTexture(): THREE.CanvasTexture {
+function createSoftGlowTexture(): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
   const canvas = document.createElement('canvas');
   canvas.width = 32;
   canvas.height = 32;
@@ -53,43 +39,98 @@ function createSoftGlowTexture(): THREE.CanvasTexture {
 
 export class VfxEngine3D {
   readonly batchRenderer: BatchedRenderer;
-  private readonly particleTex: THREE.CanvasTexture;
+  private readonly particleTex: THREE.CanvasTexture | null;
+  private readonly sharedMat: THREE.MeshBasicMaterial;
   private readonly activeSystems: Array<{ sys: ParticleSystem; expiresAtMs: number }> = [];
 
-  constructor(private readonly scene: THREE.Scene) {
+  constructor(
+    private readonly scene: THREE.Scene,
+    private readonly maxActiveSystems = 24,
+  ) {
     this.batchRenderer = new BatchedRenderer();
     this.particleTex = createSoftGlowTexture();
-    this.scene.add(this.batchRenderer);
-  }
-
-  spawnBurst(x: number, y: number, z: number, type: string, count = 14): void {
-    const pal = TYPE_COLORS_3D[type] ?? TYPE_COLORS_3D['normal']!;
-    const mat = new THREE.MeshBasicMaterial({
-      map: this.particleTex,
+    this.sharedMat = new THREE.MeshBasicMaterial({
+      map: this.particleTex ?? undefined,
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
+    this.scene.add(this.batchRenderer);
+  }
+
+  resolvePreset(moveId: string, elementType: string): VfxPreset3D {
+    return (
+      MOVE_VFX_PRESETS_3D[moveId] ??
+      ELEMENTAL_VFX_PRESETS_3D[elementType] ??
+      ELEMENTAL_VFX_PRESETS_3D['normal']!
+    );
+  }
+
+  spawnPreset(preset: VfxPreset3D, x: number, y: number, z: number, countOverride?: number): void {
+    if (this.activeSystems.length >= this.maxActiveSystems) {
+      const oldest = this.activeSystems.shift();
+      if (oldest) {
+        this.batchRenderer.deleteSystem(oldest.sys);
+        this.scene.remove(oldest.sys.emitter);
+        oldest.sys.dispose();
+      }
+    }
+
+    const shape =
+      preset.shape === 'cone'
+        ? new ConeEmitter({ radius: 0.2, angle: 0.55, thickness: 1 })
+        : preset.shape === 'ring'
+          ? new DonutEmitter({ radius: 0.35, thickness: 0.4, arc: Math.PI * 2 })
+          : new SphereEmitter({ radius: 0.25, thickness: 1 });
+
     const sys = new ParticleSystem({
-      duration: 0.45,
+      duration: preset.durationSec,
       looping: false,
-      startLife: new IntervalValue(0.22, 0.42),
-      startSpeed: new IntervalValue(1.4, 3.2),
-      startSize: new IntervalValue(0.18, 0.38),
-      startColor: new ColorRange(new QuarksVector4(...pal.start), new QuarksVector4(...pal.end)),
+      startLife: new IntervalValue(preset.durationSec * 0.45, preset.durationSec * 0.9),
+      startSpeed: new IntervalValue(preset.startSpeed[0], preset.startSpeed[1]),
+      startSize: new IntervalValue(preset.startSize[0], preset.startSize[1]),
+      startColor: new ColorRange(
+        new QuarksVector4(...preset.startColor),
+        new QuarksVector4(...preset.endColor),
+      ),
       worldSpace: true,
       emissionOverTime: new ConstantValue(0),
       emissionBursts: [
-        { time: 0, count: new ConstantValue(count), cycle: 1, interval: 0.01, probability: 1 },
+        {
+          time: 0,
+          count: new ConstantValue(countOverride ?? preset.particleCount),
+          cycle: 1,
+          interval: 0.01,
+          probability: 1,
+        },
       ],
-      shape: new SphereEmitter({ radius: 0.25, thickness: 1 }),
-      material: mat,
+      shape,
+      material: this.sharedMat,
       renderMode: RenderMode.BillBoard,
     });
     sys.emitter.position.set(x, y, z);
     this.batchRenderer.addSystem(sys);
     this.scene.add(sys.emitter);
-    this.activeSystems.push({ sys, expiresAtMs: performance.now() + 650 });
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    this.activeSystems.push({ sys, expiresAtMs: now + preset.durationSec * 1000 + 220 });
+  }
+
+  spawnMoveEffect(
+    moveId: string,
+    elementType: string,
+    phase: VfxPhase3D,
+    x: number,
+    y: number,
+    z: number,
+  ): void {
+    const base = this.resolvePreset(moveId, elementType);
+    const countScale = phase === 'cast' ? 0.75 : 1.0;
+    this.spawnPreset(base, x, y, z, Math.max(6, Math.round(base.particleCount * countScale)));
+  }
+
+  spawnBurst(x: number, y: number, z: number, type: string, count = 14): void {
+    const preset = ELEMENTAL_VFX_PRESETS_3D[type] ?? ELEMENTAL_VFX_PRESETS_3D['normal']!;
+    this.spawnPreset(preset, x, y, z, count);
   }
 
   get activeCount(): number {
@@ -109,14 +150,19 @@ export class VfxEngine3D {
     }
   }
 
-  dispose(): void {
+  clearAll(): void {
     for (const item of this.activeSystems) {
       this.batchRenderer.deleteSystem(item.sys);
       this.scene.remove(item.sys.emitter);
       item.sys.dispose();
     }
     this.activeSystems.length = 0;
+  }
+
+  dispose(): void {
+    this.clearAll();
     this.scene.remove(this.batchRenderer);
-    this.particleTex.dispose();
+    this.sharedMat.dispose();
+    this.particleTex?.dispose();
   }
 }

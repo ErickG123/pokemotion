@@ -509,7 +509,14 @@ export class ThreeHostComponent {
         playerRig.visualPivot.rotation.y = Math.atan2(snap.dirX, snap.dirY);
         playerAnimCtrl.triggerAttack(nowMs, 340);
         playerRig.playState('attack');
-        vfx3d.spawnBurst(p3.x + snap.dirX * 0.6, 0.5, p3.z + snap.dirY * 0.6, move.type, 16);
+        vfx3d.spawnMoveEffect(
+          move.id,
+          move.type,
+          'cast',
+          p3.x + snap.dirX * 0.6,
+          playerPhysState.groundAnchorY + 0.5,
+          p3.z + snap.dirY * 0.6,
+        );
         combatLog.push({
           timestampMs: nowMs,
           kind: 'attack_started',
@@ -620,7 +627,7 @@ export class ThreeHostComponent {
                   (next.vy / kbLen) * 4.5,
                   0.16,
                 );
-                vfx3d.spawnBurst(wp3.x, 0.5, wp3.z, p.move.type, 18);
+                vfx3d.spawnMoveEffect(p.move.id, p.move.type, 'impact', wp3.x, 0.5, wp3.z);
                 if (fainted) {
                   defeatedCount += 1;
                   const xpAwarded = 24 + w.level * 12;

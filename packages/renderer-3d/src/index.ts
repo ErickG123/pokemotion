@@ -4,6 +4,7 @@ export * from './models/glb-model-cache';
 export * from './models/locomotion-sync';
 export * from './environment/environment-asset-cache';
 export * from './environment/world-3d-builder';
+export * from './vfx/vfx-3d.model';
 export * from './vfx/vfx-3d-engine';
 export * from './camera/camera-controller-3d.model';
 export * from './camera/camera-controller-3d';
