@@ -48,3 +48,5 @@
 | AUX-20 | Schema VFX 3D, Biblioteca Elemental (18 Tipos + Golpes), Material Compartilhado e Orçamento | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-20-final-report.md](reports/AUX-20-final-report.md) |
 
 | AUX-21 | Relógio Lógico, Registro de Clima Determinístico e Atmosfera/Fog 3D Interpolada | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-21-final-report.md](reports/AUX-21-final-report.md) |
+
+| AUX-22 | Equipe (4 membros + reserva), Recrutamento Idempotente, Formação e Troca de Líder | PASS (Web/Vitest PASS; Webcam física pendente) | [AUX-22-final-report.md](reports/AUX-22-final-report.md) |

@@ -123,3 +123,5 @@ export * from './spatial';
 export * from './depth-sorting';
 
 export * from './navigation-3d';
+
+export * from './team-companions';

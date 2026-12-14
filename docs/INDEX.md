@@ -56,3 +56,5 @@
 - `docs/reports/AUX-20-final-report.md`, `AUX-20-handoff.md`, `SPEC-AUX-20-vfx-studio-3d.md`
 
 - `docs/reports/AUX-21-final-report.md`, `AUX-21-handoff.md`, `SPEC-AUX-21-dynamic-world-3d.md`
+
+- `docs/reports/AUX-22-final-report.md`, `AUX-22-handoff.md`, `SPEC-AUX-22-team-and-companions-3d.md`
