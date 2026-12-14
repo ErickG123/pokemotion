@@ -64,3 +64,5 @@
 - `docs/reports/AUX-24-final-report.md`, `AUX-24-handoff.md`, `SPEC-AUX-24-spatial-audio-3d.md`
 
 - `docs/reports/AUX-25-final-report.md`, `AUX-25-handoff.md`, `SPEC-AUX-25-gesture-spatial-input-3d.md`
+
+- `docs/reports/AUX-26-final-report.md`, `AUX-26-handoff.md`, `SPEC-AUX-26-content-and-adventure-3d.md`

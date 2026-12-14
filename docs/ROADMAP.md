@@ -56,3 +56,5 @@
 | AUX-24 | Planejador de Áudio Espacial (12 vozes, Pan/Distância) e Passos por Superfície 3D | PASS (Web/Vitest PASS; Webcam física pendente) | [AUX-24-final-report.md](reports/AUX-24-final-report.md) |
 
 | AUX-25 | Projeção Joystick->Câmera X/Z, Filtro Cursor/Rearme, Gate de Contexto e Mira por Cone | PASS (Web/Vitest PASS; Webcam física pendente) | [AUX-25-final-report.md](reports/AUX-25-final-report.md) |
+
+| AUX-26 | Grafo de Missões sem Ciclos, Recompensas Atômicas, Expedição e Pokédex Monotônica | PASS (Web/Vitest PASS; Webcam física pendente) | [AUX-26-final-report.md](reports/AUX-26-final-report.md) |

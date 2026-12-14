@@ -398,3 +398,5 @@ export function validateContentBundle(
 }
 
 export * from './world-studio';
+
+export * from './adventure-validation';
