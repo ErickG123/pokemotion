@@ -17,6 +17,7 @@ import {
   CombatEventLog,
   applyMoveHit,
   createProjectile,
+  evaluateEnvironmentalCombatInteraction,
   isSegmentBlockedByWall,
   resolveMoveEmissionSocket,
   resolveSpatialTargets,
@@ -46,7 +47,7 @@ import {
   world2dTo3d,
   world3dTo2d,
 } from '@pokemotion/physics-3d';
-import { computeLevelStats, findMoveById } from '@pokemotion/pokemon-domain';
+import { type BiomeTag, computeLevelStats, findMoveById } from '@pokemotion/pokemon-domain';
 import {
   AdaptiveQualityController3D,
   CameraController3D,
@@ -56,6 +57,8 @@ import {
   SpatialAudioPlanner,
   VfxEngine3D,
   buildWorld3D,
+  createMoveProjectileMesh3D,
+  disposeProjectileGroup3D,
   instantiatePokemonModel3D,
   neutralizeRootMotionXZ,
   preloadEnvironmentModels3D,
@@ -67,8 +70,8 @@ import {
   REGION_CATALOG,
   type RegionMapId,
   advanceWorldClock,
-  createRegionMap,
   createWorldClock,
+  generateWorldV3,
   resolveDeterministicWeather,
   sampleAtmosphere3D,
   sampleTerrain3D,
@@ -147,7 +150,9 @@ export class ThreeHostComponent {
 
     const container = this.hostRef().nativeElement;
     const starter = this.session.state().selectedStarter;
-    const map = createRegionMap(regionId, this.session.state().seed);
+    const regionSeed = this.session.state().seed;
+    const worldV3 = generateWorldV3(regionId, regionSeed);
+    const map = worldV3.map;
     const regionMeta = REGION_CATALOG.find((r) => r.id === regionId) ?? REGION_CATALOG[1]!;
 
     const obstacles = buildObstaclesFromMap(map);
@@ -169,7 +174,6 @@ export class ThreeHostComponent {
       obstacles,
     );
 
-    const regionSeed = this.session.state().seed;
     const rapierWorld = new RapierPhysicsWorld3D(map, regionSeed);
     const pStart3d = world2dTo3d(startX, startY, map.tileSize);
     let playerPhysState: PhysicsBodyState3D = rapierWorld.addCharacter({
@@ -183,23 +187,39 @@ export class ThreeHostComponent {
       types: starter.types,
     });
 
-    const isSafeZone = regionId === 'vila-inicial' || regionMeta.category === 'interior';
+    const isSafeZone =
+      worldV3.definition.worldType === 'hub' || worldV3.definition.worldType === 'interior';
+    const validBiomeTags = new Set<BiomeTag>(['forest', 'clearing', 'riverbank', 'cave', 'night']);
+    const mappedHabitats: BiomeTag[] = Array.from(
+      new Set(
+        worldV3.biome.encounterHabitats.map((h): BiomeTag => {
+          if (validBiomeTags.has(h as BiomeTag)) return h as BiomeTag;
+          if (h === 'water' || h === 'swamp') return 'riverbank';
+          if (
+            h === 'snow' ||
+            h === 'mountain' ||
+            h === 'volcanic' ||
+            h === 'rocky' ||
+            h === 'desert' ||
+            h === 'dungeon' ||
+            h === 'ruins'
+          ) {
+            return 'cave';
+          }
+          return 'clearing';
+        }),
+      ),
+    );
+    const encounterHabitats: BiomeTag[] = mappedHabitats.length > 0 ? mappedHabitats : ['forest'];
     let wilds: WildPokemonInstance[] = isSafeZone
       ? []
-      : spawnWildEcosystem(
-          this.session.state().seed,
-          map,
-          ['forest', 'clearing', 'riverbank'],
-          8,
-          startX,
-          startY,
-          128,
-        );
+      : spawnWildEcosystem(regionSeed, map, encounterHabitats, 8, startX, startY, 128);
 
-    // Three.js Scene & Renderer
+    // Three.js Scene & Renderer with Biome-Specific Lighting V3
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(regionMeta.category === 'dungeon' ? 0x0f172a : 0x87ceeb);
-    scene.fog = new THREE.Fog(scene.background.getHex(), 16, 42);
+    const biomeLight = worldV3.biome.lighting;
+    scene.background = new THREE.Color(biomeLight.skyColorHex);
+    scene.fog = new THREE.Fog(biomeLight.fogColorHex, biomeLight.fogNear, biomeLight.fogFar);
 
     const width = Math.max(container.clientWidth, 800);
     const height = Math.max(container.clientHeight, 450);
@@ -209,15 +229,25 @@ export class ThreeHostComponent {
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
     const camCtrl = new CameraController3D(width / height);
-    const hemi = new THREE.HemisphereLight(0xfef9c3, 0x1e3a2f, 0.85);
+    const hemi = new THREE.HemisphereLight(
+      biomeLight.hemiSkyHex,
+      biomeLight.hemiGroundHex,
+      biomeLight.hemiIntensity,
+    );
     scene.add(hemi);
-    const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
+    const dirLight = new THREE.DirectionalLight(
+      biomeLight.dirLightHex,
+      biomeLight.dirLightIntensity,
+    );
     dirLight.position.set(-10, 22, -8);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(1024, 1024);
@@ -225,7 +255,7 @@ export class ThreeHostComponent {
     dirLight.shadow.normalBias = 0.02;
     scene.add(dirLight);
 
-    const world3d = buildWorld3D(map, regionMeta, regionSeed);
+    const world3d = buildWorld3D(map, regionMeta, regionSeed, worldV3);
     scene.add(world3d.group);
 
     const vfx3d = new VfxEngine3D(scene);
@@ -278,12 +308,18 @@ export class ThreeHostComponent {
     );
     if (seq !== this.bootSeq) return;
 
-    const projectileMeshes = new Map<string, THREE.Mesh>();
-    const projGeo = new THREE.SphereGeometry(0.16, 10, 10);
+    const projectileMeshes = new Map<string, THREE.Group>();
 
-    let playerProgression: ProgressionState = { level: 1, xp: 0, nextLevelXp: 80 };
-    let playerHp = starter.balancedStats.hp;
-    let playerMaxHp = starter.balancedStats.hp;
+    const persistedPlayer = this.adventure.snapshot().playerPokemon;
+    const initLv = Math.max(1, persistedPlayer.level || 1);
+    const initStats = computeLevelStats(starter.balancedStats, initLv);
+    let playerProgression: ProgressionState = {
+      level: initLv,
+      xp: persistedPlayer.xp || 0,
+      nextLevelXp: 80 + (initLv - 1) * 45,
+    };
+    let playerHp = initStats.hp;
+    let playerMaxHp = initStats.hp;
     let playerInvulnUntilMs = 0;
     let basicCooldownUntilMs = 0;
     let specialCooldownUntilMs = 0;
@@ -293,6 +329,11 @@ export class ThreeHostComponent {
     let attackSeq = 0;
     let projectiles: ActiveProjectile[] = [];
     const openedChests = new Set<string>();
+    const discoveredPois = new Set<string>();
+    const harvestedInteractives = new Set<string>();
+    const wildAnimLockUntilMs = new Map<string, number>();
+    let lastAmbientParticleMs = 0;
+    let lastLavaDamageMs = 0;
     let mouseWorldX: number | undefined;
     let mouseWorldY: number | undefined;
     let pointerAimActive = false;
@@ -571,6 +612,7 @@ export class ThreeHostComponent {
           playerRig.dispose();
           playerRig = nextRig;
           pElev = nextRig.profile.baseElevationY;
+          rapierWorld.updateCharacterProfile('player', nextId, latestPlayer.types);
           activeSpeciesId = nextId;
           evolutionPending = false;
           vfx3d.spawnBurst(p3.x, 0.7, p3.z, 'fairy', 26);
@@ -628,6 +670,72 @@ export class ThreeHostComponent {
       const activeTarget = selectNearestValidTarget(px, py, wilds, selectedTargetId, 240);
       selectedTargetId = activeTarget?.instanceId ?? null;
 
+      // Environmental lava hazard damage (bounded, with floating feedback)
+      if (
+        (playerPhysState.environmentalDamagePerSec ?? 0) > 0 &&
+        nowMs >= lastLavaDamageMs + 950 &&
+        nowMs >= playerInvulnUntilMs
+      ) {
+        lastLavaDamageMs = nowMs;
+        playerHp = Math.max(1, playerHp - 8);
+        playerAnimCtrl.triggerHurt(nowMs, 240);
+        const lp = projectWorldToCss(
+          p3.x,
+          playerPhysState.groundAnchorY + 0.9,
+          p3.z,
+          camCtrl.camera,
+          renderer.domElement.clientWidth || 1280,
+          renderer.domElement.clientHeight || 720,
+        );
+        if (lp.visible) {
+          pushFeedback(
+            { text: '-8 LAVA', kind: 'damage', screenX: lp.x, screenY: lp.y },
+            850,
+            nowMs,
+          );
+        }
+      }
+
+      // POI discovery & XP reward
+      for (const poi of worldV3.pois) {
+        if (discoveredPois.has(poi.id)) continue;
+        if (Math.hypot(p3.x - poi.x, p3.z - poi.z) <= poi.radius) {
+          discoveredPois.add(poi.id);
+          playerProgression = grantExperience(playerProgression, poi.rewardXp);
+          this.adventure.grantPokemonXp(poi.rewardXp);
+          const pp = projectWorldToCss(
+            p3.x,
+            playerPhysState.groundAnchorY + 1.15,
+            p3.z,
+            camCtrl.camera,
+            renderer.domElement.clientWidth || 1280,
+            renderer.domElement.clientHeight || 720,
+          );
+          if (pp.visible) {
+            const label =
+              this.settingsService.settings().language === 'en' ? poi.nameEn : poi.namePt;
+            pushFeedback(
+              { text: `${label} (+${poi.rewardXp} XP)`, kind: 'xp', screenX: pp.x, screenY: pp.y },
+              1500,
+              nowMs,
+            );
+          }
+        }
+      }
+
+      // Budgeted biome ambient particles
+      if (biomeLight.ambientParticleKind !== 'none' && nowMs - lastAmbientParticleMs >= 680) {
+        lastAmbientParticleMs = nowMs;
+        const ox = p3.x + Math.sin(nowMs * 0.0017) * 5.2;
+        const oz = p3.z + Math.cos(nowMs * 0.0013) * 4.5;
+        vfx3d.spawnAmbientParticle(
+          biomeLight.ambientParticleKind,
+          ox,
+          playerPhysState.groundAnchorY + 2.4,
+          oz,
+        );
+      }
+
       if (captured.interact) {
         const gx = Math.floor(px / map.tileSize);
         const gy = Math.floor(py / map.tileSize);
@@ -635,6 +743,37 @@ export class ThreeHostComponent {
           if (Math.abs(portal.tile.x - gx) <= 1 && Math.abs(portal.tile.y - gy) <= 1) {
             this.regionChange.emit(portal.targetMapId as RegionMapId);
             break;
+          }
+        }
+        for (const obj of worldV3.interactives) {
+          if (Math.hypot(p3.x - obj.x, p3.z - obj.z) > 1.8) continue;
+          const ip = projectWorldToCss(
+            obj.x,
+            playerPhysState.groundAnchorY + 1.0,
+            obj.z,
+            camCtrl.camera,
+            renderer.domElement.clientWidth || 1280,
+            renderer.domElement.clientHeight || 720,
+          );
+          if (obj.kind === 'sign' && ip.visible) {
+            const msg =
+              this.settingsService.settings().language === 'en'
+                ? (obj.messageEn ?? obj.labelEn)
+                : (obj.messagePt ?? obj.labelPt);
+            pushFeedback({ text: msg, kind: 'xp', screenX: ip.x, screenY: ip.y }, 1800, nowMs);
+          } else if (obj.kind === 'berry_bush' && !harvestedInteractives.has(obj.id)) {
+            harvestedInteractives.add(obj.id);
+            playerHp = Math.min(playerMaxHp, playerHp + 25);
+            playerProgression = grantExperience(playerProgression, obj.rewardXp ?? 15);
+            this.adventure.grantPokemonXp(obj.rewardXp ?? 15);
+            vfx3d.spawnBurst(obj.x, 0.5, obj.z, 'grass', 10);
+            if (ip.visible) {
+              pushFeedback(
+                { text: '+25 HP · Oran Berry!', kind: 'xp', screenX: ip.x, screenY: ip.y },
+                1300,
+                nowMs,
+              );
+            }
           }
         }
         for (let dy = -1; dy <= 1; dy++) {
@@ -720,18 +859,35 @@ export class ThreeHostComponent {
           }
         }
         if (hit.hit) {
-          const fainted = hit.defenderHpAfter <= 0;
+          const wSurf = rapierWorld.getCharacterState(w.instanceId)?.surfaceId ?? 'ground';
+          const envCombo = evaluateEnvironmentalCombatInteraction(move.type, wSurf);
+          const finalDamage = envCombo.triggered
+            ? Math.max(1, Math.round(hit.damage * envCombo.damageMultiplier))
+            : hit.damage;
+          const hpAfterFinal = Math.max(0, w.hp - finalDamage);
+          const fainted = hpAfterFinal <= 0;
+          if (envCombo.triggered && proj.visible) {
+            const comboLabel =
+              this.settingsService.settings().language === 'en'
+                ? envCombo.labelEn
+                : envCombo.labelPt;
+            pushFeedback(
+              { text: comboLabel, kind: 'super', screenX: proj.x, screenY: proj.y - 24 },
+              1100,
+              nowMs,
+            );
+          }
           combatLog.push({
             timestampMs: nowMs,
             kind: fainted ? 'fainted' : 'hit',
             actorId: 'player',
             targetId: w.instanceId,
             moveId: move.id,
-            damage: hit.damage,
+            damage: finalDamage,
           });
           wilds[wIndex] = {
             ...w,
-            hp: hit.defenderHpAfter,
+            hp: hpAfterFinal,
             provoked: true,
             combatState: fainted ? 'fainted' : 'recovering',
             respawnAtMs: fainted ? nowMs + 8000 : null,
@@ -746,6 +902,7 @@ export class ThreeHostComponent {
           const wildRig = wildRigs.get(w.instanceId);
           if (wildRig) {
             wildRig.playState(fainted ? 'faint' : 'hurt');
+            wildAnimLockUntilMs.set(w.instanceId, nowMs + (fainted ? 1200 : 340));
           }
           const mix = spatialAudio.computeSpatialMix(wp3.x, wGroundY + 0.4, wp3.z);
           if (mix.audible) {
@@ -982,15 +1139,16 @@ export class ThreeHostComponent {
         }
       }
 
-      // Step projectiles & hits (continuous segment check prevents tunneling)
+      // Step projectiles & hits (move-specific 3D projectiles + continuous segment check)
       const nextProj: ActiveProjectile[] = [];
       for (const p of projectiles) {
         const next = stepProjectile(p, dtSec);
         let mesh = projectileMeshes.get(p.attackId);
         if (!mesh) {
-          mesh = new THREE.Mesh(
-            projGeo,
-            new THREE.MeshBasicMaterial({ color: resolveElementColorHex(p.move.type) }),
+          mesh = createMoveProjectileMesh3D(
+            p.move.id,
+            p.move.type,
+            resolveElementColorHex(p.move.type),
           );
           scene.add(mesh);
           projectileMeshes.set(p.attackId, mesh);
@@ -998,6 +1156,10 @@ export class ThreeHostComponent {
         const pp3 = world2dTo3d(next.x, next.y, map.tileSize);
         const py3 = sampleTerrain3D(map, pp3.x, pp3.z, regionSeed).height + 0.45;
         mesh.position.set(pp3.x, py3, pp3.z);
+        mesh.rotation.y = Math.atan2(next.vx, next.vy);
+        if (p.move.id === 'razor_leaf' || p.move.id === 'swift') {
+          mesh.rotation.z += dtSec * 14;
+        }
 
         let hitEnemy =
           next.remainingRangePx <= 0 || isSegmentBlockedByWall(map, p.x, p.y, next.x, next.y);
@@ -1017,9 +1179,7 @@ export class ThreeHostComponent {
           nextProj.push(next);
         } else {
           scene.remove(mesh);
-          if (mesh.material instanceof THREE.Material) {
-            mesh.material.dispose();
-          }
+          disposeProjectileGroup3D(mesh);
           projectileMeshes.delete(p.attackId);
         }
       }
@@ -1065,7 +1225,29 @@ export class ThreeHostComponent {
           ? wPhys.groundAnchorY
           : sampleTerrain3D(map, wp3.x, wp3.z, regionSeed).height;
         rig.root.position.set(wp3.x, wy, wp3.z);
-        rig.playState(w.isMoving ? 'walk' : 'idle');
+        // Smoothly orient wild Pokemon toward movement or player target (WORLD-03.07)
+        const prevW = prevPositions.get(w.instanceId);
+        const moveDx = prevW ? w.x - prevW.x : 0;
+        const moveDy = prevW ? w.y - prevW.y : 0;
+        if (Math.hypot(moveDx, moveDy) > 0.25) {
+          rig.visualPivot.rotation.y = slerpYaw(
+            rig.visualPivot.rotation.y,
+            Math.atan2(moveDx, moveDy),
+            dtSec,
+            10,
+          );
+        } else if (w.provoked) {
+          rig.visualPivot.rotation.y = slerpYaw(
+            rig.visualPivot.rotation.y,
+            Math.atan2(px - w.x, py - w.y),
+            dtSec,
+            10,
+          );
+        }
+        const animLocked = nowMs < (wildAnimLockUntilMs.get(w.instanceId) ?? 0);
+        if (!animLocked) {
+          rig.playState(w.isMoving ? 'walk' : 'idle');
+        }
         rig.update(dtSec);
 
         // Hostile wild Pokemon attack player when in melee range
@@ -1074,6 +1256,7 @@ export class ThreeHostComponent {
         if (w.provoked && distToPlayerPx <= 44 && nowMs >= nextWildCd) {
           wildAttackCooldowns.set(w.instanceId, nowMs + 1650);
           rig.playState('attack');
+          wildAnimLockUntilMs.set(w.instanceId, nowMs + 360);
           const wildMove = findMoveById(w.moves[0] ?? 'tackle') ?? basicMove;
           vfx3d.spawnMoveEffect(wildMove.id, wildMove.type, 'cast', wp3.x, wy + 0.4, wp3.z);
           if (nowMs < playerInvulnUntilMs) {
@@ -1126,6 +1309,7 @@ export class ThreeHostComponent {
             );
             if (enemyHit.hit && enemyHit.damage > 0) {
               playerHp = enemyHit.defenderHpAfter;
+              playerAnimCtrl.triggerHurt(nowMs, 260);
               playerRig.playState('hurt');
               spawnVisualRing(p3.x, playerPhysState.groundAnchorY, p3.z, wildMove.type, 1.8, nowMs);
               const pProj = projectWorldToCss(
@@ -1322,12 +1506,16 @@ export class ThreeHostComponent {
           localStorage.setItem(
             SAVE_3D_STORAGE_KEY,
             JSON.stringify({
+              schemaVersion: '3.0.0',
               regionId,
               species: starter.pmdId,
               x: Math.round(px),
               y: Math.round(py),
               level: playerProgression.level,
+              xp: playerProgression.xp,
               defeatedCount,
+              openedChests: Array.from(openedChests),
+              discoveredPois: Array.from(discoveredPois),
             }),
           );
         } catch {
@@ -1354,7 +1542,8 @@ export class ThreeHostComponent {
       wildRigs.forEach((r) => r.dispose());
       world3d.dispose();
       vfx3d.dispose();
-      projGeo.dispose();
+      projectileMeshes.forEach((g) => disposeProjectileGroup3D(g));
+      projectileMeshes.clear();
       rapierWorld.dispose();
       renderer.dispose();
       unloadUnusedPokemonGlbs(30000);

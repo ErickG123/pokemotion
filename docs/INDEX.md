@@ -15,6 +15,8 @@
 - [ADR-0001: Arquitetura Monorepo, Fronteiras e Desacoplamento](adr/ADR-0001-arquitetura-monorepo.md)
 - [ADR-0002: Seleção de Versão do Phaser e Modelo de Simulação Fixed-Step](adr/ADR-0002-phaser-versao-e-simulacao.md)
 - [ADR-0003: Persistência SQLite e Estratégia de Câmera no Tauri 2](adr/ADR-0003-persistencia-sqlite-e-camera-tauri.md)
+- [ADR-0005: Experimentação 3D Isolada](adr/ADR-0005-3d-engine-experiment-branch.md)
+- [ADR-0006: Arquitetura PokéMotion World Engine V3](adr/ADR-0006-world-engine-v3-architecture.md)
 
 ## Especificações (SDD)
 - `docs/specifications/SPEC-EXP-00-fundacao.md` a `SPEC-EXP-19-auditoria.md`
@@ -77,3 +79,11 @@
 - `docs/reports/AUX-29.3-final-report.md`, `AUX-29.3-handoff.md`, `AUX-29.3-menu-audit.md`, `SPEC-AUX-29.03-main-menu-3d-scene.md`
 - `docs/reports/AUX-15.2-final-report.md`, `AUX-15.2-handoff.md`, `AUX-15.2-baseline-and-gaps.md`, `SPEC-AUX-15.2-world-visual-overhaul.md`
 - `docs/reports/AUX-14.08-final-report.md`, `AUX-14.08-handoff.md`, `AUX-14.08-root-cause-analysis.md`, `SPEC-AUX-14.08-anatomical-animation.md`
+- `docs/specifications/SPEC-WORLD-03-engine-v3.md`, `docs/reports/world-03/` (`WORLD-03-architecture-audit.md`, `WORLD-03-runtime-map.md`, `WORLD-03-asset-inventory.md`, `WORLD-03-asset-licenses.md`, `WORLD-03-baseline.md`, `WORLD-03-final-report.md`, `WORLD-03-handoff.md`)
+
+## Guias de Engenharia (Handbooks V3)
+- [World Creation Handbook](guides/world-creation-handbook.md)
+- [Pokémon 3D Asset & Animation Handbook](guides/pokemon-3d-asset-animation-handbook.md)
+- [Combat & VFX Handbook](guides/combat-vfx-handbook.md)
+- [Biome & Dungeon Handbook](guides/biome-dungeon-handbook.md)
+- [Asset Provisioning Handbook](guides/asset-provisioning-handbook.md)

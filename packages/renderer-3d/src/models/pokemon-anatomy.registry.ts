@@ -83,7 +83,6 @@ export const ANATOMICAL_SPECIES_PROFILES: Readonly<Record<number, Partial<Anatom
     defaultPosture: 'quadrupedal',
     groundContact: 'larval_segments',
     dodgeStyle: 'serpentine_coil',
-    pitchCorrectionRad: -Math.PI / 2,
   },
   15: {
     anatomyClass: 'flying',

@@ -176,7 +176,7 @@ export interface ResolvedClipEntry {
 }
 
 const CLIP_PATTERNS: Readonly<Record<SemanticAnimState3D, RegExp>> = {
-  idle: /idle|wait|stand/i,
+  idle: /idle|wait|stand|armatureaction/i,
   walk: /walk/i,
   run: /run|dash/i,
   physical_attack: /fight_b|fight|attack|bite|tackle/i,

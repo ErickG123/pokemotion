@@ -49,12 +49,15 @@ export class VfxEngine3D {
   ) {
     this.batchRenderer = new BatchedRenderer();
     this.particleTex = createSoftGlowTexture();
-    this.sharedMat = new THREE.MeshBasicMaterial({
-      map: this.particleTex ?? undefined,
+    const matParams: THREE.MeshBasicMaterialParameters = {
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
-    });
+    };
+    if (this.particleTex) {
+      matParams.map = this.particleTex;
+    }
+    this.sharedMat = new THREE.MeshBasicMaterial(matParams);
     this.scene.add(this.batchRenderer);
   }
 
@@ -131,6 +134,57 @@ export class VfxEngine3D {
   spawnBurst(x: number, y: number, z: number, type: string, count = 14): void {
     const preset = ELEMENTAL_VFX_PRESETS_3D[type] ?? ELEMENTAL_VFX_PRESETS_3D['normal']!;
     this.spawnPreset(preset, x, y, z, count);
+  }
+
+  /**
+   * Budgeted environmental biome particle emitter (leaves, snow, embers, pollen, mist, sand).
+   * Skips spawning when active particle systems already exceed 65% of the combat budget.
+   */
+  spawnAmbientParticle(
+    kind: 'none' | 'leaves' | 'snow' | 'embers' | 'pollen' | 'mist' | 'sand',
+    x: number,
+    y: number,
+    z: number,
+  ): void {
+    if (kind === 'none' || this.activeSystems.length >= Math.floor(this.maxActiveSystems * 0.65)) {
+      return;
+    }
+    const colorMap: Record<
+      Exclude<typeof kind, 'none'>,
+      {
+        start: readonly [number, number, number, number];
+        end: readonly [number, number, number, number];
+        speed: readonly [number, number];
+      }
+    > = {
+      leaves: { start: [0.35, 0.85, 0.35, 0.85], end: [0.2, 0.55, 0.2, 0], speed: [0.3, 0.8] },
+      snow: { start: [0.92, 0.97, 1, 0.9], end: [0.8, 0.9, 1, 0], speed: [0.25, 0.65] },
+      embers: { start: [1, 0.55, 0.12, 0.95], end: [0.85, 0.15, 0.02, 0], speed: [0.5, 1.2] },
+      pollen: { start: [1, 0.95, 0.55, 0.7], end: [0.95, 0.85, 0.35, 0], speed: [0.2, 0.5] },
+      mist: { start: [0.75, 0.88, 0.85, 0.45], end: [0.55, 0.7, 0.68, 0], speed: [0.15, 0.4] },
+      sand: { start: [0.92, 0.78, 0.45, 0.65], end: [0.75, 0.58, 0.28, 0], speed: [0.6, 1.4] },
+    };
+    const cfg = colorMap[kind];
+    this.spawnPreset(
+      {
+        schemaVersion: '1.0.0',
+        id: `ambient_${kind}`,
+        elementType: 'normal',
+        phase: 'aura',
+        shape: 'sphere',
+        particleCount: 6,
+        durationSec: 1.4,
+        startSpeed: cfg.speed,
+        startSize: [0.09, 0.18],
+        gravity: kind === 'embers' ? 0.6 : -0.4,
+        startColor: cfg.start,
+        endColor: cfg.end,
+      },
+      x,
+      y,
+      z,
+      6,
+    );
   }
 
   get activeCount(): number {

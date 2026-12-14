@@ -30,11 +30,22 @@ export function slerpYaw(
   return currentYaw + diff * step;
 }
 
+const bindPoseRootOffsets = new WeakMap<THREE.Bone, { readonly x: number; readonly z: number }>();
+
+export function captureBindPoseRootOffsets(objectRoot: THREE.Object3D): void {
+  objectRoot.traverse((child) => {
+    if (child instanceof THREE.Bone && /root|hips|pelvis|skeleton/i.test(child.name)) {
+      bindPoseRootOffsets.set(child, { x: child.position.x, z: child.position.z });
+    }
+  });
+}
+
 export function neutralizeRootMotionXZ(objectRoot: THREE.Object3D): void {
   objectRoot.traverse((child) => {
     if (child instanceof THREE.Bone && /root|hips|pelvis|skeleton/i.test(child.name)) {
-      child.position.x = 0;
-      child.position.z = 0;
+      const bind = bindPoseRootOffsets.get(child);
+      child.position.x = bind ? bind.x : 0;
+      child.position.z = bind ? bind.z : 0;
     }
   });
 }

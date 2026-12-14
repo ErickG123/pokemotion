@@ -19,7 +19,7 @@ export const LOCOMOTION_PROFILES: Record<LocomotionCapability, LocomotionProfile
     dodgeSpeed: 9.2,
     dodgeDurationSec: 0.34,
     dodgeInvulnSec: 0.38,
-    validSurfaces: ['ground', 'bridge', 'cliff', 'cliff_stairs'],
+    validSurfaces: ['ground', 'bridge', 'ice', 'swamp', 'sand', 'cliff', 'cliff_stairs'],
   },
   amphibious: {
     capability: 'amphibious',
@@ -33,7 +33,7 @@ export const LOCOMOTION_PROFILES: Record<LocomotionCapability, LocomotionProfile
     dodgeSpeed: 9.0,
     dodgeDurationSec: 0.34,
     dodgeInvulnSec: 0.38,
-    validSurfaces: ['ground', 'bridge', 'cliff', 'cliff_stairs', 'water'],
+    validSurfaces: ['ground', 'bridge', 'ice', 'swamp', 'sand', 'cliff', 'cliff_stairs', 'water'],
   },
   aquatic: {
     capability: 'aquatic',
@@ -47,7 +47,7 @@ export const LOCOMOTION_PROFILES: Record<LocomotionCapability, LocomotionProfile
     dodgeSpeed: 8.8,
     dodgeDurationSec: 0.34,
     dodgeInvulnSec: 0.36,
-    validSurfaces: ['water', 'ground', 'bridge'],
+    validSurfaces: ['water', 'ground', 'bridge', 'ice', 'swamp', 'sand'],
   },
   flying: {
     capability: 'flying',
@@ -61,7 +61,17 @@ export const LOCOMOTION_PROFILES: Record<LocomotionCapability, LocomotionProfile
     dodgeSpeed: 10.2,
     dodgeDurationSec: 0.32,
     dodgeInvulnSec: 0.38,
-    validSurfaces: ['ground', 'bridge', 'cliff', 'cliff_stairs', 'water', 'air'],
+    validSurfaces: [
+      'ground',
+      'bridge',
+      'ice',
+      'swamp',
+      'sand',
+      'cliff',
+      'cliff_stairs',
+      'water',
+      'air',
+    ],
   },
   hover: {
     capability: 'hover',
@@ -75,7 +85,18 @@ export const LOCOMOTION_PROFILES: Record<LocomotionCapability, LocomotionProfile
     dodgeSpeed: 9.4,
     dodgeDurationSec: 0.32,
     dodgeInvulnSec: 0.36,
-    validSurfaces: ['ground', 'bridge', 'cliff', 'cliff_stairs', 'water', 'lava', 'air'],
+    validSurfaces: [
+      'ground',
+      'bridge',
+      'ice',
+      'swamp',
+      'sand',
+      'cliff',
+      'cliff_stairs',
+      'water',
+      'lava',
+      'air',
+    ],
   },
   subterranean: {
     capability: 'subterranean',
@@ -89,7 +110,7 @@ export const LOCOMOTION_PROFILES: Record<LocomotionCapability, LocomotionProfile
     dodgeSpeed: 9.8,
     dodgeDurationSec: 0.36,
     dodgeInvulnSec: 0.42,
-    validSurfaces: ['ground', 'bridge', 'cliff', 'cliff_stairs'],
+    validSurfaces: ['ground', 'bridge', 'ice', 'swamp', 'sand', 'cliff', 'cliff_stairs'],
   },
 };
 

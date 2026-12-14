@@ -69,3 +69,4 @@
 | AUX-29.3 | Cena 3D Cinematográfica no Menu Principal (Three.js + KayKit + GLB Animados) | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-29.3-final-report.md](reports/AUX-29.3-final-report.md) |
 | AUX-15.2 | Expansão CC0 (29 Assets), Terreno/Caminhos Orgânicos & Overhaul Visual Multi-Bioma | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-15.2-final-report.md](reports/AUX-15.2-final-report.md) |
 | AUX-14.08 | Perfis Anatômicos, Correção Esquelética do Pikachu & Locomoção Multi-Postura | PASS (Web/Vitest/E2E PASS; Webcam física pendente) | [AUX-14.08-final-report.md](reports/AUX-14.08-final-report.md) |
+| WORLD-03 | PokéMotion World Engine V3 (Terreno FBM, Biomas Distintos, Dungeons 3F, Física de Superfície, 28 Golpes VFX, CLI & Handbooks) | PASS (Web/Vitest/E2E/Rust PASS; Webcam física & Desktop bundle NÃO VERIFICADO) | [WORLD-03-final-report.md](reports/world-03/WORLD-03-final-report.md) |

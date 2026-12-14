@@ -15,6 +15,7 @@ import {
   resolveSemanticAnimationMap,
   resolveSemanticSockets,
 } from './pokemon-model-profile';
+import { captureBindPoseRootOffsets } from './locomotion-sync';
 import type { AnatomicalProfile3D, PostureState3D } from './pokemon-anatomy.model';
 import { resolveAnatomicalProfile3D, resolvePostureForState } from './pokemon-anatomy.registry';
 
@@ -156,6 +157,7 @@ export async function instantiatePokemonModel3D(
   root.add(visualPivot);
 
   const cloned = SkeletonUtils.clone(gltf.scene);
+  captureBindPoseRootOffsets(cloned);
   cloned.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
       obj.castShadow = true;

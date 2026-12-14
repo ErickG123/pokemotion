@@ -20,8 +20,8 @@ import {
 } from '@pokemotion/renderer-3d';
 import {
   REGION_CATALOG,
-  createRegionMap,
   createWorldClock,
+  generateWorldV3,
   sampleAtmosphere3D,
   sampleTerrain3D,
 } from '@pokemotion/world-engine';
@@ -89,7 +89,8 @@ export class MainMenuSceneComponent {
     container.appendChild(renderer.domElement);
 
     const seed = 4242;
-    const map = createRegionMap('floresta-verdejante', seed);
+    const worldV3 = generateWorldV3('floresta-verdejante', seed);
+    const map = worldV3.map;
     const regionMeta =
       REGION_CATALOG.find((r) => r.id === 'floresta-verdejante') ?? REGION_CATALOG[0]!;
     const scene = new THREE.Scene();
@@ -111,7 +112,7 @@ export class MainMenuSceneComponent {
       return;
     }
 
-    const world3d = buildWorld3D(map, regionMeta, seed);
+    const world3d = buildWorld3D(map, regionMeta, seed, worldV3);
     scene.add(world3d.group);
 
     const leadOverride = this.leaderPmdId();

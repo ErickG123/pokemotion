@@ -11,7 +11,17 @@ export const PHYSICS_COLLISION_GROUP = {
 } as const;
 
 export type SurfaceId3D =
-  'ground' | 'bridge' | 'water' | 'lava' | 'cliff' | 'cliff_stairs' | 'obstacle' | 'air';
+  | 'ground'
+  | 'bridge'
+  | 'water'
+  | 'lava'
+  | 'ice'
+  | 'swamp'
+  | 'sand'
+  | 'cliff'
+  | 'cliff_stairs'
+  | 'obstacle'
+  | 'air';
 
 export type LocomotionCapability =
   'terrestrial' | 'flying' | 'hover' | 'aquatic' | 'amphibious' | 'subterranean';
@@ -81,6 +91,7 @@ export interface PhysicsBodyState3D {
   readonly eyeHeight: number;
   readonly invulnerable: boolean;
   readonly speed: number;
+  readonly environmentalDamagePerSec?: number;
 }
 
 export interface CharacterDebugSnapshot3D {

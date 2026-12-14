@@ -66,7 +66,7 @@ interface CharacterEntry {
   readonly collider: RAPIER.Collider;
   readonly radius: number;
   readonly halfHeight: number;
-  readonly profile: LocomotionProfile3D;
+  profile: LocomotionProfile3D;
   readonly eyeHeight?: number;
   vx: number;
   vy: number;
@@ -133,10 +133,12 @@ export class RapierPhysicsWorld3D {
     );
     this.world.createCollider(terrainCollider, terrainBody);
 
-    // Static obstacle colliders for solid tiles
+    // Static obstacle colliders for solid tiles (exclude water & lava so swimmers/flyers can traverse freely!)
     for (let gy = 0; gy < map.heightTiles; gy++) {
       for (let gx = 0; gx < map.widthTiles; gx++) {
         if (!map.solidGrid[gy]?.[gx]) continue;
+        const tile = map.tiles[gy]?.[gx];
+        if (tile === 'water' || tile === 'lava') continue;
         const baseH = sampleTerrain3D(map, gx + 0.5, gy + 0.5, seed).height;
         const obsBody = this.world.createRigidBody(
           RAPIER.RigidBodyDesc.fixed().setTranslation(gx + 0.5, baseH + 0.8, gy + 0.5),
@@ -273,6 +275,17 @@ export class RapierPhysicsWorld3D {
     this.bodies.delete(id);
   }
 
+  updateCharacterProfile(
+    id: string,
+    speciesNationalId: number,
+    types: readonly string[] = [],
+  ): LocomotionProfile3D | null {
+    const entry = this.bodies.get(id);
+    if (!entry || this.disposed) return null;
+    entry.profile = resolveSpeciesLocomotionProfile(speciesNationalId, types);
+    return entry.profile;
+  }
+
   setCharacterPosition(id: string, x: number, z: number): PhysicsBodyState3D {
     const entry = this.bodies.get(id);
     if (!entry || this.disposed) return this.emptyState();
@@ -397,6 +410,19 @@ export class RapierPhysicsWorld3D {
       this.triggerDodge(id, dx, dz);
     }
 
+    // Surface-specific locomotion physics (ice glide, swamp mud slowdown, sand drag)
+    const activeSurface = entry.lastState.surfaceId;
+    const surfaceSpeedMul =
+      activeSurface === 'swamp'
+        ? 0.65
+        : activeSurface === 'sand'
+          ? 0.9
+          : activeSurface === 'ice'
+            ? 1.12
+            : 1.0;
+    const surfaceFrictionMul =
+      activeSurface === 'ice' ? 0.16 : activeSurface === 'swamp' ? 1.25 : 1.0;
+
     // Horizontal velocity target
     let targetVx = 0;
     let targetVz = 0;
@@ -410,6 +436,7 @@ export class RapierPhysicsWorld3D {
           const norm = mag > 1 ? 1 / mag : 1;
           const speed =
             entry.profile.maxSpeed *
+            surfaceSpeedMul *
             (intent.sprint ? entry.profile.sprintMultiplier : 1) *
             (intent.attacking ? 0.65 : 1);
           targetVx = intent.moveX * norm * speed;
@@ -419,9 +446,9 @@ export class RapierPhysicsWorld3D {
     }
 
     const rate =
-      Math.hypot(targetVx, targetVz) > 0.01
+      (Math.hypot(targetVx, targetVz) > 0.01
         ? entry.profile.acceleration
-        : entry.profile.deceleration;
+        : entry.profile.deceleration) * surfaceFrictionMul;
     const blend = Math.min(1, rate * dtSec);
     entry.vx += (targetVx - entry.vx) * blend;
     entry.vz += (targetVz - entry.vz) * blend;
@@ -530,6 +557,7 @@ export class RapierPhysicsWorld3D {
       eyeHeight: sockets.eyeHeight,
       invulnerable: entry.dodgeInvulnRemainingSec > 0,
       speed,
+      environmentalDamagePerSec: surfaceId === 'lava' ? 12 : 0,
     };
     return entry.lastState;
   }
@@ -613,6 +641,9 @@ export class RapierPhysicsWorld3D {
     if (tile === 'bridge' && groundY >= 0.01) return 'bridge';
     if (tile === 'water') return 'water';
     if (tile === 'lava') return 'lava';
+    if (tile === 'ice') return 'ice';
+    if (tile === 'swamp' || tile === 'swamp_reeds') return 'swamp';
+    if (tile === 'sand') return 'sand';
     if (tile === 'cliff_stairs') return 'cliff_stairs';
     if (tile === 'cliff') return 'cliff';
     if (this.map.solidGrid[gy]?.[gx]) return 'obstacle';
