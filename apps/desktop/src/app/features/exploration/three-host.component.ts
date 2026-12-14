@@ -56,8 +56,13 @@ import {
 import {
   REGION_CATALOG,
   type RegionMapId,
+  advanceWorldClock,
   createRegionMap,
+  createWorldClock,
+  resolveDeterministicWeather,
+  sampleAtmosphere3D,
   sampleTerrain3D,
+  stepWeatherState,
 } from '@pokemotion/world-engine';
 import { AudioMixerService } from '../../core/audio/audio-mixer.service';
 import { CalibrationService } from '../../core/calibration/calibration.service';
@@ -329,6 +334,19 @@ export class ThreeHostComponent {
     );
     const combatDeduper = new CombatCommandDeduplicator();
     const combatLog = new CombatEventLog();
+    let worldClock = createWorldClock(720, 2.5);
+    const naturalWeather = resolveDeterministicWeather(
+      regionSeed,
+      regionId,
+      worldClock.dayCount,
+      worldClock.period,
+    );
+    let weatherState = {
+      naturalWeather,
+      activeWeather: naturalWeather,
+      overrideRemainingSec: 0,
+    };
+    const targetSkyColor = new THREE.Color();
     let prevPx = startX;
     let prevPy = startY;
     let lastRequestedSpeed = 0;
@@ -710,6 +728,26 @@ export class ThreeHostComponent {
       if (camCtrl.activeProfile.id !== nextCamProfile) {
         camCtrl.setProfile(nextCamProfile, 0.35);
       }
+      worldClock = advanceWorldClock(worldClock, dtSec).next;
+      weatherState = stepWeatherState(weatherState, dtSec);
+      const atmo = sampleAtmosphere3D(
+        worldClock,
+        weatherState.activeWeather,
+        regionMeta.category === 'dungeon' || regionMeta.category === 'interior',
+      );
+      targetSkyColor.setHex(atmo.skyColorHex);
+      if (scene.background instanceof THREE.Color) {
+        scene.background.lerp(targetSkyColor, Math.min(1, dtSec * 1.2));
+      }
+      if (scene.fog instanceof THREE.Fog) {
+        scene.fog.color.lerp(targetSkyColor, Math.min(1, dtSec * 1.2));
+        scene.fog.near += (atmo.fogNear - scene.fog.near) * Math.min(1, dtSec * 1.5);
+        scene.fog.far += (atmo.fogFar - scene.fog.far) * Math.min(1, dtSec * 1.5);
+      }
+      dirLight.intensity +=
+        (atmo.dirLightIntensity - dirLight.intensity) * Math.min(1, dtSec * 1.5);
+      hemi.intensity += (atmo.hemiIntensity - hemi.intensity) * Math.min(1, dtSec * 1.5);
+
       world3d.waterMaterial.opacity = 0.84 + Math.sin(nowMs * 0.002) * 0.05;
       vfx3d.update(dtSec, nowMs);
       camCtrl.followTarget(

@@ -54,3 +54,5 @@
 - `docs/reports/AUX-19-final-report.md`, `AUX-19-handoff.md`, `SPEC-AUX-19-combat-and-battle-3d.md`
 
 - `docs/reports/AUX-20-final-report.md`, `AUX-20-handoff.md`, `SPEC-AUX-20-vfx-studio-3d.md`
+
+- `docs/reports/AUX-21-final-report.md`, `AUX-21-handoff.md`, `SPEC-AUX-21-dynamic-world-3d.md`
